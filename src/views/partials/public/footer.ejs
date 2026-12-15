@@ -1,0 +1,51 @@
+</main>
+<% const cols = s['theme.footer_columns'] || []; const legal = (menus.footer_legal && menus.footer_legal.items) || []; %>
+<footer class="site-footer">
+  <div class="container footer-grid" style="--cols:<%= cols.length + 2 %>">
+    <div class="footer-brand">
+      <img src="<%= footerLogoUrl %>" alt="<%= s['site.name'] %>" class="footer-logo" loading="lazy" width="180" height="41">
+      <% if (s['theme.footer_about']) { %><p><%= s['theme.footer_about'] %></p><% } %>
+      <% if ((s['theme.footer_badges'] || []).length) { %><div class="footer-badges"><% for (const b of s['theme.footer_badges']) { %><span class="reg-badge"><%= b %></span><% } %></div><% } %>
+      <div class="social-links">
+        <% const socials = [['facebook','Facebook','f'],['instagram','Instagram','ig'],['linkedin','LinkedIn','in'],['twitter','X / Twitter','𝕏'],['youtube','YouTube','▶'],['tiktok','TikTok','♪']]; %>
+        <% for (const [k, label, icon] of socials) { if (s['social.' + k]) { %><a href="<%= h.safeUrl(s['social.' + k]) %>" target="_blank" rel="noopener" aria-label="<%= label %>" class="social-btn"><%= icon %></a><% } } %>
+      </div>
+    </div>
+    <% for (const col of cols) { const m = menus[col.menu]; if (!m) continue; %>
+    <div class="footer-col"><h4><%= col.title || m.name %></h4><ul>
+      <% for (const it of m.items) { %><li><a href="<%= h.safeUrl(it.url) %>"<% if (it.target === '_blank') { %> target="_blank" rel="noopener"<% } %>><%= it.label %></a></li><% } %>
+    </ul></div>
+    <% } %>
+    <div class="footer-col">
+      <h4><%= s['theme.footer_contact_title'] || 'Contact Us' %></h4>
+      <ul class="footer-contact">
+        <% if (s['contact.email']) { %><li>📧 <a href="mailto:<%= s['contact.email'] %>"><%= s['contact.email'] %></a></li><% } %>
+        <% if (s['contact.phone']) { %><li>📞 <a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><%= s['contact.phone'] %></a></li><% } %>
+        <% if (s['contact.whatsapp']) { %><li>💬 <a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp <%= s['contact.whatsapp'] %></a></li><% } %>
+        <% if (s['contact.address']) { %><li>📍 <%= s['contact.address'] %></li><% } %>
+        <% if (s['contact.hours']) { %><li>🕘 <%= s['contact.hours'] %></li><% } %>
+        <% if (s['contact.booking_url']) { %><li>📅 <a href="<%= h.safeUrl(s['contact.booking_url']) %>" target="_blank" rel="noopener">Book a Consultation</a></li><% } %>
+        <% if (s['contact.scuml_url']) { %><li>🛡️ <a href="<%= h.safeUrl(s['contact.scuml_url']) %>" target="_blank" rel="noopener">Verify SCUML Status</a></li><% } %>
+      </ul>
+      <% if (s['theme.footer_newsletter']) { %>
+      <form class="footer-newsletter" data-ajax-form action="/newsletter/subscribe" method="post">
+        <label for="fn-email" class="sr-only">Email address</label>
+        <input id="fn-email" type="email" name="email" placeholder="Your email for updates" required>
+        <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-gold" type="submit">Subscribe</button>
+        <div class="form-msg" data-form-msg></div>
+      </form>
+      <% } %>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p><%= h.copyright(s['site.copyright']) %></p>
+    <% if (legal.length) { %><div class="legal-links"><% for (const it of legal) { %><a href="<%= h.safeUrl(it.url) %>"><%= it.label %></a><% } %></div><% } %>
+  </div>
+</footer>
+<%- include('chat', { chatConfig }) %>
+<script src="/js/site.js?v=<%= locals.assetVersion || 1 %>" defer></script>
+<% for (const code of scripts.body_end) { %><%- code %>
+<% } %>
+</body>
+</html>

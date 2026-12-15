@@ -1,0 +1,6 @@
+    </main>
+    <footer class="px-8 py-4 text-xs text-slate-400">PEAJEG Consults CMS · Signed in as <%= user.email %><% if (user.last_login_at) { %> · Last login <%= h.formatDateTime(user.last_login_at) %><% } %></footer>
+  </div>
+</div>
+<%- include('media-modal') %>
+</body></html>

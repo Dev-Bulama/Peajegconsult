@@ -1,0 +1,11 @@
+<div class="container w-narrow">
+  <%- include('_heading', { d }) %>
+  <form class="newsletter-form" action="/newsletter/subscribe" method="post" data-ajax-form>
+    <label class="sr-only" for="nl-<%= section.index %>">Email address</label>
+    <input id="nl-<%= section.index %>" type="email" name="email" placeholder="Enter your email address" required>
+    <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="_success" value="<%= d.success_message %>"><input type="hidden" name="_page" value="<%= currentPath %>">
+    <button class="btn btn-gold" type="submit"><%= d.button_label || 'Subscribe' %></button>
+    <div class="form-msg" data-form-msg role="status"></div>
+  </form>
+</div>

@@ -1,0 +1,7 @@
+<% if (d.eyebrow || d.heading || d.subheading) { %>
+<div class="section-head">
+  <% if (d.eyebrow) { %><div class="section-label"><%= d.eyebrow %></div><% } %>
+  <% if (d.heading) { %><<%= locals.tag || 'h2' %> class="section-title"><%= d.heading %></<%= locals.tag || 'h2' %>><% } %>
+  <% if (d.subheading) { %><p class="section-sub"><%= d.subheading %></p><% } %>
+</div>
+<% } %>

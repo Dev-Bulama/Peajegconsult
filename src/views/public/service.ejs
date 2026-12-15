@@ -1,0 +1,26 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<%- include('_hero', { title: (service.icon ? service.icon + ' ' : '') + service.title, intro: service.summary, img: service.image, eyebrow: 'Our Services' }) %>
+<section class="cms-section theme-light" style="padding:4.5rem 0">
+  <div class="container detail-grid">
+    <article class="detail-main">
+      <div class="prose-cms"><%- service.description %></div>
+      <% if ((service.features || []).length) { %><h2 class="mt-lg">What's included</h2><ul class="tick-list cols2"><% for (const f of service.features) { %><li><%= f %></li><% } %></ul><% } %>
+      <% if (service.destinations && service.destinations.length) { %><h2 class="mt-lg">Popular destinations</h2><div class="chip-row"><% for (const d of service.destinations) { %><a class="chip" href="/destinations/<%= d.slug %>"><%= d.flag %> <%= d.name %></a><% } %></div><% } %>
+      <% if ((service.faqs || []).length) { %><h2 class="mt-lg">Frequently asked questions</h2><div class="faq-list"><% for (const f of service.faqs) { %><details class="faq-item"><summary><%= f.question %></summary><div class="faq-answer prose-cms"><%- f.answer %></div></details><% } %></div><% } %>
+      <% if (testimonials.length) { %><h2 class="mt-lg">Client stories</h2><div class="grid cols-1"><% for (const t of testimonials) { %><figure class="testimonial-card"><div class="stars"><%= '★'.repeat(t.rating) %></div><blockquote class="testimonial-text">“<%= t.short_quote || t.content %>”</blockquote><figcaption class="testimonial-author"><div class="author-avatar"><%= t.name.charAt(0) %></div><div><strong><%= t.name %></strong><span><%= t.destination %></span></div></figcaption></figure><% } %></div><% } %>
+    </article>
+    <aside class="detail-aside">
+      <div class="aside-card highlight">
+        <h3><%= service.pricing_type === 'enquiry' ? 'Pricing on enquiry' : (service.pricing_type === 'from' ? 'From ' : '') + (service.price ? h.formatMoney(service.price, service.currency) : '') %></h3>
+        <p>Speak to a consultant about your plans — your first consultation is free.</p>
+        <a href="<%= h.safeUrl(service.cta_url || '/contact') %>" class="btn btn-gold btn-block"><%= service.cta_label || 'Enquire now' %></a>
+        <% if (s['contact.booking_url']) { %><a href="<%= s['contact.booking_url'] %>" target="_blank" rel="noopener" class="btn btn-outline btn-block mt-sm">📅 Book a free consultation</a><% } %>
+      </div>
+      <% if (others.length) { %><div class="aside-card"><h3>Other services</h3><ul class="aside-list"><% for (const o of others) { %><li><span><%= o.icon %></span><a href="/services/<%= o.slug %>"><%= o.title %></a></li><% } %></ul></div><% } %>
+    </aside>
+  </div>
+</section>
+<% if (form) { %>
+<section class="cms-section bg-light theme-light" id="enquire" style="padding:4.5rem 0"><div class="container w-narrow"><div class="form-card"><div class="section-head"><div class="section-label">Enquire</div><h2 class="section-title"><%= form.name %></h2><% if (form.description) { %><p class="section-sub"><%= form.description %></p><% } %></div><%- include('../partials/public/form', { form }) %></div></div></section>
+<% } %>
+<%- include('../partials/public/footer') %>

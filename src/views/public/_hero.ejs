@@ -1,0 +1,9 @@
+<div class="page-hero <%= locals.img ? 'with-img' : '' %>">
+  <% if (locals.img) { %><%- h.img(img, { size: 'large', cls: 'page-hero-img', eager: true }) %><% } %>
+  <div class="container page-hero-inner">
+    <%- include('../partials/public/breadcrumbs', { crumbs }) %>
+    <% if (locals.eyebrow) { %><div class="section-label"><%= eyebrow %></div><% } %>
+    <h1><%= title %></h1>
+    <% if (locals.intro) { %><p><%= intro %></p><% } %>
+  </div>
+</div>

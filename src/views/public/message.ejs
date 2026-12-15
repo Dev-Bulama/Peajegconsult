@@ -1,0 +1,6 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<section class="cms-section theme-light" style="padding:7rem 0"><div class="container w-narrow text-center">
+  <h1><%= heading %></h1><p class="lead"><%= message %></p><% if (locals.detail) { %><p class="muted"><%= detail %></p><% } %>
+  <div class="btn-row center"><a href="/" class="btn btn-primary">Back to home</a><a href="/contact" class="btn btn-outline-dark">Contact us</a></div>
+</div></section>
+<%- include('../partials/public/footer') %>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= seo.title %></title>
+<% if (seo.description) { %><meta name="description" content="<%= seo.description %>"><% } %>
+<meta name="robots" content="<%= seo.robots || 'index,follow' %>">
+<% if (seo.canonical) { %><link rel="canonical" href="<%= seo.canonical %>"><% } %>
+<meta property="og:site_name" content="<%= s['site.name'] %>">
+<meta property="og:title" content="<%= seo.ogTitle || seo.title %>">
+<% if (seo.ogDescription) { %><meta property="og:description" content="<%= seo.ogDescription %>"><% } %>
+<meta property="og:type" content="<%= seo.ogType || 'website' %>">
+<% if (seo.canonical) { %><meta property="og:url" content="<%= seo.canonical %>"><% } %>
+<% if (seo.ogImage) { %><meta property="og:image" content="<%= seo.ogImage %>"><meta name="twitter:image" content="<%= seo.ogImage %>"><% } %>
+<meta name="twitter:card" content="summary_large_image">
+<% if (s['seo.google_verification']) { %><meta name="google-site-verification" content="<%= s['seo.google_verification'] %>"><% } %>
+<link rel="icon" href="<%= faviconUrl %>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=<%= encodeURIComponent(s['theme.heading_font']) %>:wght@500;600;700;800&family=<%= encodeURIComponent(s['theme.body_font']) %>:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/css/site.css?v=<%= locals.assetVersion || 1 %>">
+<style>
+:root{--primary:<%= s['theme.primary'] %>;--teal:<%= s['theme.secondary'] %>;--gold:<%= s['theme.accent'] %>;--navy:<%= s['theme.navy'] %>;
+--font-heading:'<%= s['theme.heading_font'] %>',system-ui,sans-serif;--font-body:'<%= s['theme.body_font'] %>',system-ui,sans-serif;
+--btn-radius:<%= {pill:'999px',square:'4px'}[s['theme.button_style']] || '10px' %>;font-size:<%= Number(s['theme.base_font_size'])||16 %>px}
+</style>
+<% for (const ld of (seo.jsonLd || [])) { %><script type="application/ld+json"><%- h.json(ld) %></script>
+<% } %>
+<% for (const code of scripts.head) { %><%- code %>
+<% } %>
+</head>
+<body class="site <%= locals.bodyClass || '' %>">
+<% for (const code of scripts.body_start) { %><%- code %>
+<% } %>
+<a href="#main" class="skip-link">Skip to content</a>

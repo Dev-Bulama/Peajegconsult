@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title><%= title %> · PEAJEG CMS</title><link rel="icon" href="/images/peajeg-logo.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin h-full">
+<div class="min-h-full grid lg:grid-cols-2">
+  <div class="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#0D2B4E] via-[#123d6b] to-[#1A6FB5] p-12 text-white">
+    <div class="bg-white rounded-xl px-4 py-3 self-start"><img src="/images/peajeg-logo.png" alt="PEAJEG Consults" class="h-9"></div>
+    <div><h2 class="!text-white text-3xl font-bold leading-tight">Manage your website,<br>enquiries and business<br>in one place.</h2><p class="mt-4 text-blue-100 max-w-md">Pages, blog, services, CRM, subscriptions and payments — the PEAJEG Consults content management system.</p></div>
+    <p class="text-xs text-blue-200">© <%= new Date().getFullYear() %> PEAJEG Consults Limited · RC 7380488</p>
+  </div>
+  <div class="flex items-center justify-center p-6 sm:p-12">
+    <div class="w-full max-w-sm">
+      <img src="/images/peajeg-logo.png" alt="PEAJEG Consults" class="h-10 mb-8 lg:hidden">
+      <% for (const [type, msg] of Object.entries(flash || {})) { %><div class="mb-4 rounded-lg px-4 py-3 text-sm <%= type === 'error' ? 'bg-red-50 text-red-800' : type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' %>"><%= msg %></div><% } %>
+      <% if (locals.error) { %><div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"><%= error %></div><% } %>
+      <%- body %>
+    </div>
+  </div>
+</div></body></html>

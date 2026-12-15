@@ -1,0 +1,34 @@
+<% if (!form) { %><p class="muted">This form is not available.</p><% } else { %>
+<form class="cms-form" action="/forms/<%= form.slug %>/submit" method="post" enctype="multipart/form-data" data-ajax-form novalidate>
+  <div class="form-grid">
+  <% for (const f of form.fields) { const id = 'f-' + form.id + '-' + f.name; const opts = f.options || []; const cond = f.condition && f.condition.field ? h.json(f.condition) : ''; %>
+    <% if (f.type === 'heading') { %><h3 class="form-heading full"><%= f.label %></h3><% continue; } %>
+    <% if (f.type === 'hidden') { %><input type="hidden" name="<%= f.name %>" value="<%= f.placeholder || '' %>"><% continue; } %>
+    <div class="form-group <%= f.width === 'half' ? 'half' : 'full' %>" <% if (cond) { %>data-condition="<%= cond %>" hidden<% } %>>
+      <% if (!['checkbox','consent'].includes(f.type)) { %><label for="<%= id %>"><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></label><% } %>
+      <% if (f.type === 'textarea') { %>
+        <textarea id="<%= id %>" name="<%= f.name %>" rows="5" placeholder="<%= f.placeholder || '' %>" <%= f.required ? 'required' : '' %>></textarea>
+      <% } else if (f.type === 'select' || f.type === 'country') { %>
+        <select id="<%= id %>" name="<%= f.name %>" <%= f.required ? 'required' : '' %>><option value=""><%= f.placeholder || 'Please select…' %></option><% for (const o of opts) { %><option value="<%= o %>"><%= o %></option><% } %></select>
+      <% } else if (f.type === 'radio') { %>
+        <div class="choice-list"><% opts.forEach((o, i) => { %><label class="choice"><input type="radio" name="<%= f.name %>" value="<%= o %>" <%= f.required && i === 0 ? 'required' : '' %>> <%= o %></label><% }) %></div>
+      <% } else if (f.type === 'checkboxes') { %>
+        <div class="choice-list"><% for (const o of opts) { %><label class="choice"><input type="checkbox" name="<%= f.name %>" value="<%= o %>"> <%= o %></label><% } %></div>
+      <% } else if (f.type === 'checkbox' || f.type === 'consent') { %>
+        <label class="choice consent"><input type="checkbox" id="<%= id %>" name="<%= f.name %>" value="1" <%= f.required ? 'required' : '' %>> <span><%- f.type === 'consent' ? h.escapeHtml(f.label).replace(/Privacy Policy/, '<a href="/privacy-policy" target="_blank">Privacy Policy</a>') : h.escapeHtml(f.label) %><% if (f.required) { %> <span class="req">*</span><% } %></span></label>
+      <% } else if (f.type === 'file') { %>
+        <input type="file" id="<%= id %>" name="<%= f.name %>" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" <%= f.required ? 'required' : '' %>>
+      <% } else { const t = { email: 'email', phone: 'tel', date: 'date', number: 'number' }[f.type] || 'text'; %>
+        <input type="<%= t %>" id="<%= id %>" name="<%= f.name %>" placeholder="<%= f.placeholder || '' %>" <%= f.required ? 'required' : '' %> <% if (f.type==='email') { %>autocomplete="email"<% } else if (f.type==='phone') { %>autocomplete="tel"<% } else if (f.maps_to==='name') { %>autocomplete="name"<% } %>>
+      <% } %>
+      <% if (f.help_text) { %><small class="help"><%= f.help_text %></small><% } %>
+      <small class="field-error" data-error-for="<%= f.name %>"></small>
+    </div>
+  <% } %>
+  </div>
+  <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input type="hidden" name="_page" value="<%= currentPath %>">
+  <button type="submit" class="btn btn-primary btn-lg"><%= form.submit_label || 'Submit' %></button>
+  <div class="form-msg" data-form-msg role="status"></div>
+</form>
+<% } %>

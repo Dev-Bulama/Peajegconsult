@@ -1,0 +1,9 @@
+<div class="container w-<%= w.width === 'normal' ? 'narrow' : w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="faq-list">
+  <% (x.faqs || []).forEach((f, i) => { %>
+    <details class="faq-item" <%= i === 0 ? 'open' : '' %>><summary><%= f.question %></summary><div class="faq-answer prose-cms"><%- f.answer %></div></details>
+  <% }) %>
+  <% if (!(x.faqs || []).length) { %><p class="muted text-center">No questions have been added yet.</p><% } %>
+  </div>
+</div>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title><%= locals.title ? title + ' · ' : '' %>PEAJEG CMS</title>
+<link rel="icon" href="/images/peajeg-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/admin.css?v=<%= locals.assetVersion || 1 %>">
+<meta name="csrf-token" content="<%= csrfToken %>">
+<script src="/js/admin/admin.js?v=<%= locals.assetVersion || 1 %>"></script>
+<% if (locals.useEditor) { %><script src="/vendor/tinymce/tinymce.min.js"></script><% } %>
+<% if (locals.useSortable) { %><script src="/vendor/sortable/Sortable.min.js"></script><% } %>
+<% if (locals.useCharts) { %><script src="/vendor/chartjs/chart.umd.min.js"></script><% } %>
+<script defer src="/vendor/alpine/cdn.min.js"></script>
+</head>
+<body class="admin h-full" x-data="{ sidebar: false }">
+<% const nav = [
+  ['Overview', [['/admin', '🏠', 'Dashboard', 'dashboard.view'], ['/admin/analytics', '📈', 'Analytics', 'analytics.view']]],
+  ['Website', [['/admin/pages', '📄', 'Pages', 'pages.view'], ['/admin/blog/posts', '📰', 'Blog', ['blog.manage','blog.author']], ['/admin/media', '🖼️', 'Media Library', 'media.manage'], ['/admin/menus', '🧭', 'Menus', 'menus.manage'], ['/admin/appearance', '🎨', 'Appearance', 'appearance.manage']]],
+  ['Content', [['/admin/r/services', '🧳', 'Services', 'catalog.manage'], ['/admin/r/destinations', '🌍', 'Destinations', 'catalog.manage'], ['/admin/r/institutions', '🏛️', 'Institutions', 'catalog.manage'], ['/admin/r/testimonials', '💬', 'Testimonials', 'testimonials.manage'], ['/admin/r/faqs', '❓', 'FAQs', 'testimonials.manage'], ['/admin/r/team', '👥', 'Team', 'testimonials.manage']]],
+  ['CRM', [['/admin/enquiries', '📥', 'Enquiries', 'enquiries.view', 'newEnquiries'], ['/admin/forms', '📝', 'Forms', 'forms.manage'], ['/admin/chat', '💭', 'Chat Inbox', 'chat.manage', 'unreadChats'], ['/admin/newsletter', '📬', 'Newsletter', 'newsletter.manage']]],
+  ['Commerce', [['/admin/r/plans', '💳', 'Plans', 'plans.manage'], ['/admin/subscriptions', '🔁', 'Subscriptions', 'subscriptions.manage'], ['/admin/payments', '💰', 'Payments', 'payments.view']]],
+  ['System', [['/admin/settings', '⚙️', 'Settings', ['settings.manage','payments.settings','chat.settings','email.manage']], ['/admin/scripts', '🧩', 'Scripts & Integrations', 'scripts.manage'], ['/admin/r/email-templates', '✉️', 'Email Templates', 'email.manage'], ['/admin/notifications', '🔔', 'Notifications', 'notifications.view'], ['/admin/users', '👤', 'Users & Roles', ['users.manage','roles.manage']], ['/admin/audit', '🛡️', 'Audit Log', 'audit.view']]],
+]; const allowed = (p) => Array.isArray(p) ? p.some(x => user.can(x)) : user.can(p); %>
+<div class="min-h-full">
+  <!-- Sidebar -->
+  <div class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" x-show="sidebar" x-cloak @click="sidebar=false"></div>
+  <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 flex flex-col transition-transform lg:translate-x-0" :class="sidebar ? 'translate-x-0' : '-translate-x-full'" aria-label="Admin navigation">
+    <a href="/admin" class="flex items-center gap-3 h-16 px-5 border-b border-white/10 shrink-0">
+      <span class="bg-white rounded-md px-2 py-1"><img src="/images/peajeg-logo.png" alt="PEAJEG" class="h-6 w-auto"></span><span class="text-xs font-semibold text-slate-400 tracking-wider">CMS</span>
+    </a>
+    <nav class="flex-1 overflow-y-auto px-3 pb-6">
+    <% for (const [group, items] of nav) { const vis = items.filter(i => allowed(i[3])); if (!vis.length) continue; %>
+      <div class="nav-group"><%= group %></div>
+      <% for (const [href, icon, label, , badgeKey] of vis) { const active = href === '/admin' ? (currentPath === '/admin' || currentPath === '/admin/') : (currentPath === href || currentPath.startsWith(href + '/')); %>
+        <a href="<%= href %>" class="nav-link <%= active ? 'active' : '' %>"><span class="w-5 text-center"><%= icon %></span><span class="flex-1"><%= label %></span><% if (badgeKey && locals.adminCounts && adminCounts[badgeKey]) { %><span class="rounded-full bg-blue-500 px-1.5 text-[11px] font-bold text-white"><%= adminCounts[badgeKey] %></span><% } %></a>
+      <% } %>
+    <% } %>
+    </nav>
+    <a href="/" target="_blank" class="m-3 rounded-lg bg-white/5 px-3 py-2 text-xs text-slate-300 hover:bg-white/10">↗ View website</a>
+  </aside>
+
+  <div class="lg:pl-64 flex flex-col min-h-screen">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 backdrop-blur px-4 sm:px-6">
+      <button class="lg:hidden btn-ghost" @click="sidebar=true" aria-label="Open navigation">☰</button>
+      <form action="/admin/search" method="get" class="flex-1 max-w-md" role="search">
+        <label for="admin-search" class="sr-only">Search</label>
+        <input id="admin-search" name="q" value="<%= locals.searchQ || '' %>" class="input bg-slate-50" placeholder="Search pages, posts, enquiries, customers…">
+      </form>
+      <div class="ml-auto flex items-center gap-2">
+        <div class="relative" x-data="{ open:false }">
+          <button class="btn-ghost relative" @click="open=!open" aria-label="Notifications">🔔<% if (locals.adminCounts && adminCounts.notifications) { %><span class="absolute -top-0.5 -right-0.5 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white"><%= adminCounts.notifications %></span><% } %></button>
+          <div x-show="open" x-cloak @click.outside="open=false" class="absolute right-0 mt-2 w-80 card overflow-hidden">
+            <div class="card-head"><h3>Notifications</h3><form method="post" action="/admin/notifications/read-all"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-xs text-blue-600">Mark all read</button></form></div>
+            <ul class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-sm">
+              <% for (const n of (locals.adminNotifications || [])) { %><li><a href="/admin/notifications/<%= n.id %>/open" class="block px-4 py-3 hover:bg-slate-50 <%= n.status === 'unread' ? 'bg-blue-50/50' : '' %>"><div class="font-medium text-slate-800"><%= n.subject %></div><div class="text-xs text-slate-500"><%= h.timeAgo(n.created_at) %></div></a></li><% } %>
+              <% if (!(locals.adminNotifications || []).length) { %><li class="px-4 py-6 text-center text-slate-500">You're all caught up.</li><% } %>
+            </ul>
+          </div>
+        </div>
+        <div class="relative" x-data="{ open:false }">
+          <button class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-100" @click="open=!open">
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-blue-600 text-sm font-bold text-white"><%= user.name.charAt(0) %></span>
+            <span class="hidden sm:block text-left"><span class="block text-sm font-semibold leading-tight"><%= user.name %></span><span class="block text-xs text-slate-500 leading-tight"><%= user.roles.map(r => r.name).join(', ') %></span></span>
+          </button>
+          <div x-show="open" x-cloak @click.outside="open=false" class="absolute right-0 mt-2 w-56 card py-1 text-sm">
+            <a href="/admin/profile" class="block px-4 py-2 hover:bg-slate-50">My profile & security</a>
+            <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="w-full text-left px-4 py-2 hover:bg-slate-50 text-red-600">Sign out</button></form>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <% for (const [type, msg] of Object.entries(flash || {})) { %>
+        <div class="mb-4 rounded-lg px-4 py-3 text-sm font-medium <%= type === 'success' ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200' : type === 'error' ? 'bg-red-50 text-red-800 ring-1 ring-red-200' : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' %>" role="status" x-data="{s:true}" x-show="s"><div class="flex justify-between gap-3"><span><%= msg %></span><button @click="s=false" aria-label="Dismiss">✕</button></div></div>
+      <% } %>

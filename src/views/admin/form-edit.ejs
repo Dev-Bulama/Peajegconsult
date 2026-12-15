@@ -1,0 +1,53 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: title, back: '/admin/forms', backLabel: 'Forms' }) %>
+<form method="post" action="<%= form ? '/admin/forms/' + form.id : '/admin/forms' %>" class="grid gap-6 lg:grid-cols-3"
+  x-data="{ fields: <%= JSON.stringify(fields) %>, open: null,
+    add(type) { this.fields.push({ name: '', label: 'New field', type, placeholder: '', help_text: '', options: type === 'select' || type === 'radio' || type === 'checkboxes' ? 'Option 1\nOption 2' : '', required: false, width: 'full', maps_to: '', validation: {}, condition: { field: '', equals: '' } }); this.open = this.fields.length - 1; },
+    move(i, d) { const j = i + d; if (j < 0 || j >= this.fields.length) return; const [x] = this.fields.splice(i, 1); this.fields.splice(j, 0, x); this.open = j; },
+    remove(i) { if (confirm('Remove this field?')) { this.fields.splice(i, 1); this.open = null; } } }">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="fields_json" :value="JSON.stringify(fields)">
+  <div class="lg:col-span-2 space-y-4">
+    <div class="card">
+      <div class="card-head"><h2>Fields</h2><div class="relative" x-data="{ m:false }"><button type="button" class="btn-primary btn-xs" @click="m=!m">＋ Add field</button>
+        <div x-show="m" x-cloak @click.outside="m=false" class="absolute right-0 z-10 mt-1 grid w-64 grid-cols-2 gap-1 card p-2"><% for (const t of types) { %><button type="button" class="rounded px-2 py-1 text-left text-xs hover:bg-slate-100" @click="add('<%= t %>'); m=false"><%= t %></button><% } %></div></div></div>
+      <ol class="divide-y divide-slate-100">
+        <template x-for="(f, i) in fields" :key="i"><li class="p-3">
+          <div class="flex items-center gap-2"><button type="button" class="flex-1 text-left" @click="open = open === i ? null : i"><span class="font-medium" x-text="f.label"></span> <span class="badge-gray" x-text="f.type"></span> <span class="text-red-500" x-show="f.required">*</span> <span class="text-xs text-slate-400" x-show="f.maps_to" x-text="'→ ' + f.maps_to"></span></button>
+            <button type="button" class="btn-ghost btn-xs" @click="move(i,-1)">↑</button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)">↓</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)">✕</button></div>
+          <div x-show="open === i" class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div><label class="label">Label</label><input class="input" x-model="f.label"></div>
+            <div><label class="label">Field key</label><input class="input font-mono text-xs" x-model="f.name" placeholder="auto from label"></div>
+            <div><label class="label">Type</label><select class="input" x-model="f.type"><% for (const t of types) { %><option><%= t %></option><% } %></select></div>
+            <div><label class="label">Width</label><select class="input" x-model="f.width"><option value="full">Full width</option><option value="half">Half width</option></select></div>
+            <div><label class="label">Placeholder / default</label><input class="input" x-model="f.placeholder"></div>
+            <div><label class="label">CRM mapping</label><select class="input" x-model="f.maps_to"><option value="">— none —</option><% for (const m of maps) { %><option value="<%= m %>"><%= m %></option><% } %></select></div>
+            <div class="sm:col-span-2" x-show="['select','radio','checkboxes','country'].includes(f.type)"><label class="label">Options (one per line)</label><textarea class="input" rows="4" x-model="f.options"></textarea></div>
+            <div class="sm:col-span-2"><label class="label">Help text</label><input class="input" x-model="f.help_text"></div>
+            <div><label class="label">Min / max length</label><div class="flex gap-2"><input class="input" type="number" x-model="f.validation.min" placeholder="min"><input class="input" type="number" x-model="f.validation.max" placeholder="max"></div></div>
+            <div><label class="label">Pattern (regex, optional)</label><input class="input font-mono text-xs" x-model="f.validation.pattern"></div>
+            <div class="sm:col-span-2"><label class="label">Show only when…</label><div class="flex gap-2"><select class="input" x-model="f.condition.field"><option value="">Always show</option><template x-for="o in fields.filter(x => x !== f)"><option :value="o.name || o.label.toLowerCase().replace(/[^a-z0-9]+/g,'_')" x-text="o.label"></option></template></select><input class="input" x-model="f.condition.equals" placeholder="equals value" x-show="f.condition.field"></div></div>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="f.required" class="rounded border-slate-300"> Required</label>
+          </div>
+        </li></template>
+      </ol>
+      <p class="p-6 text-center text-sm text-slate-500" x-show="!fields.length">No fields yet. Add your first field.</p>
+    </div>
+    <p class="text-xs text-slate-500">Tip: map fields to <strong>name</strong>, <strong>email</strong>, <strong>phone</strong>, <strong>message</strong>, <strong>service</strong> and <strong>destination</strong> so the CRM can file each enquiry against a customer and service.</p>
+  </div>
+  <div class="space-y-4">
+    <div class="card card-body space-y-4 lg:sticky lg:top-20">
+      <button class="btn-primary w-full">💾 Save form</button>
+      <div><label class="label">Form name *</label><input name="name" class="input" required value="<%= form ? form.name : '' %>"></div>
+      <div><label class="label">Slug</label><input name="slug" class="input font-mono text-xs" value="<%= form ? form.slug : '' %>"></div>
+      <div><label class="label">Description</label><textarea name="description" class="input" rows="2"><%= form ? form.description || '' : '' %></textarea></div>
+      <div><label class="label">Submit button label</label><input name="submit_label" class="input" value="<%= form ? form.submit_label : 'Submit' %>"></div>
+      <div><label class="label">Success message</label><textarea name="success_message" class="input" rows="2"><%= form ? form.success_message || '' : 'Thank you! We will be in touch shortly.' %></textarea></div>
+      <div><label class="label">Notify these emails</label><input name="notify_emails" class="input" value="<%= form ? form.notify_emails || '' : '' %>" placeholder="info@peajegconsults.com"><p class="help">Comma-separated. Blank = admin recipients from Settings.</p></div>
+      <div><label class="label">Default service for enquiries</label><select name="enquiry_type" class="input"><option value="">— none —</option><% for (const s of services) { %><option value="<%= s.slug %>" <%= form && form.enquiry_type === s.slug ? 'selected' : '' %>><%= s.title %></option><% } %></select></div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="create_enquiry" value="1" <%= !form || form.create_enquiry ? 'checked' : '' %> class="rounded border-slate-300"> Create a CRM enquiry for each submission</label>
+      <div><label class="label">Status</label><select name="status" class="input"><option value="active">Active</option><option value="inactive" <%= form && form.status === 'inactive' ? 'selected' : '' %>>Inactive</option></select></div>
+    </div>
+  </div>
+</form>
+<%- include('../partials/admin/bottom') %>

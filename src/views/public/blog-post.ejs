@@ -1,0 +1,31 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<article>
+  <header class="post-hero">
+    <div class="container w-narrow">
+      <%- include('../partials/public/breadcrumbs', { crumbs }) %>
+      <div class="post-meta"><% if (post.category) { %><a class="post-cat" href="/blog/category/<%= post.category.slug %>"><%= post.category.name %></a><% } %><span><%= h.formatDate(post.published_at, { day: 'numeric', month: 'long', year: 'numeric' }) %></span><span>· <%= post.reading_time || 1 %> min read</span></div>
+      <h1><%= post.title %></h1>
+      <% if (post.excerpt) { %><p class="lead"><%= post.excerpt %></p><% } %>
+      <% if (post.author) { %><div class="byline"><% if (post.author.avatar) { %><%- h.img(post.author.avatar, { size: 'thumb', cls: 'author-photo sm' }) %><% } else { %><div class="author-avatar"><%= post.author.name.charAt(0) %></div><% } %><span>By <a href="/blog/author/<%= post.author.slug %>"><%= post.author.name %></a></span></div><% } %>
+    </div>
+  </header>
+  <% if (post.featuredImage) { %><div class="container w-normal post-feature"><%- h.img(post.featuredImage, { size: 'large', eager: true, sizes: '(min-width: 1200px) 1100px, 100vw' }) %></div><% } %>
+  <div class="container blog-layout">
+    <div>
+      <div class="prose-cms post-content"><%- post.content %></div>
+      <% if (gallery.length) { %><div class="gallery grid cols-3 mt-lg" data-gallery><% for (const g of gallery) { %><figure><a href="<%= h.mediaUrl(g) %>" data-lightbox><%- h.img(g, { size: 'medium' }) %></a></figure><% } %></div><% } %>
+      <% if (post.tags && post.tags.length) { %><div class="chip-row mt-lg"><% for (const t of post.tags) { %><a class="chip" href="/blog/tag/<%= t.slug %>">#<%= t.name %></a><% } %></div><% } %>
+      <div class="share-row"><strong>Share:</strong>
+        <a target="_blank" rel="noopener" href="https://wa.me/?text=<%= encodeURIComponent(post.title + ' ' + shareUrl) %>">WhatsApp</a>
+        <a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(shareUrl) %>">Facebook</a>
+        <a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=<%= encodeURIComponent(shareUrl) %>&text=<%= encodeURIComponent(post.title) %>">X</a>
+        <a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=<%= encodeURIComponent(shareUrl) %>">LinkedIn</a>
+        <button type="button" data-copy="<%= shareUrl %>">Copy link</button>
+      </div>
+      <% if (post.author && post.author.bio) { %><div class="author-box"><% if (post.author.avatar) { %><%- h.img(post.author.avatar, { size: 'thumb', cls: 'author-photo' }) %><% } else { %><div class="author-avatar lg"><%= post.author.name.charAt(0) %></div><% } %><div><h3><%= post.author.name %></h3><p><%= post.author.bio %></p></div></div><% } %>
+    </div>
+    <%- include('_blog-sidebar', { categories: null, tags: null, q: '' }) %>
+  </div>
+</article>
+<% if (related.length) { %><section class="cms-section bg-light theme-light" style="padding:4rem 0"><div class="container"><div class="section-head"><h2 class="section-title">Related articles</h2></div><div class="grid cols-3"><% for (const p of related) { %><%- include('../partials/public/post-card', { post: p }) %><% } %></div></div></section><% } %>
+<%- include('../partials/public/footer') %>

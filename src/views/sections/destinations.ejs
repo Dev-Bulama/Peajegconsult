@@ -1,0 +1,11 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="grid cols-<%= d.columns || 4 %>">
+  <% for (const dest of (x.destinations || [])) { %>
+    <a class="dest-card" href="/destinations/<%= dest.slug %>">
+      <div class="dest-media"><% if (dest.image) { %><%- h.img(dest.image, { size: 'medium' }) %><% } else { %><span class="dest-flag"><%= dest.flag || '🌍' %></span><% } %></div>
+      <div class="dest-body"><h3><% if (dest.image && dest.flag) { %><%= dest.flag %> <% } %><%= dest.name %></h3><p><%= h.truncate(dest.summary, 110) %></p><span class="link-arrow">Explore →</span></div>
+    </a>
+  <% } %>
+  </div>
+</div>

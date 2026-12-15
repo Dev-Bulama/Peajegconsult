@@ -1,0 +1,15 @@
+<% const img = media[d.image]; %>
+<div class="container w-<%= w.width %>">
+  <div class="split <%= d.image_position === 'left' ? 'img-left' : '' %>">
+    <div class="split-text">
+      <%- include('_heading', { d: { eyebrow: d.eyebrow, heading: d.heading, subheading: d.subheading } }) %>
+      <div class="prose-cms"><%- d.body %></div>
+      <% if ((d.badges || []).length) { %><div class="badge-row"><% for (const b of d.badges) { %><span class="badge"><%= b.text %></span><% } %></div><% } %>
+      <%- include('_buttons', { d }) %>
+    </div>
+    <div class="split-media">
+      <% if (img) { %><%- h.img(img, { size: 'large', cls: 'rounded-img', sizes: '(min-width: 900px) 50vw, 100vw' }) %>
+      <% } else { %><div class="visual-card"><span class="big-icon"><%= d.visual_icon || '🌍' %></span><% if (d.visual_title) { %><h3><%= d.visual_title %></h3><% } %><% if (d.visual_text) { %><p><%= d.visual_text %></p><% } %></div><% } %>
+    </div>
+  </div>
+</div>

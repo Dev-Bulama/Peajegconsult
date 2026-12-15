@@ -1,0 +1,12 @@
+<% let embed = null; const u = String(d.video_url || ''); let m;
+if ((m = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/))) embed = 'https://www.youtube-nocookie.com/embed/' + m[1];
+else if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) embed = 'https://player.vimeo.com/video/' + m[1];
+const file = media[d.video_file]; const poster = media[d.poster]; %>
+<div class="container w-<%= w.width === 'normal' ? 'narrow' : w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="video-frame">
+    <% if (embed) { %><iframe src="<%= embed %>" title="<%= d.heading || 'Video' %>" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <% } else if (file) { %><video controls preload="metadata" <% if (poster) { %>poster="<%= h.mediaUrl(poster, 'large') %>"<% } %>><source src="<%= h.mediaUrl(file) %>" type="<%= file.mime_type %>"></video>
+    <% } else { %><p class="muted">No video selected.</p><% } %>
+  </div>
+</div>

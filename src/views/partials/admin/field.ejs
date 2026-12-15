@@ -1,0 +1,39 @@
+<% const v = values[f.name]; const err = formErrors[f.name]; const id = 'fld-' + f.name; %>
+<div>
+<% if (f.type === 'toggle') { const on = v === undefined ? !!f.default : !!v; %>
+  <label class="flex items-center justify-between gap-3 cursor-pointer" x-data="{ on: <%= on %> }">
+    <span class="text-sm font-medium text-slate-700"><%= f.label %></span>
+    <input type="hidden" name="<%= f.name %>" :value="on ? '1' : '0'">
+    <button type="button" class="toggle" :class="on && 'on'" @click="on = !on" role="switch" :aria-checked="on"><span></span></button>
+  </label>
+<% } else { %>
+  <label class="label" for="<%= id %>"><%= f.label %><% if (f.required) { %> <span class="text-red-500">*</span><% } %></label>
+  <% if (f.type === 'textarea') { %><textarea id="<%= id %>" name="<%= f.name %>" rows="<%= f.rows || 4 %>" class="input" placeholder="<%= f.placeholder || '' %>"><%= v || '' %></textarea>
+  <% } else if (f.type === 'richtext') { %><textarea id="<%= id %>" name="<%= f.name %>" data-editor data-height="<%= f.height || 320 %>" class="input"><%= v || '' %></textarea>
+  <% } else if (f.type === 'select') { %><select id="<%= id %>" name="<%= f.name %>" class="input"><% for (const [ov, ol] of f.options) { %><option value="<%= ov %>" <%= String(v === undefined || v === null ? f.default : v) === String(ov) ? 'selected' : '' %>><%= ol %></option><% } %></select>
+  <% } else if (f.type === 'relation') { %><select id="<%= id %>" name="<%= f.name %>" class="input"><option value="">— None —</option><% for (const [ov, ol] of (options[f.name] || [])) { %><option value="<%= ov %>" <%= String(v) === String(ov) ? 'selected' : '' %>><%= ol %></option><% } %></select>
+  <% } else if (f.type === 'multirelation') { %><div class="max-h-48 overflow-y-auto rounded-lg ring-1 ring-slate-200 p-2 space-y-1"><% for (const [ov, ol] of (options[f.name] || [])) { %><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="<%= f.name %>" value="<%= ov %>" <%= (v || []).map(String).includes(String(ov)) ? 'checked' : '' %> class="rounded border-slate-300"> <%= ol %></label><% } %></div>
+  <% } else if (f.type === 'image') { const m = mediaMap[v]; %>
+    <div x-data="imageField(<%= JSON.stringify(v || '') %>, <%= JSON.stringify(m ? m.url : '') %>, 'image', <%= JSON.stringify(m ? m.name : '') %>)" class="space-y-2">
+      <input type="hidden" name="<%= f.name %>" :value="id">
+      <template x-if="url"><img :src="url" alt="" class="h-32 w-full rounded-lg object-cover ring-1 ring-slate-200"></template>
+      <div class="flex gap-2"><button type="button" class="btn-secondary btn-xs" @click="pick()" x-text="id ? 'Change image' : 'Choose image'"></button><button type="button" class="btn-ghost btn-xs text-red-600" x-show="id" @click="clear()">Remove</button></div>
+    </div>
+  <% } else if (f.type === 'lines') { %><textarea id="<%= id %>" name="<%= f.name %>" rows="<%= f.rows || 6 %>" class="input font-mono text-xs"><%= (v || []).join('\n') %></textarea>
+  <% } else if (f.type === 'faqs') { %>
+    <div x-data="repeater(<%= JSON.stringify(v || []) %>, { question: '', answer: '' })" class="space-y-3">
+      <input type="hidden" name="<%= f.name %>" :value="json">
+      <template x-for="(it, i) in items" :key="i"><div class="rounded-lg ring-1 ring-slate-200 p-3 space-y-2 bg-slate-50">
+        <div class="flex gap-2"><input class="input" x-model="it.question" placeholder="Question"><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)">↑</button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)">↓</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)">✕</button></div>
+        <textarea class="input" rows="3" x-model="it.answer" placeholder="Answer"></textarea></div></template>
+      <button type="button" class="btn-secondary btn-xs" @click="add()">＋ Add question</button>
+    </div>
+  <% } else if (f.type === 'readonly') { %><p class="text-sm text-slate-600"><%= v || '—' %></p>
+  <% } else if (f.type === 'placeholders') { %><div class="flex flex-wrap gap-1"><% for (const p of (v || [])) { %><code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{{<%= p %>}}</code><% } %></div><p class="help">Values are inserted automatically when the email is sent.</p>
+  <% } else { const t = { number: 'number', money: 'number', email: 'email', url: 'text', date: 'date' }[f.type] || 'text'; %>
+    <input id="<%= id %>" type="<%= t %>" name="<%= f.name %>" value="<%= v === null || v === undefined ? (f.default !== undefined && f.type !== 'slug' ? f.default : '') : v %>" class="input" placeholder="<%= f.placeholder || '' %>" <%= f.type === 'money' ? 'step=0.01 min=0' : '' %> <%= f.required ? 'required' : '' %>>
+  <% } %>
+<% } %>
+<% if (f.help) { %><p class="help"><%= f.help %></p><% } %>
+<% if (err) { %><p class="err"><%= err %></p><% } %>
+</div>

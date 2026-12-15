@@ -1,0 +1,14 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="grid cols-<%= d.columns || 4 %>">
+  <% for (const m of (x.team || [])) { %>
+    <div class="team-card">
+      <div class="team-photo"><% if (m.photo) { %><%- h.img(m.photo, { size: 'medium' }) %><% } else { %><span><%= m.name.charAt(0) %></span><% } %></div>
+      <h3><%= m.name %></h3><% if (m.position) { %><p class="team-pos"><%= m.position %></p><% } %>
+      <% if (m.bio) { %><p class="muted"><%= m.bio %></p><% } %>
+      <div class="team-links"><% if (m.linkedin_url) { %><a href="<%= h.safeUrl(m.linkedin_url) %>" target="_blank" rel="noopener">LinkedIn</a><% } %><% if (m.email) { %><a href="mailto:<%= m.email %>">Email</a><% } %></div>
+    </div>
+  <% } %>
+  </div>
+  <% if (!(x.team || []).length) { %><p class="muted text-center">Team profiles coming soon.</p><% } %>
+</div>

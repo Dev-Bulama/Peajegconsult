@@ -1,0 +1,22 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<%- include('_hero', { title: heading, intro, eyebrow: 'Insights & Guides' }) %>
+<section class="cms-section theme-light" style="padding:4rem 0">
+  <div class="container blog-layout">
+    <div>
+      <% if (author) { %><div class="author-box"><% if (author.avatar) { %><%- h.img(author.avatar, { size: 'thumb', cls: 'author-photo' }) %><% } else { %><div class="author-avatar lg"><%= author.name.charAt(0) %></div><% } %><div><h2><%= author.name %></h2><p><%= author.bio %></p></div></div><% } %>
+      <div class="grid cols-2">
+        <% for (const post of posts) { %><%- include('../partials/public/post-card', { post }) %><% } %>
+      </div>
+      <% if (!posts.length) { %><div class="empty-state"><p>No articles found<%= q ? ' for “' + q + '”' : '' %>.</p><a class="btn btn-primary" href="/blog">View all articles</a></div><% } %>
+      <% if (pg.pages > 1) { const qs = (n) => base + '?page=' + n + (q ? '&q=' + encodeURIComponent(q) : ''); %>
+      <nav class="pagination" aria-label="Pagination">
+        <% if (pg.hasPrev) { %><a href="<%= qs(pg.current - 1) %>" rel="prev">← Newer</a><% } %>
+        <% for (let i = 1; i <= pg.pages; i++) { %><a href="<%= qs(i) %>" class="<%= i === pg.current ? 'current' : '' %>" <%= i === pg.current ? 'aria-current=page' : '' %>><%= i %></a><% } %>
+        <% if (pg.hasNext) { %><a href="<%= qs(pg.current + 1) %>" rel="next">Older →</a><% } %>
+      </nav>
+      <% } %>
+    </div>
+    <%- include('_blog-sidebar') %>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

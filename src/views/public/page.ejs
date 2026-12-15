@@ -1,0 +1,10 @@
+<%- include('../partials/public/head') %>
+<% if (preview) { %><div class="preview-bar">👁 Preview of unpublished draft — visitors cannot see these changes until you publish. <a href="/admin/pages/<%= page.id %>/builder">Back to editor</a></div><% } %>
+<% if (page.template !== 'landing') { %><%- include('../partials/public/header') %><% } else { %><main id="main"><% } %>
+<% for (const section of sections) { const w = renderService.wrapper(section, media); %>
+<section class="<%= w.cls %>"<% if (w.style) { %> style="<%= w.style %>"<% } %><% if (w.id) { %> id="<%= w.id %>"<% } %>>
+  <%- include('../sections/' + section.type, { d: section.data, x: section.extra, st: section.settings, w, media, section, crumbs }) %>
+</section>
+<% } %>
+<% if (!sections.length) { %><section class="cms-section"><div class="container narrow text-center" style="padding:6rem 0"><h1><%= page.title %></h1><p class="muted">This page has no content yet.</p></div></section><% } %>
+<% if (page.template !== 'landing') { %><%- include('../partials/public/footer') %><% } else { %></main><script src="/js/site.js" defer></script><% for (const code of scripts.body_end) { %><%- code %><% } %></body></html><% } %>

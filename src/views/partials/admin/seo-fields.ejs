@@ -1,0 +1,13 @@
+<% const og = mediaMap[values.og_image_id]; %>
+<details class="card" <%= locals.open ? 'open' : '' %>>
+  <summary class="card-head cursor-pointer"><h2>🔎 SEO & social sharing</h2><span class="text-xs text-slate-500">Optional — sensible defaults are used</span></summary>
+  <div class="card-body grid gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2"><label class="label">SEO title</label><input name="seo_title" value="<%= values.seo_title || '' %>" class="input" maxlength="255" placeholder="Defaults to the title"><p class="help">Ideal length: 50–60 characters.</p></div>
+    <div class="sm:col-span-2"><label class="label">Meta description</label><textarea name="seo_description" rows="2" class="input" maxlength="500"><%= values.seo_description || '' %></textarea><p class="help">Ideal length: 120–160 characters.</p></div>
+    <div><label class="label">Open Graph title</label><input name="og_title" value="<%= values.og_title || '' %>" class="input"></div>
+    <div><label class="label">Search engine indexing</label><select name="robots" class="input"><% for (const r of ['index,follow','noindex,follow','index,nofollow','noindex,nofollow']) { %><option <%= (values.robots || 'index,follow') === r ? 'selected' : '' %>><%= r %></option><% } %></select></div>
+    <div class="sm:col-span-2"><label class="label">Open Graph description</label><textarea name="og_description" rows="2" class="input"><%= values.og_description || '' %></textarea></div>
+    <div><label class="label">Canonical URL</label><input name="canonical_url" value="<%= values.canonical_url || '' %>" class="input" placeholder="Leave blank for default"></div>
+    <div x-data="imageField(<%= JSON.stringify(values.og_image_id || '') %>, <%= JSON.stringify(og ? og.url : '') %>)"><label class="label">Social sharing image</label><input type="hidden" name="og_image_id" :value="id"><div class="flex items-center gap-2"><template x-if="url"><img :src="url" class="h-10 w-16 rounded object-cover" alt=""></template><button type="button" class="btn-secondary btn-xs" @click="pick()">Choose</button><button type="button" class="btn-ghost btn-xs" x-show="id" @click="clear()">Remove</button></div></div>
+  </div>
+</details>

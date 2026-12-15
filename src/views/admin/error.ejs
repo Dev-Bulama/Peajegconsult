@@ -1,0 +1,7 @@
+<% if (locals.layoutBare || !locals.user) { %>
+<%- include('_auth-shell', { body: `<div class="text-6xl font-extrabold text-amber-500">${status}</div><h1 class="mt-4 text-2xl font-bold">${h.escapeHtml(title)}</h1><p class="mt-2 text-slate-600">${h.escapeHtml(message)}</p><a href="/admin" class="btn-primary mt-8">Go to dashboard</a>` }) %>
+<% } else { %>
+<%- include('../partials/admin/top') %>
+<div class="card card-body max-w-xl mx-auto text-center py-16"><div class="text-6xl font-extrabold text-amber-500"><%= status %></div><h1 class="mt-4"><%= title %></h1><p class="mt-2 text-slate-600"><%= message %></p><a href="/admin" class="btn-primary mt-8">Back to dashboard</a></div>
+<%- include('../partials/admin/bottom') %>
+<% } %>

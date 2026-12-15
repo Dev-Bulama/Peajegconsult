@@ -1,0 +1,11 @@
+<% const logos = (d.logos || []).filter(l => media[l.image]); %>
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="logo-strip <%= d.scroll && logos.length > 4 ? 'scrolling' : '' %>">
+    <div class="logo-track">
+    <% for (const pass of (d.scroll && logos.length > 4 ? [0, 1] : [0])) { for (const l of logos) { %>
+      <% if (l.url) { %><a href="<%= h.safeUrl(l.url) %>" target="_blank" rel="noopener" <%= pass ? 'aria-hidden=true tabindex=-1' : '' %>><%- h.img(media[l.image], { size: 'thumb', alt: l.name }) %></a><% } else { %><span <%= pass ? 'aria-hidden=true' : '' %>><%- h.img(media[l.image], { size: 'thumb', alt: l.name }) %></span><% } %>
+    <% } } %>
+    </div>
+  </div>
+</div>

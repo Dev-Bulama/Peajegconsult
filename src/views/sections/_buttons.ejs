@@ -1,0 +1,6 @@
+<% const b1 = d[(locals.p1 || 'button') + '_label'], b2 = d[(locals.p2 || 'button2') + '_label']; if (b1 || b2) { %>
+<div class="btn-row">
+  <% if (b1) { const u = d[(locals.p1||'button') + '_url']; %><a href="<%= h.safeUrl(u) %>" class="<%= h.btn(d[(locals.p1||'button') + '_style']) %>"<% if (d.button_new_tab || h.isExternal(u)) { %> target="_blank" rel="noopener"<% } %>><%= b1 %></a><% } %>
+  <% if (b2) { const u = d[(locals.p2||'button2') + '_url']; %><a href="<%= h.safeUrl(u) %>" class="<%= h.btn(d[(locals.p2||'button2') + '_style'] || 'outline') %>"<% if (d.button2_new_tab || h.isExternal(u)) { %> target="_blank" rel="noopener"<% } %>><%= b2 %></a><% } %>
+</div>
+<% } %>

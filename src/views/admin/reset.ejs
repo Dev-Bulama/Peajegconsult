@@ -1,0 +1,8 @@
+<% const body = !valid ? `<h1 class="text-2xl font-bold">Link expired</h1><p class="mt-3 text-sm text-slate-600">This password reset link is invalid or has expired.</p><a href="/admin/forgot-password" class="btn-primary mt-8 w-full">Request a new link</a>` : `
+<h1 class="text-2xl font-bold">Choose a new password</h1>
+<p class="mt-2 text-sm text-slate-500">At least 10 characters, with letters and numbers.</p>
+<form method="post" action="/admin/reset-password/${h.escapeHtml(token)}" class="mt-8 space-y-5"><input type="hidden" name="_csrf" value="${csrfToken}">
+<div><label class="label" for="pw">New password</label><input id="pw" name="password" type="password" minlength="10" autocomplete="new-password" required class="input"></div>
+<div><label class="label" for="pw2">Confirm password</label><input id="pw2" name="password_confirm" type="password" minlength="10" autocomplete="new-password" required class="input"></div>
+<button class="btn-primary w-full py-2.5">Update password</button></form>`; %>
+<%- include('_auth-shell', { body }) %>

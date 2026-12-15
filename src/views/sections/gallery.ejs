@@ -1,0 +1,8 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="gallery grid cols-<%= d.columns || 3 %>" data-gallery>
+  <% for (const it of (d.images || [])) { const img = media[it.image]; if (!img) continue; %>
+    <figure><a href="<%= h.mediaUrl(img) %>" data-lightbox aria-label="View larger image"><%- h.img(img, { size: 'medium', alt: it.caption || img.alt_text }) %></a><% if (it.caption) { %><figcaption><%= it.caption %></figcaption><% } %></figure>
+  <% } %>
+  </div>
+</div>

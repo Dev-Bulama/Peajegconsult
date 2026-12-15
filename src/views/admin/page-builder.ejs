@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title><%= title %> · PEAJEG CMS</title><link rel="icon" href="/images/peajeg-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/css/admin.css">
+<meta name="csrf-token" content="<%= csrfToken %>">
+<script src="/js/admin/admin.js"></script><script src="/vendor/tinymce/tinymce.min.js"></script><script src="/vendor/sortable/Sortable.min.js"></script>
+<script>window.BUILDER_BOOT = <%- h.json(boot) %>;</script>
+<script src="/js/admin/builder.js"></script>
+<script defer src="/vendor/alpine/cdn.min.js"></script>
+</head>
+<body class="admin h-full overflow-hidden" x-data="pageBuilder()" @keydown.ctrl.s.prevent="save()" @keydown.meta.s.prevent="save()">
+<div class="flex h-full flex-col">
+  <!-- Toolbar -->
+  <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3">
+    <a href="/admin/pages" class="btn-ghost" title="Back to pages">←</a>
+    <div class="min-w-0">
+      <div class="flex items-center gap-2"><h1 class="truncate !text-base" x-text="page.title"></h1>
+        <span class="badge-green" x-show="page.status==='published'">Published</span><span class="badge-blue" x-show="page.status==='scheduled'" x-cloak>Scheduled</span><span class="badge-gray" x-show="page.status==='draft'" x-cloak>Draft</span>
+        <span class="badge-yellow" x-show="dirtyLive && page.status!=='draft'" x-cloak title="Your saved draft differs from the live page">Unpublished changes</span></div>
+      <div class="text-xs text-slate-500 truncate"><span x-text="page.is_homepage ? '/' : '/' + page.slug"></span> · <span x-text="saveLabel"></span></div>
+    </div>
+    <div class="ml-4 hidden md:flex rounded-lg bg-slate-100 p-0.5" role="group" aria-label="Preview device">
+      <template x-for="d in [['desktop','🖥','Desktop'],['tablet','📱','Tablet'],['mobile','📲','Mobile']]"><button class="rounded-md px-2.5 py-1 text-sm" :class="device===d[0] ? 'bg-white shadow-sm' : 'text-slate-500'" @click="device=d[0]" :title="d[2]" x-text="d[1]"></button></template>
+    </div>
+    <div class="ml-auto flex items-center gap-2">
+      <button class="btn-ghost" @click="panel='settings'" title="Page settings & SEO">⚙️ Settings</button>
+      <button class="btn-ghost" @click="panel='history'" title="Version history">🕘 History</button>
+      <button class="btn-secondary" @click="previewTab()">👁 Preview</button>
+      <button class="btn-secondary" @click="save()" :disabled="saving">💾 Save draft</button>
+      <template x-if="can.publish"><div class="relative" x-data="{ open:false }">
+        <div class="flex"><button class="btn-success rounded-r-none" @click="publish()" :disabled="saving" x-text="page.status==='published' ? 'Update live page' : 'Publish'"></button><button class="btn-success rounded-l-none border-l border-emerald-700 px-2" @click="open=!open" aria-label="More publish options">▾</button></div>
+        <div x-show="open" x-cloak @click.outside="open=false" class="absolute right-0 mt-2 w-72 card p-4 space-y-3 z-50">
+          <div><label class="label">Schedule publication</label><input type="datetime-local" class="input" x-model="scheduleAt"><button class="btn-primary btn-xs mt-2" @click="publish(scheduleAt); open=false" :disabled="!scheduleAt">Schedule</button></div>
+          <button class="btn-secondary w-full" x-show="page.status!=='draft' && !page.is_homepage" @click="unpublish(); open=false">Unpublish page</button>
+        </div>
+      </div></template>
+    </div>
+  </header>
+
+  <div class="flex min-h-0 flex-1">
+    <!-- Left: section list -->
+    <aside class="flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white">
+      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 class="!text-sm">Sections</h2><button class="btn-primary btn-xs" @click="openLibrary(sections.length)">＋ Add section</button></div>
+      <div class="flex-1 overflow-y-auto p-3">
+        <ol class="space-y-2" x-ref="list">
+          <template x-for="(s, i) in sections" :key="s.uid">
+            <li class="group rounded-lg ring-1 bg-white" :class="selected===s.uid ? 'ring-2 ring-blue-600' : 'ring-slate-200'" :data-uid="s.uid">
+              <div class="flex items-center gap-2 px-2 py-2 cursor-pointer" @click="select(s.uid)">
+                <span class="drag-handle cursor-grab text-slate-400 px-1" title="Drag to reorder">⠿</span>
+                <span x-text="typeOf(s).icon"></span>
+                <div class="min-w-0 flex-1"><div class="truncate text-sm font-medium" :class="s.is_hidden && 'text-slate-400 line-through'" x-text="s.label || summary(s)"></div><div class="text-[11px] text-slate-400" x-text="typeOf(s).name"></div></div>
+              </div>
+              <div class="flex items-center gap-0.5 border-t border-slate-100 px-1 py-1 opacity-70 group-hover:opacity-100">
+                <button class="btn-ghost btn-xs" @click="move(i,-1)" :disabled="i===0" title="Move up">↑</button>
+                <button class="btn-ghost btn-xs" @click="move(i,1)" :disabled="i===sections.length-1" title="Move down">↓</button>
+                <button class="btn-ghost btn-xs" @click="toggleHidden(s)" :title="s.is_hidden ? 'Show section' : 'Hide section'" x-text="s.is_hidden ? '🙈' : '👁'"></button>
+                <button class="btn-ghost btn-xs" @click="duplicate(i)" title="Duplicate">⧉</button>
+                <button class="btn-ghost btn-xs" @click="openLibrary(i+1)" title="Add section below">＋</button>
+                <button class="btn-ghost btn-xs ml-auto text-red-600" @click="remove(i)" title="Delete section">🗑</button>
+              </div>
+            </li>
+          </template>
+        </ol>
+        <div x-show="!sections.length" class="rounded-xl border-2 border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">This page is empty.<br><button class="btn-primary mt-3" @click="openLibrary(0)">＋ Add your first section</button></div>
+        <p x-show="boot.hiddenRestricted" class="mt-3 text-xs text-slate-400" x-text="boot.hiddenRestricted + ' restricted section(s) (e.g. custom HTML) are kept but hidden from your account.'"></p>
+      </div>
+    </aside>
+
+    <!-- Centre: live preview -->
+    <main class="builder-preview flex min-w-0 flex-1 flex-col items-center overflow-auto bg-slate-100 p-4">
+      <div class="h-full w-full max-w-full rounded-lg bg-white shadow ring-1 ring-slate-200 overflow-hidden transition-all" :style="{ width: device==='desktop' ? '100%' : (device==='tablet' ? '820px' : '390px') }">
+        <iframe x-ref="frame" :src="previewUrl" class="h-full w-full" title="Page preview"></iframe>
+      </div>
+    </main>
+
+    <!-- Right: inspector -->
+    <aside class="w-[380px] shrink-0 overflow-y-auto border-l border-slate-200 bg-white" x-show="panel" x-cloak>
+      <!-- Section editor -->
+      <template x-if="panel==='section' && current">
+        <div>
+          <div class="sticky top-0 z-10 border-b border-slate-100 bg-white px-4 pt-3">
+            <div class="flex items-center justify-between"><h2 class="!text-sm"><span x-text="typeOf(current).icon"></span> <span x-text="typeOf(current).name"></span></h2><button class="btn-ghost btn-xs" @click="panel=null; selected=null" aria-label="Close">✕</button></div>
+            <div class="mt-2 flex gap-1"><button class="tab" :class="tab==='content' && 'active'" @click="tab='content'">Content</button><button class="tab" :class="tab==='style' && 'active'" @click="tab='style'">Style & layout</button></div>
+          </div>
+          <div class="space-y-4 p-4" x-show="tab==='content'">
+            <div><label class="label">Section name (admin only)</label><input class="input" x-model="current.label" @input="changed()" :placeholder="typeOf(current).name"></div>
+            <p class="text-xs text-slate-500" x-text="typeOf(current).description"></p>
+            <div x-html="renderFields(typeOf(current).fields, 'data')"></div>
+          </div>
+          <div class="space-y-4 p-4" x-show="tab==='style'"><div x-html="renderFields(boot.styleFields, 'settings')"></div></div>
+        </div>
+      </template>
+
+      <!-- Page settings -->
+      <template x-if="panel==='settings'"><div>
+        <form class="space-y-4 p-4" @submit.prevent="saveMeta()">
+          <div class="flex items-center justify-between"><h2 class="!text-sm">⚙️ Page settings</h2><button type="button" class="btn-ghost btn-xs" @click="panel=null">✕</button></div>
+          <div><label class="label">Title</label><input class="input" x-model="meta.title" required></div>
+          <div x-show="!page.is_homepage"><label class="label">URL slug</label><input class="input font-mono" x-model="meta.slug"><p class="help">The page lives at /<span x-text="meta.slug"></span></p></div>
+          <div><label class="label">Template</label><select class="input" x-model="meta.template"><option value="default">Default (header & footer)</option><option value="full-width">Full width</option><option value="landing">Landing page (no navigation)</option></select></div>
+          <div><label class="label">Visibility</label><select class="input" x-model="meta.visibility"><option value="public">Public</option><option value="private">Private (staff only)</option><option value="password">Password protected</option></select></div>
+          <div x-show="meta.visibility==='password'"><label class="label">Page password</label><input type="password" class="input" x-model="meta.password" :placeholder="page.has_password ? 'Leave blank to keep current password' : 'Set a password'"></div>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="meta.show_in_nav" class="rounded border-slate-300"> Show in main navigation</label>
+          <div><label class="label">Featured image</label><div class="flex items-center gap-2"><img x-show="mediaUrl(meta.featured_image_id)" :src="mediaUrl(meta.featured_image_id)" class="h-12 w-20 rounded object-cover" alt=""><button type="button" class="btn-secondary btn-xs" @click="pickMeta('featured_image_id')">Choose</button><button type="button" class="btn-ghost btn-xs" x-show="meta.featured_image_id" @click="meta.featured_image_id=null">Remove</button></div></div>
+          <div><label class="label">Excerpt / summary</label><textarea class="input" rows="2" x-model="meta.excerpt"></textarea></div>
+          <h3 class="pt-2 !text-sm">🔎 SEO</h3>
+          <div><label class="label">SEO title</label><input class="input" x-model="meta.seo_title" :placeholder="meta.title"><p class="help"><span x-text="(meta.seo_title||'').length"></span>/60 characters</p></div>
+          <div><label class="label">Meta description</label><textarea class="input" rows="3" x-model="meta.seo_description"></textarea><p class="help"><span x-text="(meta.seo_description||'').length"></span>/160 characters</p></div>
+          <div class="rounded-lg bg-slate-50 p-3 text-xs"><div class="text-blue-700 text-sm truncate" x-text="meta.seo_title || meta.title"></div><div class="text-emerald-700 truncate" x-text="location.origin + (page.is_homepage ? '/' : '/' + meta.slug)"></div><div class="text-slate-600 line-clamp-2" x-text="meta.seo_description || 'Add a meta description to control how this page appears in Google.'"></div></div>
+          <div><label class="label">Social sharing title</label><input class="input" x-model="meta.og_title"></div>
+          <div><label class="label">Social sharing description</label><textarea class="input" rows="2" x-model="meta.og_description"></textarea></div>
+          <div><label class="label">Social sharing image</label><div class="flex items-center gap-2"><img x-show="mediaUrl(meta.og_image_id)" :src="mediaUrl(meta.og_image_id)" class="h-12 w-20 rounded object-cover" alt=""><button type="button" class="btn-secondary btn-xs" @click="pickMeta('og_image_id')">Choose</button><button type="button" class="btn-ghost btn-xs" x-show="meta.og_image_id" @click="meta.og_image_id=null">Remove</button></div></div>
+          <div><label class="label">Canonical URL</label><input class="input" x-model="meta.canonical_url" placeholder="Leave blank for default"></div>
+          <div><label class="label">Search engines</label><select class="input" x-model="meta.robots"><option value="index,follow">Index this page</option><option value="noindex,follow">Hide from search results</option><option value="noindex,nofollow">Hide & don't follow links</option></select></div>
+          <button class="btn-primary w-full">Save settings</button>
+        </form>
+        <% if (boot.can.delete && !page.is_homepage) { %>
+        <div class="mx-4 mb-6 border-t border-slate-100 pt-4"><form method="post" action="/admin/pages/<%= page.id %>/delete" onsubmit="return confirm('Delete this page permanently from the website?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost w-full text-red-600">🗑 Delete this page</button></form></div>
+        <% } %>
+      </div></template>
+
+      <!-- History -->
+      <template x-if="panel==='history'">
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="!text-sm">🕘 Published versions</h2><button class="btn-ghost btn-xs" @click="panel=null">✕</button></div>
+          <p class="text-xs text-slate-500">Each publish creates a version. Restoring copies it into your draft — publish again to make it live.</p>
+          <template x-for="v in versions" :key="v.id"><div class="flex items-center justify-between rounded-lg ring-1 ring-slate-200 p-3 text-sm"><div><div class="font-medium">Version <span x-text="v.n"></span></div><div class="text-xs text-slate-500" x-text="new Date(v.at).toLocaleString() + (v.by ? ' · ' + v.by : '')"></div></div><button class="btn-secondary btn-xs" @click="restore(v)">Restore</button></div></template>
+          <p x-show="!versions.length" class="text-sm text-slate-500">This page has not been published yet.</p>
+        </div>
+      </template>
+    </aside>
+  </div>
+</div>
+
+<!-- Section library -->
+<div x-show="library" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4" @keydown.escape.window="library=false">
+  <div class="card flex max-h-[85vh] w-full max-w-4xl flex-col" @click.outside="library=false">
+    <div class="card-head"><h2>Add a section</h2><input class="input w-56" placeholder="Search section types…" x-model="librarySearch"><button @click="library=false" aria-label="Close">✕</button></div>
+    <div class="overflow-y-auto p-5">
+      <template x-for="cat in categories()" :key="cat"><div class="mb-5"><h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500" x-text="cat"></h3>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><template x-for="t in libraryTypes(cat)" :key="t.key">
+          <button class="flex gap-3 rounded-xl p-3 text-left ring-1 ring-slate-200 hover:ring-2 hover:ring-blue-600 hover:bg-blue-50/40" @click="add(t.key)"><span class="text-2xl" x-text="t.icon"></span><span><span class="block text-sm font-semibold" x-text="t.name"></span><span class="block text-xs text-slate-500" x-text="t.description"></span></span></button>
+        </template></div></div></template>
+    </div>
+  </div>
+</div>
+<%- include('../partials/admin/media-modal') %>
+</body></html>

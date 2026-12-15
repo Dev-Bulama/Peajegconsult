@@ -1,0 +1,13 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="grid cols-<%= cols %>">
+  <% for (const it of (d.items || [])) { const img = media[it.image]; %>
+    <div class="col-card">
+      <% if (img) { %><%- h.img(img, { size: 'medium', cls: 'col-img' }) %><% } else if (it.icon) { %><div class="why-icon"><%= it.icon %></div><% } %>
+      <% if (it.title) { %><h3><%= it.title %></h3><% } %>
+      <div class="prose-cms"><%- it.body %></div>
+      <% if (it.button_label) { %><a href="<%= h.safeUrl(it.button_url) %>" class="link-arrow"><%= it.button_label %> →</a><% } %>
+    </div>
+  <% } %>
+  </div>
+</div>

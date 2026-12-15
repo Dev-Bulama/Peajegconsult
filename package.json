@@ -1,18 +1,28 @@
 {
-  "name": "peajegconsult",
+  "name": "peajeg-cms",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "PEAJEG Consults website, CMS and business platform (Express + MySQL)",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build:css": "tailwindcss -c tailwind.config.js -i src/styles/site.css -o public/css/site.css --minify && tailwindcss -c tailwind.admin.config.js -i src/styles/admin.css -o public/css/admin.css --minify",
+    "build": "npm run build:css",
+    "migrate": "node scripts/migrate.js up",
+    "migrate:down": "node scripts/migrate.js down",
+    "migrate:status": "node scripts/migrate.js status",
+    "seed": "node scripts/seed.js",
+    "setup": "node scripts/migrate.js up && node scripts/seed.js",
+    "create-admin": "node scripts/create-admin.js",
+    "cron": "node scripts/cron.js",
+    "test": "NODE_ENV=test jest --runInBand"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Dev-Bulama/Peajegconsult.git"
   },
-  "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "bugs": {
     "url": "https://github.com/Dev-Bulama/Peajegconsult/issues"
   },
@@ -49,5 +59,14 @@
     "jest": "^30.5.2",
     "supertest": "^7.3.2",
     "tailwindcss": "^3.4.19"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18.18"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000,
+    "globalSetup": "./tests/globalSetup.js"
   }
 }

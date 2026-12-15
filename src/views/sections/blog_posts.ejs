@@ -1,0 +1,8 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="grid cols-<%= d.columns || 3 %>">
+    <% for (const post of (x.posts || [])) { %><%- include('../partials/public/post-card', { post }) %><% } %>
+  </div>
+  <% if (!(x.posts || []).length) { %><p class="muted text-center">New articles are coming soon.</p><% } %>
+  <% if (d.button_label) { %><div class="text-center mt-cta"><%- include('_buttons', { d }) %></div><% } %>
+</div>

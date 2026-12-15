@@ -1,0 +1,20 @@
+<div class="container w-<%= w.width %>">
+  <div class="<%= d.layout === 'with_info' ? 'form-split' : 'form-solo' %>">
+    <div class="form-card">
+      <%- include('_heading', { d }) %>
+      <%- include('../partials/public/form', { form: x.form }) %>
+    </div>
+    <% if (d.layout === 'with_info') { %>
+    <aside class="form-aside">
+      <% if (d.side_title) { %><div class="aside-card highlight"><h3><%= d.side_title %></h3><% if (d.side_text) { %><p><%= d.side_text %></p><% } %><% if (d.side_button_label) { %><a class="btn btn-gold" href="<%= h.safeUrl(d.side_button_url) %>"<% if (h.isExternal(d.side_button_url)) { %> target="_blank" rel="noopener"<% } %>><%= d.side_button_label %></a><% } %></div><% } %>
+      <div class="aside-card"><h3>Get In Touch</h3><ul class="aside-list">
+        <% if (s['contact.email']) { %><li><span>📧</span><a href="mailto:<%= s['contact.email'] %>"><%= s['contact.email'] %></a></li><% } %>
+        <% if (s['contact.phone']) { %><li><span>📞</span><a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><%= s['contact.phone'] %></a></li><% } %>
+        <% if (s['contact.whatsapp']) { %><li><span>💬</span><a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp</a></li><% } %>
+        <% if (s['contact.scuml_url']) { %><li><span>🛡️</span><a href="<%= s['contact.scuml_url'] %>" target="_blank" rel="noopener">Check SCUML Status ↗</a></li><% } %>
+        <% if (s['site.registration']) { %><li><span>🏛️</span>CAC Registration: <%= s['site.registration'] %></li><% } %>
+      </ul></div>
+    </aside>
+    <% } %>
+  </div>
+</div>

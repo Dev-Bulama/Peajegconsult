@@ -1,0 +1,21 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<%- include('_hero', { title: 'Subscribe: ' + plan.name, intro: plan.description }) %>
+<section class="cms-section theme-light" style="padding:4rem 0"><div class="container w-narrow form-split">
+  <div class="form-card">
+    <% if (!gatewayReady && Number(plan.price) > 0 && !(plan.trial_days > 0)) { %>
+      <div class="flash flash-warning">Online payment is not yet configured. Please <a href="/contact">contact us</a> to subscribe to this plan.</div>
+    <% } else { %>
+    <form method="post" action="/plans/<%= plan.slug %>/checkout" class="cms-form">
+      <div class="form-grid">
+        <div class="form-group full"><label for="co-name">Full name <span class="req">*</span></label><input id="co-name" name="name" required value="<%= old.name || '' %>" autocomplete="name"><small class="field-error"><%= formErrors.name || '' %></small></div>
+        <div class="form-group half"><label for="co-email">Email <span class="req">*</span></label><input id="co-email" type="email" name="email" required value="<%= old.email || '' %>" autocomplete="email"><small class="field-error"><%= formErrors.email || '' %></small></div>
+        <div class="form-group half"><label for="co-phone">Phone</label><input id="co-phone" name="phone" value="<%= old.phone || '' %>" autocomplete="tel"></div>
+      </div>
+      <button class="btn btn-gold btn-lg btn-block" type="submit"><%= Number(plan.price) > 0 && !(plan.trial_days > 0) ? 'Continue to secure payment' : 'Start ' + (plan.trial_days > 0 ? 'free trial' : 'subscription') %></button>
+      <p class="muted small mt-sm">🔒 Payments are processed securely by Paystack. We never see or store your card details.</p>
+    </form>
+    <% } %>
+  </div>
+  <aside class="aside-card highlight"><h3><%= plan.name %></h3><div class="price"><%= Number(plan.price) > 0 ? h.formatMoney(plan.price, plan.currency) : 'Free' %> <small><%= intervalLabel[plan.billing_interval] %></small></div><% if (plan.trial_days > 0) { %><p><strong><%= plan.trial_days %>-day free trial</strong> — no payment today.</p><% } %><ul class="tick-list"><% for (const f of (plan.features || [])) { %><li><%= f %></li><% } %></ul></aside>
+</div></section>
+<%- include('../partials/public/footer') %>

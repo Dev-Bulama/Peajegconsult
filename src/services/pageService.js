@@ -8,7 +8,7 @@ const { NotFoundError, AppError } = require('../utils/errors');
 const { plain } = require('../utils/sanitize');
 
 const { Page, PageSection, PageVersion, MenuItem, Menu, sequelize, Op } = models;
-const RESERVED = ['admin', 'api', 'blog', 'services', 'destinations', 'institutions', 'uploads', 'assets', 'vendor', 'css', 'js', 'images',
+const RESERVED = ['admin', 'api', 'blog', 'uploads', 'assets', 'vendor', 'css', 'js', 'images',
   'sitemap.xml', 'robots.txt', 'forms', 'payments', 'webhooks', 'chat', 'newsletter', 'plans', 'checkout', 'preview', 'healthz', 'cron', 'page-unlock'];
 
 async function safeSlug(input, title, excludeId) {

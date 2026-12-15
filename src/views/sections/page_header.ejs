@@ -1,0 +1,10 @@
+<% const img = media[d.image]; %>
+<div class="page-hero <%= img ? 'with-img' : '' %>">
+  <% if (img) { %><%- h.img(img, { size: 'large', cls: 'page-hero-img', eager: true }) %><% } %>
+  <div class="container page-hero-inner">
+    <% if (d.breadcrumbs !== false) { %><%- include('../partials/public/breadcrumbs', { crumbs }) %><% } %>
+    <% if (d.eyebrow) { %><div class="section-label"><%= d.eyebrow %></div><% } %>
+    <h1><%= d.heading %></h1>
+    <% if (d.subheading) { %><p><%= d.subheading %></p><% } %>
+  </div>
+</div>

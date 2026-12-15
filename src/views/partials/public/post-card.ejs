@@ -1,0 +1,9 @@
+<article class="post-card">
+  <a href="/blog/<%= post.slug %>" class="post-card-img"><% if (post.featuredImage) { %><%- h.img(post.featuredImage, { size: 'medium', sizes: '(min-width: 900px) 33vw, 100vw' }) %><% } else { %><span class="post-ph">📰</span><% } %></a>
+  <div class="post-card-body">
+    <div class="post-meta"><% if (post.category) { %><a href="/blog/category/<%= post.category.slug %>" class="post-cat"><%= post.category.name %></a><% } %><span><%= h.formatDate(post.published_at) %></span><span>· <%= post.reading_time || 1 %> min read</span></div>
+    <h3><a href="/blog/<%= post.slug %>"><%= post.title %></a></h3>
+    <p><%= h.truncate(post.excerpt, 150) %></p>
+    <a href="/blog/<%= post.slug %>" class="link-arrow">Read article →</a>
+  </div>
+</article>

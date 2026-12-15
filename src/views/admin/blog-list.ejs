@@ -1,0 +1,27 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Blog', sub: 'Articles, categories and tags.',
+  actions: (user.can('blog.manage') ? '<a href="/admin/r/categories" class="btn-secondary">🗂 Categories</a><a href="/admin/blog/tags" class="btn-secondary"># Tags</a>' : '') + '<a href="/admin/blog/posts/new" class="btn-primary">＋ New article</a>' }) %>
+<div class="card">
+  <form class="flex flex-wrap gap-2 border-b border-slate-100 p-3">
+    <input name="q" value="<%= q %>" class="input max-w-xs" placeholder="Search articles…" aria-label="Search">
+    <select name="status" class="input w-auto" onchange="this.form.submit()" aria-label="Status"><option value="">All statuses</option><% for (const s of ['published','draft','scheduled']) { %><option <%= query.status === s ? 'selected' : '' %>><%= s %></option><% } %></select>
+    <select name="category" class="input w-auto" onchange="this.form.submit()" aria-label="Category"><option value="">All categories</option><% for (const c of categories) { %><option value="<%= c.id %>" <%= String(query.category) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% } %></select>
+    <button class="btn-secondary">Filter</button><span class="ml-auto self-center text-sm text-slate-500"><%= pg.total %> article(s)</span>
+  </form>
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th></th><th>Title</th><th>Category</th><th>Author</th><th>Status</th><th>Views</th><th class="text-right">Actions</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    <% for (const p of posts) { %><tr>
+      <td class="w-16"><% if (p.featuredImage) { %><img src="<%= h.mediaUrl(p.featuredImage, 'thumb') %>" class="h-10 w-14 rounded object-cover" alt=""><% } else { %><div class="grid h-10 w-14 place-items-center rounded bg-slate-100">📰</div><% } %></td>
+      <td><a class="font-semibold text-slate-900 hover:text-blue-600" href="/admin/blog/posts/<%= p.id %>/edit"><%= p.title %></a><% if (p.is_featured) { %> <span class="badge-yellow">★ Featured</span><% } %><div class="text-xs text-slate-400">/blog/<%= p.slug %></div></td>
+      <td><%= p.category ? p.category.name : '—' %></td><td><%= p.author ? p.author.name : '—' %></td>
+      <td><% if (p.status === 'published') { %><span class="badge-green">Published</span><div class="text-[11px] text-slate-400"><%= h.formatDate(p.published_at) %></div><% } else if (p.status === 'scheduled') { %><span class="badge-blue">Scheduled</span><div class="text-[11px] text-slate-400"><%= h.formatDateTime(p.published_at) %></div><% } else { %><span class="badge-gray">Draft</span><% } %></td>
+      <td><%= p.view_count %></td>
+      <td class="text-right whitespace-nowrap"><% if (p.status !== 'draft') { %><a class="btn-ghost btn-xs" target="_blank" href="/blog/<%= p.slug %>">↗</a><% } %><a class="btn-secondary btn-xs" href="/admin/blog/posts/<%= p.id %>/edit">Edit</a>
+        <form method="post" action="/admin/blog/posts/<%= p.id %>/delete" class="inline" data-confirm="Delete this article?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600">🗑</button></form></td>
+    </tr><% } %>
+    </tbody></table></div>
+  <% if (!posts.length) { %><div class="p-12 text-center text-slate-500">No articles yet. <a class="text-blue-600" href="/admin/blog/posts/new">Write your first article →</a></div><% } %>
+  <%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

@@ -1,0 +1,12 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="stats-grid style-<%= d.style || 'bar' %>" style="--n:<%= Math.min((d.items || []).length || 1, 4) %>">
+  <% for (const it of (d.items || [])) { %>
+    <div class="stat-item">
+      <div class="stat-number" data-count="<%= String(it.value).replace(/[^\d.]/g, '') %>" data-suffix="<%= it.suffix %>"><%= it.value %><%= it.suffix %></div>
+      <div class="stat-label"><%= it.label %></div>
+      <% if (it.description) { %><p class="stat-desc"><%= it.description %></p><% } %>
+    </div>
+  <% } %>
+  </div>
+</div>

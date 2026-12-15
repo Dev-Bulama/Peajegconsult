@@ -1,0 +1,19 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Scripts & integrations', sub: 'Analytics, tracking pixels, chat widgets and verification tags. Only Super Administrators can see this screen; every change is audit-logged.' }) %>
+<div class="mb-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">⚠️ Code added here runs on every public page. Only paste snippets from providers you trust. Scripts never load inside the admin area.</div>
+<div class="grid gap-6 lg:grid-cols-[1fr_420px]">
+  <div class="card"><table class="table"><thead><tr><th>Name</th><th>Provider</th><th>Placement</th><th>Status</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">
+  <% for (const r of rows) { %><tr><td class="font-medium"><%= r.name %><div class="text-xs text-slate-400">Added by <%= r.creator ? r.creator.name : 'system' %></div></td><td class="text-sm"><%= (PROVIDERS.find(p => p[0] === r.provider) || [,'Custom'])[1] %></td><td><code class="text-xs"><%= r.placement %></code></td><td><span class="<%= r.is_enabled ? 'badge-green' : 'badge-gray' %>"><%= r.is_enabled ? 'enabled' : 'disabled' %></span></td>
+  <td class="whitespace-nowrap text-right"><a class="btn-ghost btn-xs" href="/admin/scripts/<%= r.id %>/edit">Edit</a><form class="inline" method="post" action="/admin/scripts/<%= r.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs"><%= r.is_enabled ? 'Disable' : 'Enable' %></button></form><form class="inline" method="post" action="/admin/scripts/<%= r.id %>/delete" data-confirm="Delete this script?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600">🗑</button></form></td></tr><% } %>
+  </tbody></table><% if (!rows.length) { %><p class="p-10 text-center text-slate-500">No scripts added.</p><% } %></div>
+  <form method="post" action="<%= edit ? '/admin/scripts/' + edit.id : '/admin/scripts' %>" class="card card-body space-y-4"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2><%= edit ? 'Edit script' : 'Add a script' %></h2>
+    <div><label class="label">Name</label><input name="name" class="input" value="<%= values.name || '' %>" required><% if (formErrors.name) { %><p class="err"><%= formErrors.name %></p><% } %></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="label">Provider</label><select name="provider" class="input"><% for (const [k, l] of PROVIDERS) { %><option value="<%= k %>" <%= values.provider === k ? 'selected' : '' %>><%= l %></option><% } %></select></div>
+    <div><label class="label">Placement</label><select name="placement" class="input"><% for (const [k, l] of [['head','Inside <head>'],['body_start','Start of <body>'],['body_end','End of <body>']]) { %><option value="<%= k %>" <%= values.placement === k ? 'selected' : '' %>><%= l %></option><% } %></select></div></div>
+    <div><label class="label">Code snippet</label><textarea name="code" rows="10" class="input font-mono text-xs" placeholder="<script>…</script>" required><%= values.code || '' %></textarea><% if (formErrors.code) { %><p class="err"><%= formErrors.code %></p><% } %></div>
+    <div class="grid grid-cols-2 gap-3 items-end"><div><label class="label">Order</label><input type="number" name="sort_order" value="<%= values.sort_order || 0 %>" class="input"></div><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_enabled" value="1" <%= values.is_enabled === undefined || values.is_enabled ? 'checked' : '' %> class="rounded border-slate-300"> Enabled</label></div>
+    <div class="flex gap-2"><button class="btn-primary flex-1">Save script</button><% if (edit) { %><a href="/admin/scripts" class="btn-ghost">Cancel</a><% } %></div>
+  </form>
+</div>
+<%- include('../partials/admin/bottom') %>

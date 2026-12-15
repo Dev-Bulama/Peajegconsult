@@ -1,0 +1,16 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Audit log', sub: 'A permanent record of important changes made in the CMS.' }) %>
+<div class="card">
+  <form class="grid gap-2 border-b border-slate-100 p-3 sm:grid-cols-5">
+    <input name="q" value="<%= query.q || '' %>" class="input sm:col-span-2" placeholder="Search descriptions…">
+    <select name="action" class="input"><option value="">All actions</option><% for (const a of actions) { %><option <%= query.action === a ? 'selected' : '' %>><%= a %></option><% } %></select>
+    <select name="user" class="input"><option value="">All users</option><% for (const u of users) { %><option value="<%= u.id %>" <%= String(query.user) === String(u.id) ? 'selected' : '' %>><%= u.name %></option><% } %></select>
+    <button class="btn-primary">Filter</button>
+  </form>
+  <table class="table"><thead><tr><th>When</th><th>User</th><th>Action</th><th>Description</th><th>IP</th></tr></thead><tbody class="divide-y divide-slate-100">
+  <% for (const r of rows) { %><tr><td class="whitespace-nowrap text-xs text-slate-500"><%= h.formatDateTime(r.created_at) %></td><td class="text-sm"><%= r.user ? r.user.name : 'System' %></td><td><span class="badge-gray"><%= r.action %></span></td><td class="text-sm"><%= r.description %></td><td class="text-xs text-slate-400"><%= r.ip || '' %></td></tr><% } %>
+  </tbody></table>
+  <% if (!rows.length) { %><p class="p-10 text-center text-slate-500">No log entries.</p><% } %>
+  <%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: base === '/admin/appearance' ? 'Appearance' : 'Settings', sub: base === '/admin/appearance' ? 'Control the look of the public website. Changes go live as soon as you save.' : 'Website-wide information and integrations.' }) %>
+<div class="grid gap-6 lg:grid-cols-[220px_1fr]">
+  <nav class="card h-max p-2"><% for (const [k, t] of tabs) { %><a href="<%= base %>/<%= k %>" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm <%= k === key ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-600 hover:bg-slate-50' %>"><span><%= t.icon %></span><%= t.label %></a><% } %></nav>
+  <div class="space-y-6">
+    <% if (env && key === 'payments') { %>
+    <div class="card card-body text-sm space-y-2"><h2>Paystack connection</h2>
+      <p>Secret key: <% if (env.paystack) { %><span class="badge-green">configured (<%= env.paystackMode %> mode)</span><% } else { %><span class="badge-red">missing</span><% } %> · Public key: <% if (env.paystackPublic) { %><span class="badge-green">configured</span><% } else { %><span class="badge-red">missing</span><% } %></p>
+      <p class="text-slate-500">API keys are never stored in the database or shown here. Set <code>PAYSTACK_SECRET_KEY</code> and <code>PAYSTACK_PUBLIC_KEY</code> as environment variables on the server.</p>
+      <p>Webhook URL (paste into Paystack → Settings → API Keys & Webhooks): <code class="select-all rounded bg-slate-100 px-1"><%= env.webhookUrl %></code></p>
+      <p>Callback URL: <code class="select-all rounded bg-slate-100 px-1"><%= env.callbackUrl %></code></p>
+    </div><% } %>
+    <% if (env && key === 'email') { %>
+    <div class="card card-body text-sm space-y-2"><h2>Mail server</h2>
+      <p>Transport: <b><%= env.mailTransport %></b><% if (env.mailHost) { %> · Host: <b><%= env.mailHost %></b><% } %> · From: <b><%= env.mailFrom %></b> · <% if (env.mailReady) { %><span class="badge-green">ready</span><% } else { %><span class="badge-red">not configured</span><% } %></p>
+      <p class="text-slate-500">SMTP credentials are read from environment variables (<code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code>, <code>MAIL_FROM</code>). Edit email wording under <a class="text-blue-600" href="/admin/r/email-templates">Email templates</a>.</p>
+      <form method="post" action="/admin/settings/email/test"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-secondary btn-xs">Send a test email to <%= user.email %></button></form>
+    </div><% } %>
+    <form method="post" action="<%= base %>/<%= key %>" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="card-head"><h2><%= tab.icon %> <%= tab.label %></h2></div>
+      <div class="card-body grid gap-5 md:grid-cols-2">
+      <% for (const f of tab.fields) { const v = values[f.name]; const wide = ['textarea','lines','hours','columns','image'].includes(f.type) || f.type === 'toggle'; %>
+        <div class="<%= wide ? 'md:col-span-2' : '' %>">
+        <% if (f.type === 'color') { %>
+          <label class="label"><%= f.label %></label>
+          <div class="flex items-center gap-2" x-data="{ c: <%= JSON.stringify(v || '#000000') %> }"><input type="color" x-model="c" class="h-10 w-14 cursor-pointer rounded border border-slate-200"><input name="<%= f.name %>" x-model="c" class="input font-mono" pattern="#[0-9a-fA-F]{6}"><span class="h-10 w-24 rounded-lg" :style="'background:' + c"></span></div>
+        <% } else if (f.type === 'hours') { const hv = v || {}; %>
+          <label class="label"><%= f.label %></label>
+          <div class="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50 p-3 text-sm">
+            <% for (const [d, l] of WEEKDAYS) { %><label class="flex items-center gap-1"><input type="checkbox" name="<%= f.name %>[days]" value="<%= d %>" <%= (hv.days || []).map(Number).includes(d) ? 'checked' : '' %> class="rounded border-slate-300"><%= l %></label><% } %>
+            <span class="ml-2">from</span><input type="time" name="<%= f.name %>[start]" value="<%= hv.start || '09:00' %>" class="input w-auto"><span>to</span><input type="time" name="<%= f.name %>[end]" value="<%= hv.end || '17:00' %>" class="input w-auto">
+            <input name="<%= f.name %>[timezone]" value="<%= hv.timezone || 'Africa/Lagos' %>" class="input w-44" aria-label="Time zone">
+          </div>
+        <% } else if (f.type === 'columns') { %>
+          <label class="label"><%= f.label %></label>
+          <div x-data="repeater(<%= JSON.stringify(v || []) %>, { title: '', menu: '' })" class="space-y-2">
+            <input type="hidden" name="<%= f.name %>" :value="json">
+            <template x-for="(it, i) in items" :key="i"><div class="flex gap-2"><input class="input" x-model="it.title" placeholder="Column title"><select class="input" x-model="it.menu"><option value="">— Menu —</option><% for (const m of menus) { %><option value="<%= m.location %>"><%= m.name %></option><% } %></select><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)">↑</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)">✕</button></div></template>
+            <button type="button" class="btn-secondary btn-xs" @click="add()" x-show="items.length < 4">＋ Add column</button>
+          </div>
+        <% } else { %>
+          <%- include('../partials/admin/field', { f, values, mediaMap, options }) %>
+        <% } %>
+        <% if (['color','hours','columns'].includes(f.type) && f.help) { %><p class="help"><%= f.help %></p><% } %>
+        </div>
+      <% } %>
+      </div>
+      <div class="flex justify-end border-t border-slate-100 px-5 py-3"><button class="btn-primary">Save changes</button></div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

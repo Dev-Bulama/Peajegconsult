@@ -1,0 +1,15 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: u ? 'Edit user' : 'New user', back: '/admin/users', backLabel: 'Users' }) %>
+<form method="post" action="<%= u ? '/admin/users/' + u.id : '/admin/users' %>" class="card max-w-3xl"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card-body grid gap-5 sm:grid-cols-2">
+    <div><label class="label">Full name *</label><input name="name" value="<%= values.name || '' %>" class="input" required><% if (formErrors.name) { %><p class="err"><%= formErrors.name %></p><% } %></div>
+    <div><label class="label">Email *</label><input type="email" name="email" value="<%= values.email || '' %>" class="input" required autocomplete="off"><% if (formErrors.email) { %><p class="err"><%= formErrors.email %></p><% } %></div>
+    <div><label class="label"><%= u ? 'New password (leave empty to keep)' : 'Password *' %></label><input type="password" name="password" class="input" autocomplete="new-password" <%= u ? '' : 'required' %>><p class="help">At least 10 characters with letters and numbers.</p><% if (formErrors.password) { %><p class="err"><%= formErrors.password %></p><% } %></div>
+    <div><label class="label">Phone</label><input name="phone" value="<%= values.phone || '' %>" class="input"></div>
+    <div class="sm:col-span-2"><label class="label">Bio (shown on blog posts)</label><textarea name="bio" rows="3" class="input"><%= values.bio || '' %></textarea></div>
+    <div class="sm:col-span-2"><label class="label">Roles *</label><div class="grid gap-2 sm:grid-cols-2"><% for (const r of roles) { %><label class="flex items-start gap-2 rounded-lg p-3 ring-1 ring-slate-200"><input type="checkbox" name="roles" value="<%= r.id %>" <%= (values.roles || []).map(Number).includes(r.id) ? 'checked' : '' %> class="mt-1 rounded border-slate-300"><span><span class="font-medium"><%= r.name %></span><span class="block text-xs text-slate-500"><%= r.description %></span></span></label><% } %></div><% if (formErrors.roles) { %><p class="err"><%= formErrors.roles %></p><% } %></div>
+    <div><label class="label">Status</label><select name="status" class="input"><option value="active" <%= values.status !== 'disabled' ? 'selected' : '' %>>Active</option><option value="disabled" <%= values.status === 'disabled' ? 'selected' : '' %>>Disabled (cannot sign in)</option></select></div>
+  </div>
+  <div class="flex justify-end border-t border-slate-100 px-5 py-3"><button class="btn-primary">Save user</button></div>
+</form>
+<%- include('../partials/admin/bottom') %>

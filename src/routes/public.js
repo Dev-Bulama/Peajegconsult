@@ -1,7 +1,7 @@
 'use strict';
 const express = require('express');
 const multer = require('multer');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const config = require('../config');
 const c = require('../controllers/publicController');
 const sameOrigin = require('../middleware/sameOrigin');

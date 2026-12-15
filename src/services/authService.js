@@ -87,7 +87,7 @@ async function resetPassword(token, password) {
   const user = await User.findByPk(r.user_id);
   await user.update({ password_hash: await hashPassword(password), password_changed_at: new Date(), failed_login_count: 0, locked_until: null });
   await r.update({ used_at: new Date() });
-  await models.Session.destroy({ where: { data: { [Op.like]: `%"userId":${user.id},%` } }).catch(() => {});
+  await models.Session.destroy({ where: { data: { [Op.like]: `%"userId":${user.id},%` } } }).catch(() => {});
   return user;
 }
 

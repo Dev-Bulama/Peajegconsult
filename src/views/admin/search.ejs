@@ -1,0 +1,5 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: q ? `Search results for “${q}”` : 'Search', sub: q && q.length >= 2 ? `${results.length} result(s)` : 'Type at least two characters in the search bar above.' }) %>
+<div class="card"><ul class="divide-y divide-slate-100"><% for (const r of results) { %><li><a href="<%= r.url %>" class="flex items-center gap-4 px-5 py-3 hover:bg-slate-50"><span class="badge-gray w-28 justify-center"><%= r.type %></span><span class="flex-1 font-medium"><%= r.title %></span><span class="text-xs text-slate-500"><%= r.sub %></span></a></li><% } %>
+<% if (!results.length && q) { %><li class="p-10 text-center text-slate-500">Nothing matched.</li><% } %></ul></div>
+<%- include('../partials/admin/bottom') %>

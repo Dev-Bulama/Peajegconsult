@@ -1,0 +1,13 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Subscriptions', sub: 'Statuses only change after a payment is verified with the gateway server-side.' }) %>
+<div class="card">
+  <form class="flex flex-wrap gap-2 border-b border-slate-100 p-3"><input name="q" value="<%= query.q || '' %>" class="input max-w-xs" placeholder="Reference or customer…">
+    <select name="status" class="input w-auto"><option value="">All statuses</option><% for (const s of SUB_STATUSES) { %><option <%= query.status === s ? 'selected' : '' %>><%= s %></option><% } %></select>
+    <select name="plan" class="input w-auto"><option value="">All plans</option><% for (const p of plans) { %><option value="<%= p.id %>" <%= String(query.plan) === String(p.id) ? 'selected' : '' %>><%= p.name %></option><% } %></select><button class="btn-primary">Filter</button></form>
+  <table class="table"><thead><tr><th>Reference</th><th>Customer</th><th>Plan</th><th>Status</th><th>Renews / ends</th><th>Started</th></tr></thead><tbody class="divide-y divide-slate-100">
+  <% for (const s of rows) { %><tr><td><a class="font-mono text-xs text-blue-700" href="/admin/subscriptions/<%= s.id %>"><%= s.reference %></a></td><td><%= s.customer ? s.customer.name || s.customer.email : '—' %><div class="text-xs text-slate-500"><%= s.customer ? s.customer.email : '' %></div></td><td><%= s.plan ? s.plan.name : '—' %><div class="text-xs text-slate-500"><%= s.plan ? h.formatMoney(s.plan.price, s.plan.currency) + ' ' + INTERVAL_LABEL[s.plan.billing_interval] : '' %></div></td><td><%- include('../partials/admin/pay-badge', { status: s.status }) %><% if (s.auto_renew) { %> <span class="badge-blue">auto-renew</span><% } %></td><td class="text-xs"><%= s.current_period_end ? h.formatDate(s.current_period_end) : (s.status === 'active' ? 'No expiry' : '—') %></td><td class="text-xs text-slate-500"><%= h.formatDate(s.starts_at || s.created_at) %></td></tr><% } %>
+  </tbody></table>
+  <% if (!rows.length) { %><p class="p-10 text-center text-slate-500">No subscriptions yet.</p><% } %>
+  <%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

@@ -1,0 +1,6 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Payment webhook log', sub: 'Every call received at /webhooks/paystack. Calls with an invalid signature are rejected and never processed.', back: '/admin/payments', backLabel: 'Payments' }) %>
+<div class="card"><table class="table"><thead><tr><th>Received</th><th>Event</th><th>Reference</th><th>Signature</th><th>Result</th></tr></thead><tbody class="divide-y divide-slate-100">
+<% for (const w of rows) { %><tr><td class="text-xs text-slate-500"><%= h.formatDateTime(w.created_at) %></td><td class="font-mono text-xs"><%= w.event %></td><td class="font-mono text-xs"><%= w.reference || '—' %></td><td><span class="<%= w.signature_valid ? 'badge-green' : 'badge-red' %>"><%= w.signature_valid ? 'valid' : 'invalid' %></span></td><td><%= w.status %><% if (w.error) { %><div class="text-xs text-red-600"><%= w.error %></div><% } %></td></tr><% } %>
+</tbody></table><% if (!rows.length) { %><p class="p-10 text-center text-slate-500">No webhooks received yet. Set the webhook URL in your Paystack dashboard to <code><%= appUrl %>/webhooks/paystack</code>.</p><% } %><%- include('../partials/admin/pager', { pg }) %></div>
+<%- include('../partials/admin/bottom') %>

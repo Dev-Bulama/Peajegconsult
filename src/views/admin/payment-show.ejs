@@ -1,0 +1,24 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Payment ' + p.reference, back: '/admin/payments', backLabel: 'Payments' }) %>
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2 space-y-6">
+    <div class="card card-body grid gap-4 sm:grid-cols-3 text-sm">
+      <div><div class="text-slate-500">Amount</div><div class="text-xl font-bold"><%= h.formatMoney(p.amount, p.currency) %></div></div>
+      <div><div class="text-slate-500">Status</div><%- include('../partials/admin/pay-badge', { status: p.status }) %></div>
+      <div><div class="text-slate-500">Customer</div><%= p.customer ? p.customer.email : '—' %></div>
+      <div><div class="text-slate-500">Plan</div><%= p.plan ? p.plan.name : '—' %></div>
+      <div><div class="text-slate-500">Subscription</div><% if (p.subscription) { %><a class="font-mono text-xs text-blue-700" href="/admin/subscriptions/<%= p.subscription.id %>"><%= p.subscription.reference %></a><% } else { %>—<% } %></div>
+      <div><div class="text-slate-500">Channel</div><%= p.channel || '—' %></div>
+      <div><div class="text-slate-500">Paid at</div><%= p.paid_at ? h.formatDateTime(p.paid_at) : '—' %></div>
+      <div><div class="text-slate-500">Verified with gateway</div><%= p.verified_at ? h.formatDateTime(p.verified_at) : 'Not yet' %></div>
+      <div><div class="text-slate-500">Gateway message</div><%= p.gateway_response || '—' %></div>
+      <% if (p.refunded_amount) { %><div><div class="text-slate-500">Refunded</div><%= h.formatMoney(p.refunded_amount, p.currency) %></div><% } %>
+    </div>
+    <div class="card"><div class="card-head"><h2>Webhook events for this reference</h2></div><table class="table"><tbody class="divide-y divide-slate-100"><% for (const w of hooks) { %><tr><td class="font-mono text-xs"><%= w.event %></td><td><span class="<%= w.signature_valid ? 'badge-green' : 'badge-red' %>"><%= w.signature_valid ? 'signature valid' : 'signature invalid' %></span></td><td><%= w.status %></td><td class="text-xs text-slate-500"><%= h.formatDateTime(w.created_at) %></td></tr><% } %></tbody></table><% if (!hooks.length) { %><p class="p-6 text-center text-sm text-slate-500">No webhook events received for this payment.</p><% } %></div>
+  </div>
+  <div class="space-y-4">
+    <% if (p.status !== 'success' && p.status !== 'refunded') { %><form method="post" action="/admin/payments/<%= p.id %>/verify" class="card card-body space-y-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><h2>Re-verify</h2><p class="text-sm text-slate-500">Ask Paystack for the current status of this transaction.</p><button class="btn-secondary w-full">Verify with Paystack</button></form><% } %>
+    <% if (canSettle && p.status === 'success') { %><form method="post" action="/admin/payments/<%= p.id %>/refund" class="card card-body space-y-2" data-confirm="Request a refund from Paystack?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><h2>Refund</h2><label class="label">Amount (leave empty for full refund)</label><input type="number" step="0.01" min="0" max="<%= p.amount %>" name="amount" class="input"><button class="btn-danger w-full">Request refund</button><p class="help">The status changes to “refunded” only when Paystack confirms it.</p></form><% } %>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

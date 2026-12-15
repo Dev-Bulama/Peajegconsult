@@ -1,0 +1,38 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'My profile & security' }) %>
+<div class="grid max-w-5xl gap-6 lg:grid-cols-2">
+  <form method="post" action="/admin/profile" class="card"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="card-head"><h2>Profile</h2><span class="text-xs text-slate-500"><%= user.roles.map(r => r.name).join(', ') %></span></div>
+    <div class="card-body space-y-4">
+      <div x-data="imageField(<%= JSON.stringify(avatar ? avatar.id : '') %>, <%= JSON.stringify(avatar ? avatar.url : '') %>, 'image', '')" class="flex items-center gap-4"><input type="hidden" name="avatar_media_id" :value="id"><img x-show="url" :src="url" class="h-16 w-16 rounded-full object-cover" alt=""><div x-show="!url" class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-500"><%= user.name[0] %></div><button type="button" class="btn-secondary btn-xs" @click="pick()">Change photo</button><button type="button" class="btn-ghost btn-xs" x-show="id" @click="clear()">Remove</button></div>
+      <div><label class="label">Name</label><input name="name" value="<%= user.name %>" class="input" required></div>
+      <div><label class="label">Email</label><input value="<%= user.email %>" class="input bg-slate-50" disabled><p class="help">Ask an administrator to change your sign-in email.</p></div>
+      <div><label class="label">Phone</label><input name="phone" value="<%= user.phone || '' %>" class="input"></div>
+      <div><label class="label">Bio</label><textarea name="bio" rows="3" class="input"><%= user.bio || '' %></textarea><p class="help">Shown as the author bio on your blog posts.</p></div>
+    </div><div class="flex justify-end border-t border-slate-100 px-5 py-3"><button class="btn-primary">Save profile</button></div></form>
+  <div class="space-y-6" id="security">
+    <form method="post" action="/admin/profile/password" class="card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card-head"><h2>Change password</h2></div>
+      <div class="card-body space-y-3">
+        <div><label class="label">Current password</label><input type="password" name="current_password" class="input" autocomplete="current-password" required><% if (formErrors.current_password) { %><p class="err"><%= formErrors.current_password %></p><% } %></div>
+        <div><label class="label">New password</label><input type="password" name="new_password" class="input" autocomplete="new-password" required><% if (formErrors.new_password) { %><p class="err"><%= formErrors.new_password %></p><% } %></div>
+        <div><label class="label">Confirm new password</label><input type="password" name="confirm_password" class="input" autocomplete="new-password" required><% if (formErrors.confirm_password) { %><p class="err"><%= formErrors.confirm_password %></p><% } %></div>
+      </div><div class="flex justify-end border-t border-slate-100 px-5 py-3"><button class="btn-primary">Update password</button></div></form>
+    <div class="card"><div class="card-head"><h2>Two-factor authentication</h2><% if (user.two_factor_enabled) { %><span class="badge-green">On</span><% } else { %><span class="badge-gray">Off</span><% } %></div>
+      <div class="card-body space-y-3 text-sm">
+      <% if (user.two_factor_enabled) { %>
+        <p>Your account asks for a 6-digit code from your authenticator app at sign-in.</p>
+        <form method="post" action="/admin/profile/2fa/disable" class="flex gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="password" name="current_password" class="input" placeholder="Current password" required><button class="btn-danger">Turn off</button></form>
+      <% } else if (qr) { %>
+        <p>Scan this QR code with Google Authenticator, Microsoft Authenticator, 1Password or Authy, then enter the 6-digit code.</p>
+        <img src="<%= qr %>" alt="2FA QR code" class="h-44 w-44 rounded-lg ring-1 ring-slate-200">
+        <p class="text-xs text-slate-500">Can't scan? Enter this key manually: <code class="select-all"><%= secret %></code></p>
+        <form method="post" action="/admin/profile/2fa/confirm" class="flex gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="input w-32 font-mono tracking-widest" placeholder="123456" required><button class="btn-primary">Verify & turn on</button></form>
+        <% if (formErrors.code) { %><p class="err"><%= formErrors.code %></p><% } %>
+      <% } else { %>
+        <p>Add a second step to sign-in using an authenticator app. Strongly recommended for administrators.</p>
+        <form method="post" action="/admin/profile/2fa/start"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-secondary">Set up two-factor authentication</button></form>
+      <% } %>
+      </div></div>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

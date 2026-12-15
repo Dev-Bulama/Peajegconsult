@@ -1,0 +1,16 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Notifications', sub: tab === 'email' ? 'Every email the system has tried to send, with its delivery status.' : 'Alerts for you and your team.', actions: tab === 'inbox' ? `<form method="post" action="/admin/notifications/read-all"><input type="hidden" name="_csrf" value="${csrfToken}"><button class="btn-secondary">Mark all read</button></form>` : '' }) %>
+<div class="mb-4 flex gap-2"><a href="/admin/notifications" class="tab <%= tab === 'inbox' ? 'active' : '' %>">🔔 Inbox</a><% if (user.can('email.manage')) { %><a href="?tab=email" class="tab <%= tab === 'email' ? 'active' : '' %>">✉️ Email log</a><% } %></div>
+<div class="card">
+<% if (tab === 'email') { %>
+  <table class="table"><thead><tr><th>Sent to</th><th>Subject</th><th>Type</th><th>Status</th><th>When</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">
+  <% for (const n of rows) { %><tr><td class="text-xs"><%= n.recipient %></td><td><%= n.subject %><% if (n.error) { %><div class="text-xs text-red-600"><%= n.error %></div><% } %></td><td class="text-xs text-slate-500"><%= n.type %></td><td><span class="<%= { sent: 'badge-green', failed: 'badge-red', skipped: 'badge-yellow' }[n.status] || 'badge-gray' %>"><%= n.status %></span></td><td class="text-xs text-slate-500"><%= h.formatDateTime(n.created_at) %></td>
+  <td><% if (['failed','skipped'].includes(n.status)) { %><form method="post" action="/admin/notifications/<%= n.id %>/retry"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs">Retry</button></form><% } %></td></tr><% } %>
+  </tbody></table>
+<% } else { %>
+  <ul class="divide-y divide-slate-100"><% for (const n of rows) { %><li><a href="/admin/notifications/<%= n.id %>/open" class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 <%= n.status === 'unread' ? 'bg-blue-50/40' : '' %>"><span class="h-2 w-2 rounded-full <%= n.status === 'unread' ? 'bg-blue-500' : 'bg-transparent' %>"></span><span class="flex-1"><%= n.subject %></span><span class="text-xs text-slate-500"><%= h.timeAgo(n.created_at) %></span></a></li><% } %></ul>
+<% } %>
+<% if (!rows.length) { %><p class="p-10 text-center text-slate-500">Nothing here yet.</p><% } %>
+<%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

@@ -48,8 +48,12 @@ function validate(form, body, files) {
     if (field.type === 'phone' && !/^[+()\d\s-]{6,25}$/.test(v)) errors[field.name] = 'Please enter a valid phone number.';
     if (['select', 'radio'].includes(field.type) && opts.length && !opts.includes(v)) errors[field.name] = 'Please choose one of the options.';
     if (field.type === 'date' && Number.isNaN(new Date(v).getTime())) errors[field.name] = 'Please enter a valid date.';
-    if (field.type === 'number' && !Number.isFinite(Number(v))) errors[field.name] = 'Please enter a number.';
-    if (typeof v === 'string') {
+    if (field.type === 'number') {
+      const n = Number(v);
+      if (!Number.isFinite(n)) errors[field.name] = 'Please enter a number.';
+      else if (rules.min !== undefined && rules.min !== '' && n < Number(rules.min)) errors[field.name] = `Must be at least ${rules.min}.`;
+      else if (rules.max !== undefined && rules.max !== '' && n > Number(rules.max)) errors[field.name] = `Must be ${rules.max} or less.`;
+    } else if (typeof v === 'string') {
       if (rules.min && v.length < Number(rules.min)) errors[field.name] = `Please enter at least ${rules.min} characters.`;
       if (rules.max && v.length > Number(rules.max)) errors[field.name] = `Please keep this under ${rules.max} characters.`;
       if (v.length > 10000) errors[field.name] = 'This value is too long.';

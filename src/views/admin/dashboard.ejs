@@ -1,0 +1,55 @@
+<%- include('../partials/admin/top') %>
+<div class="mb-6"><h1>Welcome back, <%= user.name.split(' ')[0] %> 👋</h1><p class="mt-1 text-sm text-slate-500">Here's what's happening across the PEAJEG Consults website.</p></div>
+<% const stat = (label, value, href, icon, note) => `<a href="${href}" class="card card-body block transition hover:shadow-md"><div class="flex items-start justify-between"><div><div class="text-sm text-slate-500">${label}</div><div class="mt-1 text-3xl font-bold text-slate-900">${value}</div>${note ? `<div class="mt-1 text-xs text-slate-500">${note}</div>` : ''}</div><span class="text-2xl">${icon}</span></div></a>`; %>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <% if (d.enquiriesNew !== undefined) { %><%- stat('New enquiries', d.enquiriesNew, '/admin/enquiries?status=new', '📥', `${d.enquiriesMonth} this month · ${d.enquiriesOpen} open`) %><% } %>
+  <% if (d.activeSubs !== undefined) { %><%- stat('Active subscriptions', d.activeSubs, '/admin/subscriptions?status=active', '🔁', 'Revenue this month: ' + (d.revenueMonth.length ? d.revenueMonth.map(r => h.formatMoney(r.total, r.currency)).join(' + ') : h.formatMoney(0, 'NGN'))) %><% } %>
+  <% if (d.openChats !== undefined) { %><%- stat('Unread chats', d.openChats, '/admin/chat', '💭', 'Conversations awaiting a reply') %><% } %>
+  <% if (d.report) { %><%- stat('Visitors (30 days)', d.report.visitors, '/admin/analytics', '📈', `${d.report.pageviews} page views · internal tracking`) %><% } %>
+  <% if (d.pages !== undefined && d.enquiriesNew === undefined) { %><%- stat('Pages', d.pages, '/admin/pages', '📄', `${d.drafts} with unpublished changes`) %><% } %>
+  <% if (d.posts !== undefined && d.enquiriesNew === undefined) { %><%- stat('Published posts', d.posts, '/admin/blog/posts', '📰', `${d.postDrafts} drafts`) %><% } %>
+</div>
+
+<div class="grid gap-6 xl:grid-cols-3">
+  <div class="xl:col-span-2 space-y-6">
+    <% if (d.report) { %>
+    <div class="card"><div class="card-head"><h2>Traffic & enquiries — last 30 days</h2><a href="/admin/analytics" class="text-sm text-blue-600">Full analytics →</a></div>
+      <div class="card-body"><canvas id="trafficChart" height="110" aria-label="Traffic chart" role="img"></canvas>
+      <p class="help">Counts come from the CMS's own privacy-friendly tracking (logged-in staff and bots are excluded). Connect Google Analytics under Scripts & Integrations for deeper reporting.</p></div></div>
+    <script>document.addEventListener('DOMContentLoaded',()=>{const d=<%- h.json(d.report.days) %>;new Chart(document.getElementById('trafficChart'),{type:'line',data:{labels:d.map(x=>x.day.slice(5)),datasets:[{label:'Visitors',data:d.map(x=>x.visitors),borderColor:'#1A6FB5',backgroundColor:'rgba(26,111,181,.08)',fill:true,tension:.35},{label:'Enquiries',data:d.map(x=>x.enquiries),borderColor:'#2A9D5C',tension:.35}]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})});</script>
+    <% } %>
+    <% if (d.recentEnquiries) { %>
+    <div class="card"><div class="card-head"><h2>Latest enquiries</h2><a href="/admin/enquiries" class="text-sm text-blue-600">View all →</a></div>
+      <ul class="divide-y divide-slate-100">
+      <% for (const e of d.recentEnquiries) { %><li><a href="/admin/enquiries/<%= e.id %>" class="flex items-center gap-4 px-5 py-3 hover:bg-slate-50"><span class="text-xl"><%= e.service ? e.service.icon : '📩' %></span><div class="min-w-0 flex-1"><div class="truncate font-medium text-slate-900"><%= e.customer ? e.customer.name || e.customer.email : '—' %></div><div class="truncate text-xs text-slate-500"><%= e.reference %> · <%= e.service ? e.service.title : (e.type || 'General enquiry') %></div></div><%- include('../partials/admin/status-badge', { status: e.status }) %><span class="hidden text-xs text-slate-400 sm:block w-20 text-right"><%= h.timeAgo(e.created_at) %></span></a></li><% } %>
+      <% if (!d.recentEnquiries.length) { %><li class="p-8 text-center text-sm text-slate-500">No enquiries yet. They'll appear here as soon as someone submits a form.</li><% } %>
+      </ul></div>
+    <% } %>
+    <% if (d.recentPayments) { %>
+    <div class="card"><div class="card-head"><h2>Recent payments</h2><a href="/admin/payments" class="text-sm text-blue-600">View all →</a></div>
+      <table class="table"><tbody class="divide-y divide-slate-100"><% for (const p of d.recentPayments) { %><tr><td class="font-mono text-xs"><a href="/admin/payments/<%= p.id %>" class="text-blue-700"><%= p.reference %></a></td><td><%= p.customer ? p.customer.email : '—' %></td><td><%= p.plan ? p.plan.name : p.purpose %></td><td class="font-semibold"><%= h.formatMoney(p.amount, p.currency) %></td><td><span class="<%= { success: 'badge-green', failed: 'badge-red', pending: 'badge-yellow' }[p.status] || 'badge-gray' %>"><%= p.status %></span></td></tr><% } %></tbody></table>
+      <% if (!d.recentPayments.length) { %><p class="p-8 text-center text-sm text-slate-500">No payments yet.</p><% } %></div>
+    <% } %>
+  </div>
+  <div class="space-y-6">
+    <div class="card card-body"><h2 class="mb-3">Quick actions</h2><div class="grid grid-cols-2 gap-2 text-sm">
+      <% if (user.can('pages.create')) { %><a class="btn-secondary" href="/admin/pages?new=1">＋ New page</a><% } %>
+      <% if (user.can('blog.manage') || user.can('blog.author')) { %><a class="btn-secondary" href="/admin/blog/posts/new">＋ New post</a><% } %>
+      <% if (user.can('media.manage')) { %><a class="btn-secondary" href="/admin/media">⬆ Upload media</a><% } %>
+      <% if (user.can('appearance.manage')) { %><a class="btn-secondary" href="/admin/appearance">🎨 Appearance</a><% } %>
+      <% if (user.can('enquiries.export')) { %><a class="btn-secondary" href="/admin/enquiries/export.csv">⬇ Export leads</a><% } %>
+      <a class="btn-secondary" href="/" target="_blank">↗ View site</a>
+    </div></div>
+    <% if (d.followUps) { %>
+    <div class="card"><div class="card-head"><h2>Follow-ups due</h2></div><ul class="divide-y divide-slate-100 text-sm">
+      <% for (const e of d.followUps) { const late = new Date(e.follow_up_at) < new Date(); %><li><a href="/admin/enquiries/<%= e.id %>" class="flex justify-between px-5 py-2.5 hover:bg-slate-50"><span><%= e.customer ? e.customer.name || e.customer.email : e.reference %></span><span class="<%= late ? 'text-red-600 font-semibold' : 'text-slate-500' %> text-xs"><%= h.formatDate(e.follow_up_at) %></span></a></li><% } %>
+      <% if (!d.followUps.length) { %><li class="p-5 text-center text-slate-500">Nothing due. 🎉</li><% } %></ul></div>
+    <% } %>
+    <% if (d.byService && d.byService.length) { const max = Math.max(...d.byService.map(x => x.n)); %>
+    <div class="card card-body"><h2 class="mb-3">Enquiries by service <span class="text-xs font-normal text-slate-400">(90 days)</span></h2>
+      <% for (const s of d.byService) { %><div class="mb-2"><div class="flex justify-between text-sm"><span><%= s.label %></span><span class="font-semibold"><%= s.n %></span></div><div class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-blue-500" style="width:<%= Math.round(s.n / max * 100) %>%"></div></div></div><% } %>
+    </div><% } %>
+    <% if (d.pages !== undefined) { %><div class="card card-body text-sm space-y-1"><h2 class="mb-2">Content</h2><div class="flex justify-between"><span>Pages</span><b><%= d.pages %></b></div><div class="flex justify-between"><span>Unpublished changes</span><b><%= d.drafts %></b></div><% if (d.posts !== undefined) { %><div class="flex justify-between"><span>Published posts</span><b><%= d.posts %></b></div><div class="flex justify-between"><span>Draft posts</span><b><%= d.postDrafts %></b></div><% } %><% if (d.subscribers !== undefined) { %><div class="flex justify-between"><span>Newsletter subscribers</span><b><%= d.subscribers %></b></div><% } %></div><% } %>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

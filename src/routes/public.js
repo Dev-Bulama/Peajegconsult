@@ -28,17 +28,11 @@ router.get('/blog/author/:author', c.blogIndex);
 router.get('/blog/:slug', c.blogPost);
 
 router.post('/forms/:slug/submit', limiter(20), sameOrigin, upload.any(), c.submitForm);
-router.post('/newsletter/subscribe', limiter(20), sameOrigin, c.newsletter);
-router.get('/newsletter/unsubscribe/:token', c.unsubscribe);
-
-router.get('/plans/:slug/checkout', c.checkoutForm);
-router.post('/plans/:slug/checkout', limiter(15), sameOrigin, c.checkout);
-router.get('/payments/callback', c.paymentCallback);
-router.get('/subscriptions/:ref/pay', limiter(15), c.renewSubscription);
-
-router.post('/chat/start', limiter(10), sameOrigin, c.chatStart);
-router.post('/chat/send', limiter(120), sameOrigin, c.chatSend);
-router.get('/chat/poll', limiter(600), c.chatPoll);
+router.post('/newsletter/subscribe', limiter(20), sameOrigin, upload.none(), c.newsletter); // site.js posts FormData (multipart)
+router.get('/newsletter/confirm/:token', limiter(30), c.confirmSubscription);
+router.get('/newsletter/unsubscribe/:token', limiter(30), c.unsubscribePage);
+// No same-origin check: one-click unsubscribe is POSTed by the recipient's mail provider. The secret token authorises it.
+router.post('/newsletter/unsubscribe/:token', limiter(30), c.unsubscribe);
 
 router.post('/page-unlock/:slug', limiter(20), sameOrigin, c.unlockPage);
 router.get('/:slug', c.page);

@@ -1,0 +1,43 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Blog subscribers', sub: 'People who subscribed to receive new blog articles by email.', actions: `<a class="btn-secondary" href="/admin/settings/newsletter">⚙️ Subscription settings</a><a class="btn-secondary" href="?format=csv&status=${query.status || ''}&q=${encodeURIComponent(q)}">⬇ Export CSV</a>` }) %>
+<% if (!mailReady) { %><div class="mb-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">⚠️ SMTP email is not configured yet, so confirmation and new-article emails cannot be delivered. Add the SMTP_* environment variables in hPanel (see Settings → Email).</div><% } %>
+<div class="mb-6 grid gap-4 sm:grid-cols-4">
+  <a href="?status=subscribed" class="card card-body"><p class="text-sm text-slate-500">Confirmed subscribers</p><p class="text-3xl font-bold"><%= stats.subscribed %></p><p class="text-xs text-slate-400">receive every new article</p></a>
+  <a href="?status=pending" class="card card-body"><p class="text-sm text-slate-500">Awaiting confirmation</p><p class="text-3xl font-bold"><%= stats.pending %></p><p class="text-xs text-slate-400"><%= doubleOptIn ? 'have not clicked the email link yet' : 'double opt-in is off' %></p></a>
+  <a href="?status=unsubscribed" class="card card-body"><p class="text-sm text-slate-500">Unsubscribed</p><p class="text-3xl font-bold"><%= stats.unsubscribed %></p><p class="text-xs text-slate-400">never emailed again</p></a>
+  <div class="card card-body"><p class="text-sm text-slate-500">Emails waiting to send</p><p class="text-3xl font-bold"><%= stats.queued %></p>
+    <% if (stats.queued) { %><form method="post" action="/admin/subscribers/send-now"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs px-0 text-blue-600">Send next batch now →</button></form><% } else { %><p class="text-xs text-slate-400">sent in batches every few minutes</p><% } %></div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[1fr_360px]">
+  <div class="card">
+    <form class="flex flex-wrap gap-2 border-b border-slate-100 p-3"><input name="q" value="<%= q %>" class="input max-w-xs" placeholder="Search email or name…"><select name="status" class="input w-auto" onchange="this.form.submit()"><option value="">All statuses</option><% for (const st of ['subscribed','pending','unsubscribed']) { %><option value="<%= st %>" <%= query.status === st ? 'selected' : '' %>><%= st === 'pending' ? 'awaiting confirmation' : st %></option><% } %></select><button class="btn-secondary">Search</button><span class="ml-auto self-center text-sm text-slate-500"><%= pg.total %> result(s)</span></form>
+    <table class="table"><thead><tr><th>Subscriber</th><th>Status</th><th>Signed up from</th><th>Date</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">
+    <% for (const r of rows) { %><tr><td><div class="font-medium"><%= r.email %></div><% if (r.name) { %><div class="text-xs text-slate-500"><%= r.name %></div><% } %></td>
+      <td><span class="<%= { subscribed: 'badge-green', pending: 'badge-yellow', unsubscribed: 'badge-gray' }[r.status] %>"><%= r.status === 'pending' ? 'awaiting confirmation' : r.status %></span></td>
+      <td class="max-w-[14rem] truncate text-xs text-slate-500" title="<%= r.source || '' %>"><%= r.source || '—' %></td>
+      <td class="whitespace-nowrap text-xs text-slate-500"><%= h.formatDate(r.confirmed_at || r.created_at) %><% if (r.unsubscribed_at) { %><br>left <%= h.formatDate(r.unsubscribed_at) %><% } %></td>
+      <td class="whitespace-nowrap text-right">
+        <% if (r.status === 'pending') { %><form class="inline" method="post" action="/admin/subscribers/<%= r.id %>/resend"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs">Resend link</button></form><% } %>
+        <% if (r.status !== 'unsubscribed') { %><form class="inline" method="post" action="/admin/subscribers/<%= r.id %>/unsubscribe" data-confirm="Unsubscribe <%= r.email %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs">Unsubscribe</button></form><% } %>
+        <form class="inline" method="post" action="/admin/subscribers/<%= r.id %>/delete" data-confirm="Permanently delete <%= r.email %> and their history?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600" title="Delete">🗑</button></form></td></tr><% } %>
+    </tbody></table>
+    <% if (!rows.length) { %><p class="p-10 text-center text-slate-500"><%= q || query.status ? 'No subscribers match these filters.' : 'No subscribers yet. Visitors can subscribe from the blog, each article and the footer.' %></p><% } %>
+    <%- include('../partials/admin/pager', { pg }) %>
+  </div>
+  <div class="space-y-6">
+    <form method="post" action="/admin/subscribers" class="card card-body space-y-3"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2>Add a subscriber</h2>
+      <div><label class="label">Email</label><input type="email" name="email" class="input" required><% if (formErrors.email) { %><p class="err"><%= formErrors.email %></p><% } %></div>
+      <div><label class="label">Name <span class="text-slate-400">(optional)</span></label><input name="name" class="input"></div>
+      <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="consent_confirmed" value="1" class="mt-0.5 rounded border-slate-300"><span>This person has already given us permission to email them<span class="block text-xs text-slate-500">Otherwise they receive a confirmation email first.</span></span></label>
+      <button class="btn-primary w-full">Add subscriber</button>
+    </form>
+    <div class="card"><div class="card-head"><h2>Recent article emails</h2></div>
+      <% if (!history.length) { %><p class="p-6 text-sm text-slate-500">No articles have been emailed yet. When you publish a blog post, confirmed subscribers receive it automatically.</p><% } %>
+      <ul class="divide-y divide-slate-100"><% for (const x of history) { %><li class="p-4 text-sm"><a class="font-medium hover:text-blue-600" href="/admin/blog/posts/<%= x.post.id %>/edit"><%= x.post.title %></a>
+        <div class="mt-1 text-xs text-slate-500"><%= h.formatDateTime(x.post.subscribers_notified_at) %> · <%= x.post.subscribers_notified_count || 0 %> recipient(s)</div>
+        <div class="mt-1 flex flex-wrap gap-1 text-xs"><span class="badge-green"><%= x.counts.sent %> sent</span><% if (x.counts.queued) { %><span class="badge-blue"><%= x.counts.queued %> waiting</span><% } %><% if (x.counts.failed) { %><span class="badge-red"><%= x.counts.failed %> failed</span><% } %><% if (x.counts.skipped) { %><span class="badge-gray"><%= x.counts.skipped %> not sent (no SMTP)</span><% } %><% if (x.counts.cancelled) { %><span class="badge-gray"><%= x.counts.cancelled %> cancelled</span><% } %></div></li><% } %></ul>
+    </div>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

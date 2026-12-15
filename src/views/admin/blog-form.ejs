@@ -24,6 +24,12 @@
       <div x-show="status==='scheduled'" x-cloak><label class="label">Publish on</label><input type="datetime-local" name="published_at" class="input" value="<%= values.published_at && values.status === 'scheduled' ? new Date(new Date(values.published_at).getTime() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '' %>"></div>
       <button class="btn-primary w-full" x-text="status==='published' ? 'Publish / Update' : (status==='scheduled' ? 'Schedule' : 'Save draft')">Save</button>
       <% if (post) { %><a href="/blog/<%= post.slug %>" target="_blank" class="block text-center text-xs text-slate-500" x-show="status!=='draft'">View on website ↗</a><% } %>
+      <% if (post && post.subscribers_notified_at) { %>
+      <div class="rounded-lg bg-green-50 p-3 text-sm text-green-800 ring-1 ring-green-200">📬 Emailed to <b><%= post.subscribers_notified_count || 0 %></b> subscriber<%= post.subscribers_notified_count === 1 ? '' : 's' %> on <%= h.formatDateTime(post.subscribers_notified_at) %>.</div>
+      <% } else if (canPublish) { %>
+      <label class="flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900 ring-1 ring-blue-100"><input type="hidden" name="_notify_field" value="1"><input type="checkbox" name="notify_subscribers" value="1" <%= values.notify_subscribers !== false ? 'checked' : '' %> class="mt-0.5 rounded border-slate-300">
+        <span>Email this article to blog subscribers when it goes live<span class="block text-xs text-blue-700"><%= subscriberCount %> confirmed subscriber<%= subscriberCount === 1 ? '' : 's' %> · sent once only</span></span></label>
+      <% } %>
       <hr class="border-slate-100">
       <div x-data="imageField(<%= JSON.stringify(values.featured_image_id || '') %>, <%= JSON.stringify(fi ? fi.url : '') %>)"><label class="label">Featured image</label><input type="hidden" name="featured_image_id" :value="id"><template x-if="url"><img :src="url" class="mb-2 h-36 w-full rounded-lg object-cover" alt=""></template><div class="flex gap-2"><button type="button" class="btn-secondary btn-xs" @click="pick()" x-text="id ? 'Change' : 'Choose image'"></button><button type="button" class="btn-ghost btn-xs text-red-600" x-show="id" @click="clear()">Remove</button></div></div>
       <div><label class="label">Category</label><select name="category_id" class="input"><option value="">— Uncategorised —</option><% for (const c of categories) { %><option value="<%= c.id %>" <%= String(values.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% } %></select></div>

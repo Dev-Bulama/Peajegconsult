@@ -8,31 +8,33 @@
 - [x] Migrations + idempotent seeders (`npm run setup`), `npm run create-admin`
 - [x] Visual page builder: 24 section types, drag & drop, hide/duplicate/delete, style & layout settings, responsive visibility, draft vs published, preview, version history & restore, scheduled publishing, password-protected pages
 - [x] Global appearance (logo, colours, fonts, header, footer), menus with dropdowns, settings
-- [x] Script & integrations manager (Super Admin only, audit-logged)
+- [x] Scripts & chat widgets manager: paste Tawk.to / Tidio / Crisp / other chat widget code, analytics and pixels (Super Admin + Administrator, audit-logged); optional WhatsApp button
 - [x] Blog with categories, tags, authors, SEO, scheduling, search, pagination, related posts
 - [x] Services, destinations, institutions, testimonials, FAQs, team modules
 - [x] Form builder (conditional fields, uploads, consent, honeypot) and CRM (statuses, assignment, notes, follow-ups, CSV export, notifications, private documents)
-- [x] Plans, subscriptions & payments with Paystack: server-side verification, HMAC-signed idempotent webhooks, no card data stored, manual or Paystack-plan recurring billing described honestly
-- [x] Chat: native polling chat with an admin inbox, Tawk.to, WhatsApp, and the existing SkillyChat widget kept as a script
+- [x] Blog email subscriptions: double opt-in, new articles emailed once to confirmed subscribers (incl. scheduled posts), batched sending, one-click unsubscribe, subscriber admin with CSV export and send history
+- [x] Existing SkillyChat widget kept as a script
+- [x] Removed (per client clarification): paid plans / Paystack payments and the built-in chat inbox. Migration 002 drops their tables on existing databases
 - [x] Media library: MIME sniffing, thumbnails and compression (via sharp), private files
-- [x] RBAC with 6 roles, lockout, password reset, optional TOTP 2FA, audit log
+- [x] RBAC with 5 roles, lockout, password reset, optional TOTP 2FA, audit log
 - [x] SEO: meta/OG/Twitter, canonical, JSON-LD (Organization, Service, BlogPosting, FAQPage, BreadcrumbList), sitemap.xml, robots.txt, breadcrumbs
 - [x] Email via SMTP with editable templates, email log and retry
 - [x] Internal privacy-friendly analytics (no fabricated numbers), dashboard, CSV reports
 - [x] Security: helmet/CSP, CSRF, bcrypt, rate limits, sanitised rich text, safe error pages, no secrets in the database or UI
-- [x] 57 automated tests passing; manual acceptance checklist in `docs/TESTING.md`
+- [x] 55 automated tests passing; manual acceptance checklist in `docs/TESTING.md`
 - [x] Docs: README, Hostinger deployment guide, admin guide, testing, routes, `.env.example`
-- [x] 70 screenshots of every page and process in `docs/screenshots/`
+- [x] Screenshots of every page and process in `docs/screenshots/`
 
 ### Needs the business owner
 - [ ] Review and publish the 6 imported blog drafts (the old site's blog was placeholder text)
 - [ ] Supply and publish the Terms & Conditions page (created as a draft; the old site had no terms text)
 - [ ] Confirm the statistics on the homepage (200+ visas, 15+ countries, 98%, 5+ years), which were copied from the live site
 - [ ] Add real photos (the old site used emoji/gradients), team members, institutions and FAQs
-- [ ] Create Paystack live keys and plans; set the webhook URL `https://<domain>/webhooks/paystack` in the Paystack dashboard
+- [ ] Choose a live-chat provider (or keep SkillyChat) and paste its widget code under Scripts & Chat Widgets
+- [ ] Review the wording of the three blog subscription emails under Email templates
 - [ ] Create the SMTP mailbox in Hostinger and set the SMTP_* variables
 
 ### Recommended next steps
 - Point a staging subdomain at the app, run the acceptance checklist, then switch the main domain
-- Add the cron job in hPanel (see the deployment guide) for scheduled publishing and renewal reminders
-- Optional: customer portal (self-service subscription management), WebSocket chat if the plan allows long-lived connections, multilingual content
+- Add the cron job in hPanel (every 15 minutes, see the deployment guide) so scheduled articles are emailed and newsletter batches keep sending
+- Optional: weekly digest instead of one email per article, subscriber category preferences, multilingual content

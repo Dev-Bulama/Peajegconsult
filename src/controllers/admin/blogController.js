@@ -3,6 +3,7 @@ const models = require('../../models');
 const blog = require('../../services/blogService');
 const mediaService = require('../../services/mediaService');
 const audit = require('../../services/auditService');
+const newsletter = require('../../services/newsletterService');
 const { plain } = require('../../utils/sanitize');
 const { paginate } = require('../../utils/helpers');
 const { NotFoundError, ForbiddenError } = require('../../utils/errors');
@@ -40,14 +41,17 @@ async function form(req, res) {
   const mediaMap = Object.fromEntries(Object.values(media).map((m) => [m.id, { id: m.id, url: mediaService.url(m, 'thumb'), name: m.original_name }]));
   const categories = await BlogCategory.findAll({ order: [['name', 'ASC']] });
   const authors = manages(req.user) ? await User.findAll({ where: { status: 'active' }, attributes: ['id', 'name'], order: [['name', 'ASC']] }) : [];
-  res.render('admin/blog-form', { title: post ? 'Edit article' : 'New article', post, values, mediaMap, categories, authors, canPublish: req.user.can('blog.publish'), useEditor: true });
+  res.render('admin/blog-form', { title: post ? 'Edit article' : 'New article', post, values, mediaMap, categories, authors, canPublish: req.user.can('blog.publish'), useEditor: true, subscriberCount: await models.NewsletterSubscriber.count({ where: { status: 'subscribed' } }) });
 }
 
 async function save(req, res) {
   const post = req.params.id ? await loadPost(req) : null;
   const saved = await blog.save(post, req.body, req.user, req.user.can('blog.publish'));
   await audit.log(req, post ? 'update' : 'create', 'BlogPost', saved.id, `${post ? 'Updated' : 'Created'} article "${saved.title}" (${saved.status})`);
-  req.flash('success', saved.status === 'published' ? 'Article published.' : (saved.status === 'scheduled' ? 'Article scheduled.' : 'Draft saved.'));
+  const emailed = await newsletter.queuePost(saved); // first time a post goes live: email confirmed subscribers
+  if (emailed) await audit.log(req, 'notify', 'BlogPost', saved.id, `Queued "${saved.title}" for ${emailed} blog subscriber(s)`);
+  const sent = emailed ? ` It is being emailed to ${emailed} subscriber${emailed === 1 ? '' : 's'}.` : '';
+  req.flash('success', saved.status === 'published' ? `Article published.${sent}` : (saved.status === 'scheduled' ? (saved.published_at <= new Date() ? `Article published.${sent}` : 'Article scheduled. Subscribers will be emailed when it goes live.') : 'Draft saved.'));
   res.redirect(`/admin/blog/posts/${saved.id}/edit`);
 }
 

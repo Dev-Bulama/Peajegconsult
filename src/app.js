@@ -21,7 +21,7 @@ function buildApp() {
   app.set('views', path.join(__dirname, 'views'));
   if (config.isProd) app.set('view cache', true);
 
-  // Security headers. Public pages allow admin-approved third-party scripts (analytics, chat) over HTTPS.
+  // Security headers. Public pages allow admin-approved third-party scripts (analytics, chat widgets) over HTTPS.
   app.use((req, res, next) => {
     const isAdmin = req.path.startsWith('/admin');
     helmet({
@@ -62,8 +62,6 @@ function buildApp() {
   app.use('/vendor/tinymce', express.static(nm('tinymce'), staticOpts));
   app.use('/vendor/chartjs', express.static(nm('chart.js/dist'), staticOpts));
 
-  // Payment webhooks need the RAW body for signature verification: mounted before body parsers & sessions.
-  app.use('/webhooks', require('./routes/webhooks'));
 
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));

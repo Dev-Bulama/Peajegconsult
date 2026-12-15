@@ -22,6 +22,7 @@
         <a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=<%= encodeURIComponent(shareUrl) %>">LinkedIn</a>
         <button type="button" data-copy="<%= shareUrl %>">Copy link</button>
       </div>
+      <%- include('../partials/public/subscribe-box', { variant: 'post' }) %>
       <% if (post.author && post.author.bio) { %><div class="author-box"><% if (post.author.avatar) { %><%- h.img(post.author.avatar, { size: 'thumb', cls: 'author-photo' }) %><% } else { %><div class="author-avatar lg"><%= post.author.name.charAt(0) %></div><% } %><div><h3><%= post.author.name %></h3><p><%= post.author.bio %></p></div></div><% } %>
     </div>
     <%- include('_blog-sidebar', { categories: null, tags: null, q: '' }) %>

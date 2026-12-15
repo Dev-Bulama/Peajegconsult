@@ -110,60 +110,73 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
     ['/admin/media', 'admin-media-library'], ['/admin/blog/posts', 'admin-blog-posts'], ['/admin/blog/posts/1/edit', 'admin-blog-editor'],
     ['/admin/r/services', 'admin-services'], ['/admin/r/services/2/edit', 'admin-service-edit'], ['/admin/r/destinations', 'admin-destinations'],
     ['/admin/r/testimonials', 'admin-testimonials'], ['/admin/forms', 'admin-forms'], ['/admin/forms/1/edit', 'admin-form-builder'],
-    ['/admin/forms/1/submissions', 'admin-form-submissions'], ['/admin/newsletter', 'admin-newsletter'],
+    ['/admin/forms/1/submissions', 'admin-form-submissions'],
     ['/admin/appearance', 'admin-appearance-brand'], ['/admin/appearance/colours', 'admin-appearance-colours'], ['/admin/appearance/footer', 'admin-appearance-footer'],
     ['/admin/menus', 'admin-menus'], ['/admin/settings', 'admin-settings-general'], ['/admin/settings/contact', 'admin-settings-contact'],
-    ['/admin/settings/seo', 'admin-settings-seo'], ['/admin/settings/payments', 'admin-settings-payments'], ['/admin/settings/email', 'admin-settings-email'],
+    ['/admin/settings/seo', 'admin-settings-seo'], ['/admin/settings/newsletter', 'admin-settings-blog-subscriptions'], ['/admin/settings/email', 'admin-settings-email'],
     ['/admin/scripts', 'admin-scripts'], ['/admin/r/email-templates', 'admin-email-templates'], ['/admin/r/email-templates/1/edit', 'admin-email-template-edit'],
-    ['/admin/r/plans', 'admin-plans'], ['/admin/subscriptions', 'admin-subscriptions'], ['/admin/payments', 'admin-payments'],
     ['/admin/users', 'admin-users-roles'], ['/admin/roles/3/edit', 'admin-role-permissions'], ['/admin/users/new', 'admin-user-new'],
     ['/admin/notifications', 'admin-notifications'], ['/admin/notifications?tab=email', 'admin-email-log'], ['/admin/analytics', 'admin-analytics'],
     ['/admin/audit', 'admin-audit-log'], ['/admin/search?q=amaka', 'admin-global-search'],
   ];
   for (const [url, name] of rest) { await go(page, url); await shot(page, name); }
 
-  /* ---------- Process: create a subscription plan → pricing → checkout ---------- */
-  await go(page, '/admin/r/plans/new');
-  await page.fill('[name=name]', 'Example Plan (demo data)');
-  await page.fill('[name=price]', '15000');
-  await page.locator('[name=description]').fill('Demo plan created for screenshots only — replace with real plans before launch.').catch(() => {});
-  await shot(page, 'process-plan-create');
+  /* ---------- Process: blog email subscription ---------- */
+  const models = require('../src/models');
+  const mail = require('../src/services/mailService');
+  // Renders a queued/sent email exactly as subscribers receive it.
+  const emailShot = async (where, name) => {
+    const row = await models.Notification.findOne({ where, order: [['id', 'DESC']] });
+    if (!row) { console.log('no email for', name); return; }
+    const p = await ctx.newPage();
+    await p.setViewportSize({ width: 760, height: 900 });
+    await p.setContent(`<div style="font:13px Arial;padding:10px 16px;background:#eef1f5;color:#334"><b>To:</b> ${row.recipient}<br><b>Subject:</b> ${row.subject}</div>${await mail.layout(row.body)}`, { waitUntil: 'networkidle' }).catch(() => {});
+    n += 1; await p.screenshot({ path: path.join(OUT, `${String(n).padStart(2, '0')}-${name}.jpg`), fullPage: true, type: 'jpeg', quality: 80 }); console.log('📸', name);
+    await p.close();
+  };
+  const reader = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await reader.route(/skillychat|tawk\.to/, (r) => r.abort());
+  const rp = await reader.newPage();
+  await go(rp, '/blog');
+  const box = rp.locator('.subscribe-box form').first();
+  await box.locator('[name=email]').fill('chioma.reader@example.com');
+  await box.scrollIntoViewIfNeeded();
+  await box.locator('button[type=submit]').click();
+  await rp.waitForSelector('.subscribe-box .form-msg.ok', { timeout: 8000 }).catch(() => {});
+  await rp.evaluate(() => { const m = document.querySelector('.subscribe-box .form-msg.ok'); if (m) window.scrollBy(0, m.getBoundingClientRect().top - 520); });
+  await rp.waitForTimeout(400);
+  await rp.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-subscribe-check-inbox.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 subscribe');
+  await emailShot({ type: 'newsletter.confirm', recipient: 'chioma.reader@example.com' }, 'process-subscribe-confirmation-email');
+  const pending = await models.NewsletterSubscriber.findOne({ where: { email: 'chioma.reader@example.com' } });
+  await go(rp, `/newsletter/confirm/${pending.confirm_token}`); await shot(rp, 'process-subscribe-confirmed', { full: false, scroll: false });
+  await go(page, '/admin/subscribers'); await shot(page, 'admin-blog-subscribers');
+
+  await go(page, '/admin/blog/posts/new');
+  await page.fill('[name=title]', 'Demo article: 5 documents every student visa needs');
+  await page.fill('[name=excerpt]', 'Demo post created for screenshots only. Delete it before launch.').catch(() => {});
+  await page.selectOption('select[name=status]', 'published');
+  await shot(page, 'process-publish-post-email-subscribers', { full: false, scroll: false });
   await Promise.all([page.waitForNavigation(), page.locator('form button.btn-primary').first().click()]);
-  const slug = await page.evaluate(() => { const a = [...document.querySelectorAll('a[href^="/plans/"]')][0]; return a ? a.getAttribute('href') : null; });
-  await go(page, slug || '/plans/example-plan-demo-data/checkout'); await shot(page, 'process-plan-checkout');
+  await shot(page, 'process-post-published-and-emailed', { full: false, scroll: false });
+  await require('../src/services/newsletterService').sendQueued(500);
+  await emailShot({ type: 'blog.new_post', recipient: 'chioma.reader@example.com' }, 'process-new-article-email');
+  await go(page, '/admin/subscribers'); await shot(page, 'admin-blog-subscribers-after-send');
+  const sub = await models.NewsletterSubscriber.findOne({ where: { email: 'chioma.reader@example.com' } });
+  await go(rp, `/newsletter/unsubscribe/${sub.token}`); await shot(rp, 'process-unsubscribe-confirm', { full: false, scroll: false });
+  await Promise.all([rp.waitForNavigation(), rp.click('button:has-text("Yes, unsubscribe me")')]);
+  await shot(rp, 'process-unsubscribed', { full: false, scroll: false });
+  await reader.close();
+
+  /* ---------- Process: add a live-chat widget (script) ---------- */
+  await go(page, '/admin/scripts?provider=tawk');
+  await page.locator('textarea[name=code]').fill('<!--Start of Tawk.to Script-->\n<script type="text/javascript">\nvar Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();\n(function(){ var s1=document.createElement("script"); s1.async=true;\ns1.src=\'https://embed.tawk.to/YOUR_PROPERTY_ID/default\'; s1.charset=\'UTF-8\';\ns1.setAttribute(\'crossorigin\',\'*\'); document.body.appendChild(s1); })();\n</script>\n<!--End of Tawk.to Script-->');
+  await shot(page, 'process-add-chat-widget');
 
   /* ---------- Process: 2FA setup ---------- */
   await go(page, '/admin/profile'); await shot(page, 'admin-profile');
   await Promise.all([page.waitForNavigation(), page.click('form[action="/admin/profile/2fa/start"] button')]);
   await shot(page, 'process-2fa-setup-qr');
 
-  /* ---------- Process: native chat ---------- */
-  await go(page, '/admin/settings/chat');
-  await page.selectOption('select[name="chat.mode"]', 'native');
-  await shot(page, 'process-chat-enable');
-  await Promise.all([page.waitForNavigation(), page.locator('form button.btn-primary').last().click()]);
-  const visitor = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-  await visitor.route(/skillychat|tawk\.to/, (r) => r.abort());
-  const vp = await visitor.newPage();
-  await go(vp, '/');
-  await vp.click('.chat-launcher').catch(() => {});
-  await vp.waitForTimeout(500);
-  await vp.fill('.chat-intro [name=name]', 'Tunde Visitor').catch(() => {});
-  await vp.fill('.chat-intro [name=email]', 'tunde@example.com').catch(() => {});
-  await vp.fill('.chat-intro [name=message]', 'Hi! Can you help me with a Malta tourist visa?').catch(() => {});
-  await vp.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-chat-visitor-start.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 chat start');
-  await vp.click('.chat-intro button[type=submit]').catch(() => {});
-  await vp.waitForTimeout(1500);
-  await go(page, '/admin/chat');
-  await page.click('ul a[href^="/admin/chat/"]').catch(() => {});
-  await page.waitForTimeout(1500);
-  await page.fill('textarea[x-model=body]', 'Hello Tunde! Yes — we handle Malta visas. Could you share your travel dates?').catch(() => {});
-  await page.click('button:has-text("Send")').catch(() => {});
-  await page.waitForTimeout(1500); await shot(page, 'process-chat-admin-inbox', { scroll: false });
-  await vp.waitForTimeout(6500);
-  await vp.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-chat-visitor-receives-reply.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 chat reply');
-  await go(page, '/admin/settings/chat'); await page.selectOption('select[name="chat.mode"]', 'none');
-  await Promise.all([page.waitForNavigation(), page.locator('form button.btn-primary').last().click()]);
-  await visitor.close();
   await browser.close();
+  await require('../src/models').sequelize.close();
 })().catch((e) => { console.error(e); process.exit(1); });

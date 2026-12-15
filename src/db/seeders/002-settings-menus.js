@@ -24,7 +24,6 @@ const SETTINGS = {
   'theme.header_cta_url': '/contact',
   'seo.title_suffix': ' – PEAJEG Consults',
   'seo.default_description': 'PEAJEG Consults Limited — CAC registered (RC: 7380488) and SCUML compliant educational and travel consulting company in Nigeria. Study abroad, visa assistance, tour packages, flights, hotels and airport pickup.',
-  'chat.mode': 'none',
   'mail.from_name': 'PEAJEG Consults',
 };
 

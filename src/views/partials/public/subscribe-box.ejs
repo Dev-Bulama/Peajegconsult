@@ -1,0 +1,16 @@
+<%# Blog email subscription box. Shown on the blog and after each article (Settings → Blog subscriptions). %>
+<% if (s['newsletter.show_on_blog'] !== false) { const sbId = 'sb-' + (locals.variant || 'side'); %>
+<div class="subscribe-box <%= locals.variant === 'post' ? 'post-subscribe' : 'side-subscribe' %>">
+  <h3>📬 <%= s['newsletter.heading'] %></h3>
+  <p><%= s['newsletter.text'] %></p>
+  <form action="/newsletter/subscribe" method="post" data-ajax-form>
+    <label class="sr-only" for="<%= sbId %>">Email address</label>
+    <input id="<%= sbId %>" type="email" name="email" placeholder="Your email address" required autocomplete="email">
+    <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="_page" value="<%= locals.currentPath || '/blog' %>">
+    <button class="btn btn-gold" type="submit"><%= s['newsletter.button_label'] || 'Subscribe' %></button>
+    <div class="form-msg" data-form-msg role="status"></div>
+  </form>
+  <small class="small">We only email you when we publish a new article. Unsubscribe with one click. See our <a href="/privacy-policy" style="color:inherit;text-decoration:underline">privacy policy</a>.</small>
+</div>
+<% } %>

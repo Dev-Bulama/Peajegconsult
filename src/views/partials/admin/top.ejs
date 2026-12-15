@@ -16,11 +16,10 @@
 <body class="admin h-full" x-data="{ sidebar: false }">
 <% const nav = [
   ['Overview', [['/admin', '🏠', 'Dashboard', 'dashboard.view'], ['/admin/analytics', '📈', 'Analytics', 'analytics.view']]],
-  ['Website', [['/admin/pages', '📄', 'Pages', 'pages.view'], ['/admin/blog/posts', '📰', 'Blog', ['blog.manage','blog.author']], ['/admin/media', '🖼️', 'Media Library', 'media.manage'], ['/admin/menus', '🧭', 'Menus', 'menus.manage'], ['/admin/appearance', '🎨', 'Appearance', 'appearance.manage']]],
+  ['Website', [['/admin/pages', '📄', 'Pages', 'pages.view'], ['/admin/blog/posts', '📰', 'Blog', ['blog.manage','blog.author']], ['/admin/subscribers', '📬', 'Blog Subscribers', 'newsletter.manage'], ['/admin/media', '🖼️', 'Media Library', 'media.manage'], ['/admin/menus', '🧭', 'Menus', 'menus.manage'], ['/admin/appearance', '🎨', 'Appearance', 'appearance.manage']]],
   ['Content', [['/admin/r/services', '🧳', 'Services', 'catalog.manage'], ['/admin/r/destinations', '🌍', 'Destinations', 'catalog.manage'], ['/admin/r/institutions', '🏛️', 'Institutions', 'catalog.manage'], ['/admin/r/testimonials', '💬', 'Testimonials', 'testimonials.manage'], ['/admin/r/faqs', '❓', 'FAQs', 'testimonials.manage'], ['/admin/r/team', '👥', 'Team', 'testimonials.manage']]],
-  ['CRM', [['/admin/enquiries', '📥', 'Enquiries', 'enquiries.view', 'newEnquiries'], ['/admin/forms', '📝', 'Forms', 'forms.manage'], ['/admin/chat', '💭', 'Chat Inbox', 'chat.manage', 'unreadChats'], ['/admin/newsletter', '📬', 'Newsletter', 'newsletter.manage']]],
-  ['Commerce', [['/admin/r/plans', '💳', 'Plans', 'plans.manage'], ['/admin/subscriptions', '🔁', 'Subscriptions', 'subscriptions.manage'], ['/admin/payments', '💰', 'Payments', 'payments.view']]],
-  ['System', [['/admin/settings', '⚙️', 'Settings', ['settings.manage','payments.settings','chat.settings','email.manage']], ['/admin/scripts', '🧩', 'Scripts & Integrations', 'scripts.manage'], ['/admin/r/email-templates', '✉️', 'Email Templates', 'email.manage'], ['/admin/notifications', '🔔', 'Notifications', 'notifications.view'], ['/admin/users', '👤', 'Users & Roles', ['users.manage','roles.manage']], ['/admin/audit', '🛡️', 'Audit Log', 'audit.view']]],
+  ['CRM', [['/admin/enquiries', '📥', 'Enquiries', 'enquiries.view', 'newEnquiries'], ['/admin/forms', '📝', 'Forms', 'forms.manage']]],
+  ['System', [['/admin/settings', '⚙️', 'Settings', ['settings.manage','newsletter.manage','email.manage']], ['/admin/scripts', '🧩', 'Scripts & Chat Widgets', 'scripts.manage'], ['/admin/r/email-templates', '✉️', 'Email Templates', 'email.manage'], ['/admin/notifications', '🔔', 'Notifications', 'notifications.view'], ['/admin/users', '👤', 'Users & Roles', ['users.manage','roles.manage']], ['/admin/audit', '🛡️', 'Audit Log', 'audit.view']]],
 ]; const allowed = (p) => Array.isArray(p) ? p.some(x => user.can(x)) : user.can(p); %>
 <div class="min-h-full">
   <!-- Sidebar -->

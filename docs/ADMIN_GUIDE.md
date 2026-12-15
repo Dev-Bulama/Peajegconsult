@@ -4,12 +4,11 @@ Sign in at **`/admin`**. What you see in the left menu depends on your role.
 
 | Role | Typical access |
 |---|---|
-| Super Administrator | Everything, including users, roles, scripts and payment settings |
-| Administrator | Everything except scripts and granting Super Administrator |
-| Content Editor | Pages, blog, media, menus, services, destinations, testimonials, FAQs |
+| Super Administrator | Everything, including users, roles and Custom HTML sections |
+| Administrator | Everything except editing roles, Custom HTML sections and granting Super Administrator. Can add chat widgets and scripts |
+| Content Editor | Pages, blog, blog subscribers, media, menus, services, destinations, testimonials, FAQs |
 | Blog Author | Own blog posts (drafts; an editor publishes), media upload |
-| Customer Support | Enquiries, notes, follow-ups, chat inbox |
-| Finance Manager | Plans, subscriptions, payments, revenue reports |
+| Customer Support | Enquiries, notes, follow-ups, blog subscribers |
 
 Roles and their permissions can be adjusted under **Users & roles**.
 
@@ -42,40 +41,46 @@ Each item in these lists has a status, a sort order and a featured flag. Builder
 * **Export CSV** downloads the current filtered list.
 * The statuses are New → Contacted → In Progress → Awaiting Documents → Awaiting Payment → Completed / Cancelled.
 
-## Live chat
+## Blog email subscriptions
 
-**Settings → Chat** chooses one of these modes:
+Visitors can subscribe to get new blog articles by email. The subscribe box appears on the blog page, under every article and in the footer. You can also place a *Blog subscription box* section on any page with the page builder.
 
-* **Off**.
-* **WhatsApp button**.
-* **Tawk.to**: paste the property and widget IDs.
-* **Native chat**: conversations appear in **Chat Inbox**. Replies reach the visitor within a few seconds, and you can optionally email them the reply.
+1. **Sign-up**: the visitor enters their email. With **double opt-in** (on by default) they get a *Confirm your subscription* email and are only added once they click the link. This protects you from fake sign-ups and records their consent (date and IP).
+2. **Publishing**: when you publish an article, the box *Email this article to blog subscribers* in the post editor is ticked. Every confirmed subscriber gets one email with the title, summary, featured image and a *Read the article* button. Untick the box to publish quietly. Scheduled articles are emailed when they go live. Editing an article later never re-sends it.
+3. **Sending**: emails go out in batches (40 every 5 minutes by default) so you stay within your mailbox's daily limit. The post editor shows *Emailed to N subscribers on …* once done.
+4. **Unsubscribe**: every email has an *Unsubscribe* link, and Gmail/Outlook show their own unsubscribe button. Unsubscribed people are never emailed again.
 
-The existing SkillyChat widget from the old site is kept as an integration under **Scripts**, where it can be disabled.
+**Blog Subscribers** (left menu) shows confirmed, awaiting-confirmation and unsubscribed counts, emails waiting to send, and the send history of recent articles (sent / waiting / failed). From there you can:
 
-## Plans, subscriptions & payments (Paystack)
+* search and filter, export to CSV;
+* add someone by hand. Tick *already gave permission* only if they really did (for example on a signed form); otherwise they receive the confirmation email;
+* resend a confirmation link, unsubscribe or delete someone.
 
-1. Ask a Super Administrator to put the Paystack keys in the hosting environment variables (never in the CMS). **Settings → Payments** then shows "configured".
-2. **Plans**: set the name, price, currency, billing interval, trial days, features, whether it is shown on the pricing section, and optionally a Paystack plan code for automatic recurring billing.
-3. Without a Paystack plan code, renewals are **manual**: the customer gets a reminder email with a payment link before expiry.
-4. A payment is only marked *Success* after the server has verified it with Paystack. A customer reaching the "thank you" page is not enough on its own.
-5. **Payments → Verify** re-checks a payment with Paystack.
-6. **Refund** records a refund request. It is marked complete only when Paystack confirms it via webhook.
-7. **Webhook log** shows every Paystack notification and whether its signature was valid.
+**Settings → Blog subscriptions** controls double opt-in, the subscribe box wording, whether it shows on the blog, and the batch size. The wording of the three emails (confirmation, welcome, new article) is under **Email templates**.
+
+## Chat widgets & scripts
+
+**Scripts & Chat Widgets** (left menu, System) is where you add a live-chat widget or any other third-party code. Chat conversations happen in the provider's own app or dashboard, not in this CMS.
+
+1. Create an account with a chat provider such as Tawk.to, Tidio, Crisp, Zoho SalesIQ, LiveChat, Smartsupp or JivoChat, and set up your chat there.
+2. Copy its installation code (often called *Widget code* or *Embed code*), including the `<script>` tags.
+3. Click the provider's button on the Scripts page, paste the code, keep **End of `<body>`** and save. The chat bubble appears on every page of the website.
+
+Use **Turn off** to hide a widget without deleting it. Keep only one chat widget switched on (the page warns you if two are on). The SkillyChat chatbot from the old website is already there.
+
+The same screen is used for Google Analytics, Google Tag Manager, Meta Pixel, TikTok Pixel and verification tags (*Inside `<head>`*). Only paste code copied from the provider's own dashboard.
+
+For a simple WhatsApp button instead of a chat widget, go to **Settings → Contact details**, enter the WhatsApp number and switch on *Show a floating WhatsApp button*.
 
 ## Appearance, menus and settings
 
 * **Appearance**: logo, favicon, brand colours, fonts, header style (sticky, top bar, call-to-action button) and footer columns.
 * **Menus**: drag items to reorder. Drag an item to the right, under another, to create a dropdown. Items can link to a page, a URL or an anchor, and can open in a new tab.
-* **Settings**: company name, contact details, opening hours, WhatsApp number, social links, default SEO, Google verification, robots rules, chat, payments and email (SMTP status plus a *Send test email* button).
+* **Settings**: company name, contact details, opening hours, WhatsApp number, social links, default SEO, Google verification, robots rules, blog subscriptions and email (SMTP status plus a *Send test email* button).
 * **Email templates**: edit the subject and body of every automatic email. Use the `{{placeholders}}` listed on each template.
-
-## Scripts & integrations (Super Administrator only)
-
-Add Google Analytics, Meta Pixel, Search Console tags and similar code to the head, the start of the body or the end of the body, on all pages or selected ones. Every change is recorded in the audit log. Only paste code from trusted providers.
 
 ## Your account & security
 
 * **Profile**: change your name, avatar and password, and enable **two-factor authentication**. Scan the QR code with Google Authenticator, Microsoft Authenticator or Authy, then enter the 6-digit code.
 * Five wrong passwords lock the account for 15 minutes.
-* **Audit log** (admins) records sign-ins, publishing, deletions, settings, script and payment actions.
+* **Audit log** (admins) records sign-ins, publishing, deletions, settings changes, script changes and subscriber exports.

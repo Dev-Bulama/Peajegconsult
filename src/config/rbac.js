@@ -18,19 +18,13 @@ const PERMISSIONS = [
   ['menus.manage', 'Manage navigation menus', 'Appearance'],
   ['appearance.manage', 'Manage branding, theme, header & footer', 'Appearance'],
   ['settings.manage', 'Manage website settings & SEO', 'Settings'],
-  ['scripts.manage', 'Manage header/footer scripts & integrations', 'Settings'],
+  ['scripts.manage', 'Add chat widgets, analytics & other scripts', 'Settings'],
   ['forms.manage', 'Build & edit forms', 'CRM'],
   ['enquiries.view', 'View enquiries & submissions', 'CRM'],
   ['enquiries.manage', 'Update, assign & annotate enquiries', 'CRM'],
   ['enquiries.delete', 'Delete enquiries', 'CRM'],
   ['enquiries.export', 'Export enquiries to CSV', 'CRM'],
-  ['newsletter.manage', 'Manage newsletter subscribers', 'CRM'],
-  ['chat.manage', 'Answer chats in the inbox', 'Chat'],
-  ['chat.settings', 'Configure chat widget & providers', 'Chat'],
-  ['plans.manage', 'Manage subscription plans', 'Commerce'],
-  ['subscriptions.manage', 'View & manage subscriptions', 'Commerce'],
-  ['payments.view', 'View payments & transactions', 'Commerce'],
-  ['payments.settings', 'Configure payment gateway', 'Commerce'],
+  ['newsletter.manage', 'Manage blog email subscribers & subscription settings', 'Blog'],
   ['email.manage', 'Edit email templates & SMTP options', 'Notifications'],
   ['notifications.view', 'View notification history', 'Notifications'],
   ['analytics.view', 'View analytics & reports', 'Reports'],
@@ -42,25 +36,21 @@ const PERMISSIONS = [
 const ROLES = [
   { slug: 'super-admin', name: 'Super Administrator', description: 'Full, unrestricted access to everything.', perms: '*' },
   {
-    slug: 'administrator', name: 'Administrator', description: 'Manages the website and business modules (no scripts or role editing).',
-    perms: PERMISSIONS.map((p) => p[0]).filter((k) => !['scripts.manage', 'roles.manage', 'sections.html'].includes(k)),
+    slug: 'administrator', name: 'Administrator', description: 'Manages the website, blog subscribers, CRM and scripts (no role editing).',
+    perms: PERMISSIONS.map((p) => p[0]).filter((k) => !['roles.manage', 'sections.html'].includes(k)),
   },
   {
     slug: 'content-editor', name: 'Content Editor', description: 'Creates and publishes pages, blog posts and website content.',
     perms: ['dashboard.view', 'pages.view', 'pages.create', 'pages.publish', 'blog.manage', 'blog.author', 'blog.publish', 'media.manage',
-      'catalog.manage', 'testimonials.manage', 'menus.manage'],
+      'catalog.manage', 'testimonials.manage', 'menus.manage', 'newsletter.manage'],
   },
   {
     slug: 'blog-author', name: 'Blog Author', description: 'Writes blog posts and submits them as drafts.',
     perms: ['dashboard.view', 'blog.author', 'media.manage'],
   },
   {
-    slug: 'customer-support', name: 'Customer Support', description: 'Handles enquiries, CRM and chat.',
-    perms: ['dashboard.view', 'enquiries.view', 'enquiries.manage', 'chat.manage', 'newsletter.manage'],
-  },
-  {
-    slug: 'finance-manager', name: 'Finance Manager', description: 'Manages plans, subscriptions and payments.',
-    perms: ['dashboard.view', 'plans.manage', 'subscriptions.manage', 'payments.view', 'analytics.view'],
+    slug: 'customer-support', name: 'Customer Support', description: 'Handles enquiries and the CRM.',
+    perms: ['dashboard.view', 'enquiries.view', 'enquiries.manage', 'newsletter.manage'],
   },
 ];
 

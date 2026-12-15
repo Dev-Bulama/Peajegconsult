@@ -1,6 +1,7 @@
 'use strict';
 /** Field definitions for the Settings and Appearance screens. Keys map 1:1 to website_settings rows. */
 const FONTS = ['Poppins', 'Inter', 'Montserrat', 'Lato', 'Open Sans', 'Roboto', 'Nunito', 'Raleway', 'Playfair Display', 'Merriweather', 'DM Sans', 'Source Sans 3'].map((f) => [f, f]);
+
 const WEEKDAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
 
 const SETTINGS_TABS = {
@@ -17,6 +18,9 @@ const SETTINGS_TABS = {
     { name: 'contact.phone', label: 'Phone number', type: 'text' },
     { name: 'contact.phone2', label: 'Second phone number', type: 'text' },
     { name: 'contact.whatsapp', label: 'WhatsApp number', type: 'text', help: 'International format, e.g. 2348012345678. Leave empty to hide WhatsApp links.' },
+    { name: 'contact.whatsapp_button', label: 'Show a floating WhatsApp button on every page', type: 'toggle', help: 'For a full live-chat widget (Tawk.to, Tidio, Crisp …) use Scripts & integrations instead.' },
+    { name: 'contact.whatsapp_position', label: 'WhatsApp button position', type: 'select', options: [['right', 'Bottom right'], ['left', 'Bottom left']] },
+    { name: 'contact.whatsapp_message', label: 'Pre-filled WhatsApp message', type: 'text' },
     { name: 'contact.address', label: 'Office address', type: 'textarea', rows: 3 },
     { name: 'contact.hours', label: 'Business hours', type: 'textarea', rows: 2 },
     { name: 'contact.booking_url', label: 'Consultation booking link', type: 'url' },
@@ -32,29 +36,17 @@ const SETTINGS_TABS = {
     { name: 'seo.robots_extra', label: 'Extra robots.txt rules', type: 'textarea', rows: 3 },
     { name: 'seo.google_verification', label: 'Google Search Console verification code', type: 'text' },
   ] },
-  chat: { label: 'Live chat', icon: '💬', permission: 'chat.settings', fields: [
-    { name: 'chat.mode', label: 'Chat provider', type: 'select', options: [['none', 'None'], ['native', 'Built-in chat (inbox in this CMS)'], ['tawk', 'Tawk.to'], ['whatsapp', 'WhatsApp button only']] },
-    { name: 'chat.position', label: 'Widget position', type: 'select', options: [['right', 'Bottom right'], ['left', 'Bottom left']] },
-    { name: 'chat.title', label: 'Widget title', type: 'text' },
-    { name: 'chat.welcome', label: 'Welcome message', type: 'textarea', rows: 2 },
-    { name: 'chat.questions', label: 'Suggested questions (one per line)', type: 'lines', rows: 4 },
-    { name: 'chat.hours', label: 'Online hours', type: 'hours' },
-    { name: 'chat.offline_message', label: 'Offline message', type: 'textarea', rows: 2 },
-    { name: 'chat.poll_seconds', label: 'Refresh interval (seconds)', type: 'number', help: 'How often the built-in chat checks for new messages.' },
-    { name: 'chat.whatsapp_button', label: 'Show floating WhatsApp button', type: 'toggle' },
-    { name: 'chat.whatsapp_number', label: 'WhatsApp number', type: 'text', help: 'International format without +. Falls back to the contact WhatsApp number.' },
-    { name: 'chat.whatsapp_message', label: 'Pre-filled WhatsApp message', type: 'text' },
-    { name: 'chat.tawk_property_id', label: 'Tawk.to property ID', type: 'text' },
-    { name: 'chat.tawk_widget_id', label: 'Tawk.to widget ID', type: 'text' },
-  ] },
-  payments: { label: 'Payments', icon: '💳', permission: 'payments.settings', fields: [
-    { name: 'payments.enabled', label: 'Accept online payments', type: 'toggle' },
-    { name: 'payments.currency', label: 'Default currency', type: 'select', options: [['NGN', 'NGN – Naira'], ['USD', 'USD – US Dollar'], ['GHS', 'GHS – Cedi'], ['ZAR', 'ZAR – Rand'], ['KES', 'KES – Shilling']] },
-    { name: 'payments.success_message', label: 'Payment success message', type: 'textarea', rows: 2 },
+  newsletter: { label: 'Blog subscriptions', icon: '📬', permission: 'newsletter.manage', fields: [
+    { name: 'newsletter.double_opt_in', label: 'Ask new subscribers to confirm their email (double opt-in)', type: 'toggle', help: 'Recommended. A confirmation link is emailed and nobody receives posts until they click it. This protects you from fake sign-ups and keeps you compliant with the NDPR.' },
+    { name: 'newsletter.show_on_blog', label: 'Show the subscribe box on the blog and at the end of every post', type: 'toggle' },
+    { name: 'newsletter.heading', label: 'Subscribe box heading', type: 'text' },
+    { name: 'newsletter.text', label: 'Subscribe box text', type: 'textarea', rows: 2 },
+    { name: 'newsletter.button_label', label: 'Button label', type: 'text' },
+    { name: 'newsletter.batch_size', label: 'Emails sent per batch', type: 'number', help: 'New-post emails go out in batches (one batch every few minutes) so you stay within your mailbox sending limit. Hostinger mailboxes allow a limited number of emails per day; check your plan.' },
   ] },
   email: { label: 'Email', icon: '✉️', permission: 'email.manage', fields: [
     { name: 'mail.from_name', label: 'Sender name', type: 'text' },
-    { name: 'mail.admin_recipients', label: 'Staff notification recipients', type: 'text', help: 'Comma-separated emails that receive new-enquiry and payment alerts. Leave empty to notify all Administrators.' },
+    { name: 'mail.admin_recipients', label: 'Staff notification recipients', type: 'text', help: 'Comma-separated emails that receive new-enquiry alerts. Leave empty to notify all Administrators.' },
   ] },
 };
 
@@ -87,7 +79,7 @@ const APPEARANCE_TABS = {
     { name: 'theme.footer_badges', label: 'Trust badges (one per line)', type: 'lines', rows: 4, help: 'Short labels, e.g. "✅ CAC Registered".' },
     { name: 'theme.footer_columns', label: 'Footer link columns', type: 'columns', help: 'Each column shows one menu. Manage the links themselves under Menus.' },
     { name: 'theme.footer_contact_title', label: 'Contact column title', type: 'text' },
-    { name: 'theme.footer_newsletter', label: 'Show newsletter sign-up in footer', type: 'toggle' },
+    { name: 'theme.footer_newsletter', label: 'Show the blog subscription box in the footer', type: 'toggle' },
   ] },
 };
 

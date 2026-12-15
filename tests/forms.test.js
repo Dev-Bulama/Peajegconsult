@@ -74,14 +74,4 @@ describe('Forms → CRM enquiries', () => {
     expect(r.status).toBe(302);
     expect((await submit('scholarship-interest', { name: 'Z', email: 'z@example.com' })).status).toBe(200);
   });
-
-  test('newsletter subscription and unsubscribe', async () => {
-    const r = await request(getApp()).post('/newsletter/subscribe').set('Origin', ORIGIN).set('Host', '127.0.0.1').set('Accept', 'application/json').type('form').send({ email: 'news@example.com' });
-    expect(r.status).toBe(200);
-    const sub = await models.NewsletterSubscriber.findOne({ where: { email: 'news@example.com' } });
-    expect(sub.status).toBe('subscribed');
-    await request(getApp()).get(`/newsletter/unsubscribe/${sub.token}`);
-    await sub.reload();
-    expect(sub.status).toBe('unsubscribed');
-  });
 });

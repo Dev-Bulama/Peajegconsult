@@ -12,9 +12,7 @@ const MODEL_NAMES = {
   forms: 'Form', form_fields: 'FormField', services: 'Service', destinations: 'Destination',
   destination_services: 'DestinationService', institutions: 'Institution', testimonials: 'Testimonial', faqs: 'Faq',
   team_members: 'TeamMember', customers: 'Customer', form_submissions: 'FormSubmission', enquiries: 'Enquiry',
-  enquiry_notes: 'EnquiryNote', newsletter_subscribers: 'NewsletterSubscriber', subscription_plans: 'SubscriptionPlan',
-  subscriptions: 'Subscription', payments: 'Payment', payment_webhooks: 'PaymentWebhook',
-  chat_conversations: 'ChatConversation', chat_messages: 'ChatMessage', email_templates: 'EmailTemplate',
+  enquiry_notes: 'EnquiryNote', newsletter_subscribers: 'NewsletterSubscriber', email_templates: 'EmailTemplate',
   notifications: 'Notification', script_integrations: 'ScriptIntegration', audit_logs: 'AuditLog',
   analytics_events: 'AnalyticsEvent',
 };
@@ -52,8 +50,7 @@ for (const [table, attrs] of schema(DataTypes)) {
 const {
   Role, Permission, RolePermission, User, UserRole, PasswordReset, Media, Menu, MenuItem, Page, PageVersion, PageSection,
   BlogCategory, BlogTag, BlogPost, BlogPostTag, Form, FormField, Service, Destination, DestinationService, Institution,
-  Testimonial, TeamMember, Customer, FormSubmission, Enquiry, EnquiryNote, SubscriptionPlan, Subscription, Payment,
-  ChatConversation, ChatMessage, Notification, ScriptIntegration, AuditLog,
+  Testimonial, TeamMember, Customer, FormSubmission, Enquiry, EnquiryNote, Notification, ScriptIntegration, AuditLog,
 } = db;
 
 // ── RBAC
@@ -126,22 +123,6 @@ Enquiry.belongsTo(FormSubmission, { foreignKey: 'form_submission_id', as: 'submi
 Enquiry.hasMany(EnquiryNote, { foreignKey: 'enquiry_id', as: 'notes' });
 EnquiryNote.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
 EnquiryNote.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
-
-// ── Commerce
-Subscription.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
-Subscription.belongsTo(SubscriptionPlan, { foreignKey: 'plan_id', as: 'plan', paranoid: false });
-Customer.hasMany(Subscription, { foreignKey: 'customer_id', as: 'subscriptions' });
-SubscriptionPlan.hasMany(Subscription, { foreignKey: 'plan_id', as: 'subscriptions' });
-Payment.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
-Payment.belongsTo(Subscription, { foreignKey: 'subscription_id', as: 'subscription' });
-Payment.belongsTo(SubscriptionPlan, { foreignKey: 'plan_id', as: 'plan' });
-Subscription.hasMany(Payment, { foreignKey: 'subscription_id', as: 'payments' });
-
-// ── Chat
-ChatConversation.hasMany(ChatMessage, { foreignKey: 'conversation_id', as: 'messages' });
-ChatMessage.belongsTo(ChatConversation, { foreignKey: 'conversation_id', as: 'conversation' });
-ChatConversation.belongsTo(User, { foreignKey: 'assigned_to', as: 'assignee' });
-ChatMessage.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
 // ── System
 Notification.belongsTo(User, { foreignKey: 'user_id', as: 'user' });

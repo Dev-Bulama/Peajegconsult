@@ -1,5 +1,6 @@
 <aside class="blog-sidebar">
   <form action="/blog" method="get" class="search-box" role="search"><label class="sr-only" for="blog-q">Search articles</label><input id="blog-q" name="q" value="<%= locals.q || '' %>" placeholder="Search articles…"><button class="btn btn-primary btn-sm" type="submit">Search</button></form>
+  <%- include('../partials/public/subscribe-box', { variant: 'side' }) %>
   <% if (locals.categories && categories.length) { %><div class="aside-card"><h3>Categories</h3><ul class="aside-list"><% for (const c of categories) { %><li><a href="/blog/category/<%= c.slug %>"><%= c.name %></a></li><% } %></ul></div><% } %>
   <% if (recent.length) { %><div class="aside-card"><h3>Recent posts</h3><ul class="aside-list"><% for (const r of recent) { %><li><a href="/blog/<%= r.slug %>"><%= r.title %></a></li><% } %></ul></div><% } %>
   <% if (locals.tags && tags.length) { %><div class="aside-card"><h3>Tags</h3><div class="chip-row"><% for (const t of tags) { %><a class="chip" href="/blog/tag/<%= t.slug %>">#<%= t.name %></a><% } %></div></div><% } %>

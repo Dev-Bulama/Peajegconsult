@@ -28,9 +28,9 @@
         <% if (s['contact.scuml_url']) { %><li>🛡️ <a href="<%= h.safeUrl(s['contact.scuml_url']) %>" target="_blank" rel="noopener">Verify SCUML Status</a></li><% } %>
       </ul>
       <% if (s['theme.footer_newsletter']) { %>
-      <form class="footer-newsletter" data-ajax-form action="/newsletter/subscribe" method="post">
+      <form class="footer-newsletter" data-ajax-form action="/newsletter/subscribe" method="post"><input type="hidden" name="_page" value="footer">
         <label for="fn-email" class="sr-only">Email address</label>
-        <input id="fn-email" type="email" name="email" placeholder="Your email for updates" required>
+        <input id="fn-email" type="email" name="email" placeholder="Get new blog posts by email" required>
         <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn btn-gold" type="submit">Subscribe</button>
         <div class="form-msg" data-form-msg></div>
@@ -43,7 +43,7 @@
     <% if (legal.length) { %><div class="legal-links"><% for (const it of legal) { %><a href="<%= h.safeUrl(it.url) %>"><%= it.label %></a><% } %></div><% } %>
   </div>
 </footer>
-<%- include('chat', { chatConfig }) %>
+<%- include('whatsapp') %>
 <script src="/js/site.js?v=<%= locals.assetVersion || 1 %>" defer></script>
 <% for (const code of scripts.body_end) { %><%- code %>
 <% } %>

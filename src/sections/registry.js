@@ -6,7 +6,7 @@
  *  - fields:   the editable content schema (drives the admin form AND server-side sanitising)
  *  - defaults: content a freshly added section starts with
  *  - resolve:  optional async loader that pulls live records from MySQL at render time
- *              (services, testimonials, blog posts, plans, etc.)
+ *              (services, testimonials, blog posts, etc.)
  * The public renderer (src/services/renderService.js) renders views/sections/<type>.ejs.
  */
 
@@ -158,17 +158,6 @@ const SECTION_TYPES = {
       return { faqs: faqs.map((x) => ({ question: x.question, answer: x.answer })) };
     },
   },
-  pricing: {
-    name: 'Pricing table', icon: '💳', category: 'Dynamic',
-    description: 'Active subscription plans with a subscribe button (Paystack checkout).',
-    fields: [...heading, f.select('show', 'Which plans', [['all', 'All active'], ['featured', 'Featured only']], { default: 'all' })],
-    defaults: { heading: 'Plans & pricing', show: 'all' },
-    async resolve(data, { models }) {
-      const where = { is_active: true };
-      if (data.show === 'featured') where.is_featured = true;
-      return { plans: await models.SubscriptionPlan.findAll({ where, order: [['sort_order', 'ASC'], ['price', 'ASC']] }) };
-    },
-  },
   blog_posts: {
     name: 'Blog posts', icon: '📰', category: 'Dynamic',
     description: 'Latest or featured articles from the blog.',
@@ -220,8 +209,8 @@ const SECTION_TYPES = {
     },
   },
   newsletter: {
-    name: 'Newsletter signup', icon: '📬', category: 'Contact',
-    description: 'Email subscription box. Subscribers appear under CRM → Newsletter.',
+    name: 'Blog subscription box', icon: '📬', category: 'Contact',
+    description: 'Lets visitors subscribe to receive new blog articles by email. Subscribers appear under Blog Subscribers.',
     fields: [...heading, f.text('button_label', 'Button label', { default: 'Subscribe' }), f.text('success_message', 'Success message')],
     defaults: { heading: 'Get study & travel tips in your inbox', button_label: 'Subscribe', success_message: 'Thanks for subscribing!' },
   },

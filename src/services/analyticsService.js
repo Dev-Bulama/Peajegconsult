@@ -3,7 +3,7 @@ const config = require('../config');
 const models = require('../models');
 const { sha256 } = require('../utils/helpers');
 
-const { AnalyticsEvent, Enquiry, BlogPost, Subscription, Payment, FormSubmission, NewsletterSubscriber, sequelize, Op } = models;
+const { AnalyticsEvent, Enquiry, BlogPost, FormSubmission, NewsletterSubscriber, Notification, sequelize, Op } = models;
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|curl|wget|python-requests|headless|lighthouse/i;
 
 function device(ua) {
@@ -44,7 +44,7 @@ async function report(from, to) {
   const { start, end } = range(from, to);
   const between = { [Op.between]: [start, end] };
   const pv = { type: 'pageview', created_at: between };
-  const [pageviews, visitorsRow, popular, sources, devices, daily, enquiries, enquiriesDaily, submissions, newsletter, subs, paySummary, blogTop] = await Promise.all([
+  const [pageviews, visitorsRow, popular, sources, devices, daily, enquiries, enquiriesDaily, submissions, newsletter, unsubscribed, articleEmails, blogTop] = await Promise.all([
     AnalyticsEvent.count({ where: pv }),
     AnalyticsEvent.findOne({ where: pv, attributes: [[sequelize.fn('COUNT', sequelize.fn('DISTINCT', sequelize.col('session_hash'))), 'n']], raw: true }),
     AnalyticsEvent.findAll({ where: pv, attributes: ['path', [sequelize.fn('COUNT', '*'), 'views']], group: ['path'], order: [[sequelize.literal('views'), 'DESC']], limit: 10, raw: true }),
@@ -54,9 +54,9 @@ async function report(from, to) {
     Enquiry.count({ where: { created_at: between } }),
     Enquiry.findAll({ where: { created_at: between }, attributes: [[sequelize.fn('DATE', sequelize.col('created_at')), 'day'], [sequelize.fn('COUNT', '*'), 'n']], group: [sequelize.fn('DATE', sequelize.col('created_at'))], raw: true }),
     FormSubmission.count({ where: { created_at: between } }),
-    NewsletterSubscriber.count({ where: { created_at: between, status: 'subscribed' } }),
-    Subscription.findAll({ where: { created_at: between }, attributes: ['status', [sequelize.fn('COUNT', '*'), 'n']], group: ['status'], raw: true }),
-    Payment.findAll({ where: { created_at: between }, attributes: ['status', 'currency', [sequelize.fn('COUNT', '*'), 'n'], [sequelize.fn('SUM', sequelize.col('amount')), 'total']], group: ['status', 'currency'], raw: true }),
+    NewsletterSubscriber.count({ where: { confirmed_at: between, status: 'subscribed' } }),
+    NewsletterSubscriber.count({ where: { unsubscribed_at: between } }),
+    Notification.count({ where: { channel: 'email', type: 'blog.new_post', status: 'sent', sent_at: between } }),
     AnalyticsEvent.findAll({ where: { ...pv, entity_type: 'blog_post' }, attributes: ['entity_id', [sequelize.fn('COUNT', '*'), 'views']], group: ['entity_id'], order: [[sequelize.literal('views'), 'DESC']], limit: 10, raw: true }),
   ]);
   const posts = blogTop.length ? await BlogPost.findAll({ where: { id: blogTop.map((b) => b.entity_id) }, attributes: ['id', 'title', 'slug'], paranoid: false }) : [];
@@ -78,8 +78,7 @@ async function report(from, to) {
     sources: sources.map((p) => ({ source: p.source, views: Number(p.views) })),
     devices: devices.map((p) => ({ device: p.device, views: Number(p.views) })),
     days,
-    subscriptions: subs.map((s) => ({ status: s.status, n: Number(s.n) })),
-    payments: paySummary.map((p) => ({ status: p.status, currency: p.currency, n: Number(p.n), total: Number(p.total || 0) })),
+    unsubscribed, articleEmails,
     blogTop: blogTop.map((b) => ({ id: b.entity_id, views: Number(b.views), title: postMap[b.entity_id] ? postMap[b.entity_id].title : `#${b.entity_id}`, slug: postMap[b.entity_id] ? postMap[b.entity_id].slug : '' })),
   };
 }

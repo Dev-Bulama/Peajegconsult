@@ -54,7 +54,13 @@ async function deliver(notification) {
   try {
     const fromName = await settings.get('mail.from_name');
     const from = config.mail.from.includes('<') ? config.mail.from : `${fromName} <${config.mail.from}>`;
-    const info = await t.sendMail({ from, to: notification.recipient, subject: notification.subject, html: await layout(notification.body) });
+    const message = { from, to: notification.recipient, subject: notification.subject, html: await layout(notification.body) };
+    const unsub = notification.meta && notification.meta.unsubscribe_url;
+    if (unsub) {
+      // RFC 2369 / RFC 8058: lets Gmail, Outlook etc. show a one-click "Unsubscribe" button.
+      message.headers = { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+    }
+    const info = await t.sendMail(message);
     if (config.mail.transport === 'log' && !config.isTest) console.log(`[mail] (log transport) to=${notification.recipient} subject="${notification.subject}"`);
     await notification.update({ status: 'sent', sent_at: new Date(), attempts: notification.attempts + 1, error: null });
     module.exports.lastMessage = info && info.message ? JSON.parse(info.message) : info;
@@ -87,11 +93,13 @@ async function notifyStaff(type, subject, link, userId = null) {
   return Notification.create({ channel: 'in_app', type, subject, link, user_id: userId, status: 'unread', recipient: userId ? null : 'staff' });
 }
 
-/** Retry failed/queued emails (called by the scheduler/cron). */
+/** Retry failed/queued emails (called by the scheduler/cron). Queued blog newsletters are sent by newsletterService in batches. */
 async function retryFailed() {
-  const rows = await Notification.findAll({ where: { channel: 'email', status: { [Op.in]: ['failed', 'queued'] }, attempts: { [Op.lt]: 3 } }, limit: 50 });
+  const rows = await Notification.findAll({
+    where: { channel: 'email', attempts: { [Op.lt]: 3 }, [Op.or]: [{ status: 'failed' }, { status: 'queued', type: { [Op.ne]: 'blog.new_post' } }] }, limit: 50,
+  });
   for (const n of rows) await deliver(n);
   return rows.length;
 }
 
-module.exports = { sendTemplate, notifyStaff, adminRecipients, retryFailed, interpolate, isConfigured, deliver, lastMessage: null };
+module.exports = { sendTemplate, notifyStaff, adminRecipients, retryFailed, interpolate, isConfigured, deliver, layout, lastMessage: null };

@@ -62,9 +62,6 @@ async function settingsPage(req, res) {
 
 function envStatus() {
   return {
-    paystack: !!config.paystack.secretKey, paystackPublic: !!config.paystack.publicKey,
-    paystackMode: config.paystack.secretKey ? (config.paystack.secretKey.startsWith('sk_live') ? 'live' : 'test') : null,
-    webhookUrl: `${config.appUrl}/webhooks/paystack`, callbackUrl: `${config.appUrl}/payments/callback`,
     mailTransport: config.mail.transport, mailHost: config.mail.host || null, mailFrom: config.mail.from, mailReady: mail.isConfigured(),
   };
 }
@@ -162,12 +159,22 @@ async function deleteMenu(req, res) {
   res.redirect('/admin/menus');
 }
 
-/* Scripts & integrations — restricted to Super Administrators (scripts.manage). */
-const PROVIDERS = [['custom', 'Custom code'], ['google_analytics', 'Google Analytics'], ['google_tag_manager', 'Google Tag Manager'], ['meta_pixel', 'Meta Pixel'], ['tiktok_pixel', 'TikTok Pixel'], ['search_console', 'Search Console verification'], ['chat_widget', 'Chat widget'], ['tawk', 'Tawk.to']];
+/* Scripts & chat widgets: limited to roles with scripts.manage (Super Administrator and Administrator by default). */
+const CHAT_PROVIDERS = [['tawk', 'Tawk.to'], ['tidio', 'Tidio'], ['crisp', 'Crisp'], ['zoho_salesiq', 'Zoho SalesIQ'], ['livechat', 'LiveChat'], ['smartsupp', 'Smartsupp'], ['jivochat', 'JivoChat'], ['whatsapp_widget', 'WhatsApp chat widget'], ['chat_widget', 'Other chat widget / chatbot']];
+const PROVIDERS = [
+  ...CHAT_PROVIDERS,
+  ['google_analytics', 'Google Analytics'], ['google_tag_manager', 'Google Tag Manager'], ['meta_pixel', 'Meta Pixel'], ['tiktok_pixel', 'TikTok Pixel'],
+  ['search_console', 'Search Console verification'], ['custom', 'Custom code'],
+];
+const isChat = (provider) => CHAT_PROVIDERS.some((p) => p[0] === provider);
 async function scripts(req, res) {
   const rows = await ScriptIntegration.findAll({ order: [['placement', 'ASC'], ['sort_order', 'ASC']], include: [{ model: models.User, as: 'creator', attributes: ['name'] }] });
   const edit = req.params.id ? rows.find((r) => String(r.id) === req.params.id) : null;
-  res.render('admin/scripts', { title: 'Scripts & integrations', rows, edit, PROVIDERS, values: res.locals.old || (edit ? edit.toJSON() : {}) });
+  const enabledChats = rows.filter((r) => r.is_enabled && isChat(r.provider));
+  const preset = !edit && req.query.provider && PROVIDERS.some((p) => p[0] === req.query.provider) ? req.query.provider : null;
+  const old = res.locals.old && Object.keys(res.locals.old).length ? res.locals.old : null;
+  const values = old || (edit ? edit.toJSON() : (preset ? { provider: preset, placement: 'body_end', name: `${PROVIDERS.find((p) => p[0] === preset)[1]}${isChat(preset) ? ' chat' : ''}` } : {}));
+  res.render('admin/scripts', { title: 'Scripts & chat widgets', rows, edit, PROVIDERS, CHAT_PROVIDERS, isChat, enabledChats, values });
 }
 async function saveScript(req, res) {
   const data = {

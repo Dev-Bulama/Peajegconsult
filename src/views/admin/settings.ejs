@@ -3,12 +3,16 @@
 <div class="grid gap-6 lg:grid-cols-[220px_1fr]">
   <nav class="card h-max p-2"><% for (const [k, t] of tabs) { %><a href="<%= base %>/<%= k %>" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm <%= k === key ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-600 hover:bg-slate-50' %>"><span><%= t.icon %></span><%= t.label %></a><% } %></nav>
   <div class="space-y-6">
-    <% if (env && key === 'payments') { %>
-    <div class="card card-body text-sm space-y-2"><h2>Paystack connection</h2>
-      <p>Secret key: <% if (env.paystack) { %><span class="badge-green">configured (<%= env.paystackMode %> mode)</span><% } else { %><span class="badge-red">missing</span><% } %> · Public key: <% if (env.paystackPublic) { %><span class="badge-green">configured</span><% } else { %><span class="badge-red">missing</span><% } %></p>
-      <p class="text-slate-500">API keys are never stored in the database or shown here. Set <code>PAYSTACK_SECRET_KEY</code> and <code>PAYSTACK_PUBLIC_KEY</code> as environment variables on the server.</p>
-      <p>Webhook URL (paste into Paystack → Settings → API Keys & Webhooks): <code class="select-all rounded bg-slate-100 px-1"><%= env.webhookUrl %></code></p>
-      <p>Callback URL: <code class="select-all rounded bg-slate-100 px-1"><%= env.callbackUrl %></code></p>
+    <% if (env && key === 'newsletter') { %>
+    <div class="card card-body text-sm space-y-2"><h2>How blog subscriptions work</h2>
+      <ol class="list-decimal space-y-1 pl-5 text-slate-600">
+        <li>Visitors subscribe from the blog, the end of each post, the footer, or any <em>Newsletter signup</em> section you add to a page.</li>
+        <li>With double opt-in on, they get a confirmation email and are only added once they click the link.</li>
+        <li>When a blog post is published (or a scheduled post reaches its date), every confirmed subscriber receives it by email, once. You can switch this off per post in the post editor.</li>
+        <li>Every email has an unsubscribe link. Unsubscribed people are never emailed again.</li>
+      </ol>
+      <p><a class="text-blue-600" href="/admin/subscribers">Manage subscribers →</a> · <a class="text-blue-600" href="/admin/r/email-templates">Edit the email wording →</a></p>
+      <% if (!env.mailReady) { %><p class="rounded bg-amber-50 p-2 text-amber-900">⚠️ SMTP is not configured yet, so confirmation and new-post emails cannot be sent. Set the SMTP_* environment variables (see Settings → Email).</p><% } %>
     </div><% } %>
     <% if (env && key === 'email') { %>
     <div class="card card-body text-sm space-y-2"><h2>Mail server</h2>

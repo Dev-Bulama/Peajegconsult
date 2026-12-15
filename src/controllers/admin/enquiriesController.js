@@ -6,7 +6,7 @@ const { plain } = require('../../utils/sanitize');
 const { paginate, csv, STATUS_LABELS } = require('../../utils/helpers');
 const { NotFoundError } = require('../../utils/errors');
 
-const { Enquiry, EnquiryNote, Customer, Service, User, FormSubmission, Form, NewsletterSubscriber, Op } = models;
+const { Enquiry, EnquiryNote, Customer, Service, User, FormSubmission, Form, Op } = models;
 const STATUSES = Object.keys(STATUS_LABELS);
 
 function buildWhere(q) {
@@ -111,25 +111,4 @@ async function destroy(req, res) {
 }
 
 /* Newsletter */
-async function newsletter(req, res) {
-  const where = {};
-  const q = plain(req.query.q || '');
-  if (q) where.email = { [Op.like]: `%${q}%` };
-  if (['subscribed', 'unsubscribed'].includes(req.query.status)) where.status = req.query.status;
-  if (req.query.format === 'csv') {
-    const all = await NewsletterSubscriber.findAll({ where, order: [['created_at', 'DESC']] });
-    res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', 'attachment; filename="newsletter-subscribers.csv"');
-    return res.send(csv(all, [{ label: 'Email', key: 'email' }, { label: 'Name', key: 'name' }, { label: 'Status', key: 'status' }, { label: 'Source', key: 'source' }, { label: 'Subscribed', value: (r) => r.created_at }]));
-  }
-  const total = await NewsletterSubscriber.count({ where });
-  const pg = paginate(req.query.page, 50, total);
-  const rows = await NewsletterSubscriber.findAll({ where, order: [['created_at', 'DESC']], limit: pg.perPage, offset: pg.offset });
-  res.render('admin/newsletter', { title: 'Newsletter subscribers', rows, pg, q, query: req.query });
-}
-async function newsletterDelete(req, res) {
-  await NewsletterSubscriber.destroy({ where: { id: req.params.id } });
-  req.flash('success', 'Subscriber removed.');
-  res.redirect('/admin/newsletter');
-}
-
-module.exports = { index, exportCsv, show, update, addNote, destroy, newsletter, newsletterDelete };
+module.exports = { index, exportCsv, show, update, addNote, destroy };

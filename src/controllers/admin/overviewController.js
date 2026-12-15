@@ -5,7 +5,7 @@ const { plain } = require('../../utils/sanitize');
 const { paginate, csv, STATUS_LABELS } = require('../../utils/helpers');
 const { NotFoundError } = require('../../utils/errors');
 
-const { Enquiry, Customer, Service, Page, BlogPost, Subscription, SubscriptionPlan, Payment, ChatConversation, Notification, AuditLog, User, NewsletterSubscriber, Op, sequelize } = models;
+const { Enquiry, Customer, Service, Page, BlogPost, Notification, AuditLog, User, NewsletterSubscriber, Op, sequelize } = models;
 
 async function dashboard(req, res) {
   const can = (p) => req.user.can(p);
@@ -26,18 +26,16 @@ async function dashboard(req, res) {
       d.byService = byService.map((r) => ({ label: names[r.service_id] || 'General', n: Number(r.n) })).sort((a, b) => b.n - a.n);
     })());
   }
-  if (can('subscriptions.manage') || can('payments.view')) {
-    jobs.push((async () => {
-      d.activeSubs = await Subscription.count({ where: { status: { [Op.in]: ['active', 'trialing'] } } });
-      d.revenueMonth = await Payment.findAll({ where: { status: 'success', paid_at: { [Op.gte]: monthStart } }, attributes: ['currency', [sequelize.fn('SUM', sequelize.col('amount')), 'total']], group: ['currency'], raw: true });
-      d.recentPayments = await Payment.findAll({ include: [{ model: Customer, as: 'customer' }, { model: SubscriptionPlan, as: 'plan', paranoid: false }], order: [['created_at', 'DESC']], limit: 5 });
-    })());
-  }
-  if (can('chat.manage')) jobs.push((async () => { d.openChats = await ChatConversation.count({ where: { status: { [Op.ne]: 'closed' }, unread_admin: { [Op.gt]: 0 } } }); })());
   if (can('pages.view')) jobs.push((async () => { d.pages = await Page.count(); d.drafts = await Page.count({ where: { [Op.or]: [{ status: 'draft' }, { has_unpublished_changes: true }] } }); })());
   if (can('blog.manage') || can('blog.author')) jobs.push((async () => { d.posts = await BlogPost.count({ where: { status: 'published' } }); d.postDrafts = await BlogPost.count({ where: { status: 'draft' } }); })());
   if (can('analytics.view')) jobs.push((async () => { d.report = await analytics.report(); })());
-  if (can('newsletter.manage')) jobs.push((async () => { d.subscribers = await NewsletterSubscriber.count({ where: { status: 'subscribed' } }); })());
+  if (can('newsletter.manage')) {
+    jobs.push((async () => {
+      d.subscribers = await NewsletterSubscriber.count({ where: { status: 'subscribed' } });
+      d.subscribersMonth = await NewsletterSubscriber.count({ where: { status: 'subscribed', confirmed_at: { [Op.gte]: monthStart } } });
+      d.subscribersPending = await NewsletterSubscriber.count({ where: { status: 'pending' } });
+    })());
+  }
   await Promise.all(jobs);
   res.render('admin/dashboard', { title: 'Dashboard', d, useCharts: !!d.report, STATUS_LABELS });
 }
@@ -63,8 +61,7 @@ async function search(req, res) {
     if (can('enquiries.view')) {
       (await Enquiry.findAll({ where: { [Op.or]: [{ reference: like }, { message: like }, { '$customer.name$': like }, { '$customer.email$': like }, { '$customer.phone$': like }] }, include: [{ model: Customer, as: 'customer' }], limit: 15, subQuery: false })).forEach((e) => results.push({ type: 'Enquiry', title: `${e.reference} — ${e.customer ? e.customer.name || e.customer.email : ''}`, sub: STATUS_LABELS[e.status], url: `/admin/enquiries/${e.id}` }));
     }
-    if (can('subscriptions.manage')) (await Subscription.findAll({ where: { [Op.or]: [{ reference: like }, { '$customer.email$': like }] }, include: [{ model: Customer, as: 'customer' }], limit: 10, subQuery: false })).forEach((s) => results.push({ type: 'Subscription', title: s.reference, sub: s.customer ? s.customer.email : '', url: `/admin/subscriptions/${s.id}` }));
-    if (can('payments.view')) (await Payment.findAll({ where: { reference: like }, limit: 10 })).forEach((p) => results.push({ type: 'Payment', title: p.reference, sub: p.status, url: `/admin/payments/${p.id}` }));
+    if (can('newsletter.manage')) (await NewsletterSubscriber.findAll({ where: { [Op.or]: [{ email: like }, { name: like }] }, limit: 10 })).forEach((x) => results.push({ type: 'Blog subscriber', title: x.email, sub: x.status, url: `/admin/subscribers?q=${encodeURIComponent(x.email)}` }));
     if (can('users.manage')) (await User.findAll({ where: { [Op.or]: [{ name: like }, { email: like }] }, limit: 10 })).forEach((u) => results.push({ type: 'User', title: u.name, sub: u.email, url: `/admin/users/${u.id}/edit` }));
   }
   res.render('admin/search', { title: 'Search', q, searchQ: q, results });

@@ -17,7 +17,6 @@ This guide assumes no server experience. It uses Hostinger's managed **Node.js W
 | A MySQL database | hPanel → Databases → MySQL Databases |
 | The code | This GitHub repository (recommended) or a ZIP of it |
 | An email mailbox for sending (e.g. `info@peajegconsults.com`) | hPanel → Emails |
-| Paystack account with API keys | https://dashboard.paystack.com → Settings → API Keys & Webhooks |
 
 App settings at a glance:
 
@@ -68,8 +67,6 @@ Before replacing the live site, download a copy of the current files (hPanel →
 | `SMTP_USER` | `info@peajegconsults.com` |
 | `SMTP_PASSWORD` | that mailbox's password |
 | `MAIL_FROM` | `PEAJEG Consults <info@peajegconsults.com>` |
-| `PAYSTACK_SECRET_KEY` | `sk_test_…` first, `sk_live_…` after testing |
-| `PAYSTACK_PUBLIC_KEY` | `pk_test_…` / `pk_live_…` |
 | `CRON_TOKEN` | another long random string |
 
 5. Click **Deploy**. Hostinger installs the dependencies and starts `server.js`.
@@ -122,32 +119,23 @@ Check:
 - `https://peajegconsults.com/healthz` returns `{"ok":true}`.
 - The home page, `/sitemap.xml` and `/robots.txt` load.
 
-## 7. Configure Paystack
+## 7. Blog subscriptions and chat widgets
 
-1. In the Paystack dashboard, go to **Settings → API Keys & Webhooks**:
-   - **Test/Live Webhook URL:** `https://peajegconsults.com/webhooks/paystack`
-   - **Callback URL:** `https://peajegconsults.com/payments/callback`
-2. The keys belong in the environment variables (step 4) and nowhere else. **Admin → Settings → Payments** shows whether they are detected.
-3. Create a plan under **Admin → Commerce → Plans**. For automatic recurring card billing, also create the matching plan in Paystack (Products → Plans) and paste its `PLN_…` code into the plan. Without a code, customers pay each period through an emailed renewal link.
-4. Run a test purchase with Paystack's test card. Confirm that:
-   - the payment shows as **success** under Admin → Payments;
-   - the subscription is **active**;
-   - the Webhook log shows a valid-signature event.
-5. Switch to live keys and restart the app.
-
-Payments are only marked successful after the server verifies them with Paystack. The browser redirect alone never activates anything.
+- **Blog email subscriptions** need working email (step 8). Visitors subscribe on the blog, under every article and in the footer. With double opt-in (on by default), they confirm by email first. When you publish a post, every confirmed subscriber is emailed once. Settings: **Admin → Settings → Blog subscriptions**. List and CSV export: **Admin → Blog Subscribers**.
+- Hostinger mailboxes have a daily sending limit that depends on your plan. New-article emails are sent in batches (40 every 5 minutes by default) to stay within it. If your list grows large, lower the batch size or use a transactional email service (any SMTP provider works through the `SMTP_*` variables).
+- **Live chat**: create an account with a chat provider (Tawk.to, Tidio, Crisp …), copy its widget code and paste it in **Admin → Scripts & Chat Widgets**. The SkillyChat widget from the old website is already there and can be switched off.
 
 ## 8. Email
 
 - **Admin → Settings → Email → Send a test email**. If it fails, re-check the SMTP_* variables. **Admin → Notifications → Email log** shows the exact error.
-- Set **Staff notification recipients** (comma-separated) to choose who receives new-enquiry and payment alerts.
+- Set **Staff notification recipients** (comma-separated) to choose who receives new-enquiry alerts.
 - Edit the wording of each email under **Admin → Email templates**.
 
 ## 9. Scheduled jobs (cron)
 
-The app runs its scheduled jobs every 10 minutes while it is running: expiring subscriptions, renewal reminders and email retries. Because a hosting platform may restart or idle an app, also add a cron job as a backup:
+The app runs its scheduled jobs every 5 minutes while it is running: emailing scheduled blog posts to subscribers when they go live, sending queued newsletter batches and retrying failed emails. Because a hosting platform may restart or idle an app, also add a cron job as a backup:
 
-hPanel → **Advanced → Cron Jobs** → *Custom*, every hour:
+hPanel → **Advanced → Cron Jobs** → *Custom*, every 15 minutes:
 
 ```bash
 curl -fsS "https://peajegconsults.com/cron/run?token=YOUR_CRON_TOKEN" > /dev/null
@@ -178,8 +166,8 @@ The jobs are safe to run more than once.
 | "Your form expired" on admin forms | Make sure `APP_URL` uses `https://`, `SECURE_COOKIES=true` and `TRUST_PROXY=1`. Clear cookies and sign in again. |
 | Images upload but no thumbnails | `sharp` could not install for the server's platform. Uploads still work (originals are used). Redeploy with Node 20/22. |
 | Emails show "skipped" | `SMTP_HOST` is not set. |
-| Paystack checkout says "not configured" | `PAYSTACK_SECRET_KEY` is missing. Restart after adding it. |
-| Payment stuck as pending | Open it in Admin → Payments → **Verify with Paystack**. Check the webhook URL in the Paystack dashboard. |
+| New-article emails stay "waiting to send" | The app was idle. Check the cron job (step 9), or click **Send next batch now** on Admin → Blog Subscribers. |
+| Chat bubble does not appear | Check the widget is **live** in Admin → Scripts & Chat Widgets and that only one chat widget is switched on. Open the site in a private window (ad blockers can hide chat widgets). |
 | Locked out of admin | Wait 15 minutes, or run `node scripts/create-admin.js --email … --password …` over SSH to reset. |
 
 ## Deploying on a VPS instead

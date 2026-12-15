@@ -1,0 +1,17 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<section class="cms-section theme-light" style="padding:7rem 0"><div class="container w-narrow text-center">
+<% if (done) { %>
+  <h1>You have been unsubscribed</h1>
+  <p class="lead"><strong><%= sub.email %></strong> will no longer receive blog emails from us.</p>
+  <p class="muted">Unsubscribed by mistake? You can subscribe again at any time from our blog.</p>
+  <div class="btn-row center"><a href="/blog" class="btn btn-primary">Go to the blog</a><a href="/" class="btn btn-outline-dark">Back to home</a></div>
+<% } else { %>
+  <h1>Unsubscribe from blog emails?</h1>
+  <p class="lead">You will stop receiving new-article emails at <strong><%= sub.email %></strong>.</p>
+  <form method="post" action="/newsletter/unsubscribe/<%= token %>" class="btn-row center">
+    <button class="btn btn-primary" type="submit">Yes, unsubscribe me</button>
+    <a href="/blog" class="btn btn-outline-dark">Keep me subscribed</a>
+  </form>
+<% } %>
+</div></section>
+<%- include('../partials/public/footer') %>

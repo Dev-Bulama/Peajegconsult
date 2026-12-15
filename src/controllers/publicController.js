@@ -8,15 +8,13 @@ const siteService = require('../services/siteService');
 const blog = require('../services/blogService');
 const forms = require('../services/formService');
 const analytics = require('../services/analyticsService');
-const subs = require('../services/subscriptionService');
-const chat = require('../services/chatService');
+const newsletterService = require('../services/newsletterService');
 const mediaService = require('../services/mediaService');
-const mail = require('../services/mailService');
 const { plain } = require('../utils/sanitize');
-const { paginate, truncate, randomToken, escapeHtml } = require('../utils/helpers');
-const { NotFoundError, AppError } = require('../utils/errors');
+const { paginate, truncate, escapeHtml } = require('../utils/helpers');
+const { NotFoundError } = require('../utils/errors');
 
-const { Service, Destination, Institution, BlogCategory, BlogTag, User, Media, SubscriptionPlan, NewsletterSubscriber, Payment, Subscription, Op } = models;
+const { Service, Destination, Institution, BlogCategory, BlogTag, User, Media, Op } = models;
 
 /** Build SEO metadata with sensible fallbacks from settings. */
 function seoFor(ctx, entity, { title, description, path, image, type = 'website', jsonLd = [] }) {
@@ -55,16 +53,7 @@ function orgLd(ctx) {
 
 async function render(req, res, view, data) {
   const ctx = await siteService.publicContext();
-  res.render(view, { ...ctx, ...data, chatConfig: chatConfig(ctx.s) });
-}
-
-function chatConfig(s) {
-  return {
-    mode: s['chat.mode'], position: s['chat.position'], title: s['chat.title'], welcome: s['chat.welcome'], questions: s['chat.questions'] || [],
-    online: chat.isOnline(s['chat.hours']), offline: s['chat.offline_message'], poll: Math.max(3, Number(s['chat.poll_seconds']) || 5),
-    whatsapp: (s['chat.whatsapp_number'] || s['contact.whatsapp'] || '').replace(/[^\d]/g, ''), whatsappMessage: s['chat.whatsapp_message'],
-    whatsappButton: !!s['chat.whatsapp_button'] || s['chat.mode'] === 'whatsapp', tawkProperty: s['chat.tawk_property_id'], tawkWidget: s['chat.tawk_widget_id'] || 'default',
-  };
+  res.render(view, { ...ctx, ...data });
 }
 
 /* ───────────── Builder pages ───────────── */
@@ -79,7 +68,7 @@ async function renderBuilderPage(req, res, page, sections, { preview = false } =
   if (faq) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.extra.faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: truncate(f.answer, 1000) } })) });
   const seo = seoFor(ctx, page, { title: page.title, description: page.excerpt, path, image: page.ogImage ? mediaService.url(page.ogImage, 'large') : (page.featuredImage ? mediaService.url(page.featuredImage, 'large') : null), jsonLd });
   if (preview) seo.robots = 'noindex,nofollow';
-  res.render('public/page', { ...ctx, page, seo, crumbs, preview, ...resolved, renderService, chatConfig: chatConfig(ctx.s) });
+  res.render('public/page', { ...ctx, page, seo, crumbs, preview, ...resolved, renderService });
 }
 
 async function home(req, res, next) {
@@ -127,7 +116,7 @@ async function serviceDetail(req, res) {
   if (service.faqs && service.faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: service.faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: truncate(f.answer, 1000) } })) });
   const seo = seoFor(ctx, service, { title: service.title, description: truncate(service.summary, 160), path: `/services/${service.slug}`, image: service.ogImage ? mediaService.url(service.ogImage, 'large') : (service.image ? mediaService.url(service.image, 'large') : null), jsonLd });
   analytics.track(req, 'pageview', { entity_type: 'service', entity_id: service.id });
-  res.render('public/service', { ...ctx, service, form: fullForm, others, testimonials, crumbs, seo, chatConfig: chatConfig(ctx.s) });
+  res.render('public/service', { ...ctx, service, form: fullForm, others, testimonials, crumbs, seo });
 }
 
 async function destinationDetail(req, res) {
@@ -139,7 +128,7 @@ async function destinationDetail(req, res) {
   const seo = seoFor(ctx, d, { title: `Study & Travel in ${d.name}`, description: truncate(d.summary || d.description, 160), path: `/destinations/${d.slug}`, image: d.ogImage ? mediaService.url(d.ogImage, 'large') : (d.image ? mediaService.url(d.image, 'large') : null), jsonLd });
   const form = await forms.getPublicForm('general-enquiry');
   analytics.track(req, 'pageview', { entity_type: 'destination', entity_id: d.id });
-  res.render('public/destination', { ...ctx, d, crumbs, seo, form, chatConfig: chatConfig(ctx.s) });
+  res.render('public/destination', { ...ctx, d, crumbs, seo, form });
 }
 
 async function destinationIndexFallback(req, res, next) {
@@ -149,7 +138,7 @@ async function destinationIndexFallback(req, res, next) {
   const ctx = await siteService.publicContext();
   const list = await Destination.findAll({ where: { status: 'published' }, order: [['sort_order', 'ASC'], ['name', 'ASC']], include: [{ model: Media, as: 'image' }] });
   const crumbs = [{ label: 'Home', url: '/' }, { label: 'Destinations', url: '/destinations' }];
-  res.render('public/listing', { ...ctx, kind: 'destinations', items: list, crumbs, heading: 'Destinations', seo: seoFor(ctx, null, { title: 'Destinations', path: '/destinations', jsonLd: [breadcrumbLd(crumbs)] }), chatConfig: chatConfig(ctx.s) });
+  res.render('public/listing', { ...ctx, kind: 'destinations', items: list, crumbs, heading: 'Destinations', seo: seoFor(ctx, null, { title: 'Destinations', path: '/destinations', jsonLd: [breadcrumbLd(crumbs)] }) });
 }
 
 async function institutionsIndexFallback(req, res, next) {
@@ -158,7 +147,7 @@ async function institutionsIndexFallback(req, res, next) {
   const ctx = await siteService.publicContext();
   const list = await Institution.findAll({ where: { status: 'published' }, order: [['sort_order', 'ASC'], ['name', 'ASC']], include: [{ model: Media, as: 'logo' }, { model: Destination, as: 'destination' }] });
   const crumbs = [{ label: 'Home', url: '/' }, { label: 'Partner Institutions', url: '/institutions' }];
-  res.render('public/listing', { ...ctx, kind: 'institutions', items: list, crumbs, heading: 'Universities & Partner Institutions', seo: seoFor(ctx, null, { title: 'Partner Institutions', path: '/institutions', jsonLd: [breadcrumbLd(crumbs)] }), chatConfig: chatConfig(ctx.s) });
+  res.render('public/listing', { ...ctx, kind: 'institutions', items: list, crumbs, heading: 'Universities & Partner Institutions', seo: seoFor(ctx, null, { title: 'Partner Institutions', path: '/institutions', jsonLd: [breadcrumbLd(crumbs)] }) });
 }
 
 async function servicesIndexFallback(req, res, next) {
@@ -167,7 +156,7 @@ async function servicesIndexFallback(req, res, next) {
   const ctx = await siteService.publicContext();
   const list = await Service.findAll({ where: { status: 'published' }, order: [['sort_order', 'ASC']], include: [{ model: Media, as: 'image' }] });
   const crumbs = [{ label: 'Home', url: '/' }, { label: 'Services', url: '/services' }];
-  res.render('public/listing', { ...ctx, kind: 'services', items: list, crumbs, heading: 'Our Services', seo: seoFor(ctx, null, { title: 'Our Services', path: '/services', jsonLd: [breadcrumbLd(crumbs)] }), chatConfig: chatConfig(ctx.s) });
+  res.render('public/listing', { ...ctx, kind: 'services', items: list, crumbs, heading: 'Our Services', seo: seoFor(ctx, null, { title: 'Our Services', path: '/services', jsonLd: [breadcrumbLd(crumbs)] }) });
 }
 
 async function institutionDetail(req, res) {
@@ -179,7 +168,7 @@ async function institutionDetail(req, res) {
   const seo = seoFor(ctx, inst, { title: inst.name, description: truncate(inst.description, 160), path: `/institutions/${inst.slug}`, image: inst.logo ? mediaService.url(inst.logo, 'large') : null, jsonLd });
   const form = await forms.getPublicForm('study-abroad-enquiry');
   analytics.track(req, 'pageview', { entity_type: 'institution', entity_id: inst.id });
-  res.render('public/institution', { ...ctx, inst, crumbs, seo, form, chatConfig: chatConfig(ctx.s) });
+  res.render('public/institution', { ...ctx, inst, crumbs, seo, form });
 }
 
 /* ───────────── Blog ───────────── */
@@ -219,7 +208,7 @@ async function blogIndex(req, res) {
   const seo = seoFor(ctx, seoEntity, { title: heading, description: intro, path: base + (pg.current > 1 ? `?page=${pg.current}` : ''), jsonLd: [breadcrumbLd(crumbs)] });
   if (q) seo.robots = 'noindex,follow';
   analytics.track(req, 'pageview');
-  res.render('public/blog-index', { ...ctx, posts, pg, heading, intro, base, q, categories, recent, tags, crumbs, author: req.params.author ? entity : null, seo, chatConfig: chatConfig(ctx.s) });
+  res.render('public/blog-index', { ...ctx, posts, pg, heading, intro, base, q, categories, recent, tags, crumbs, author: req.params.author ? entity : null, seo });
 }
 
 async function blogPost(req, res) {
@@ -241,7 +230,7 @@ async function blogPost(req, res) {
   const seo = seoFor(ctx, post, { title: post.title, description: post.excerpt, path: `/blog/${post.slug}`, image, type: 'article', jsonLd });
   await post.increment('view_count', { silent: true }).catch(() => {});
   analytics.track(req, 'pageview', { entity_type: 'blog_post', entity_id: post.id });
-  res.render('public/blog-post', { ...ctx, post, gallery, related, recent, crumbs, seo, shareUrl: `${config.appUrl}/blog/${post.slug}`, chatConfig: chatConfig(ctx.s) });
+  res.render('public/blog-post', { ...ctx, post, gallery, related, recent, crumbs, seo, shareUrl: `${config.appUrl}/blog/${post.slug}` });
 }
 
 /* ───────────── Forms, newsletter ───────────── */
@@ -261,102 +250,44 @@ async function submitForm(req, res) {
 }
 
 async function newsletter(req, res) {
-  const email = plain(req.body.email).toLowerCase();
-  if (req.body._hp) return res.json({ ok: true, message: 'Thanks for subscribing!' });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new AppError('Please enter a valid email address.', 422, { email: 'Invalid email' });
-  const existing = await NewsletterSubscriber.findOne({ where: { email } });
-  if (existing) await existing.update({ status: 'subscribed', name: plain(req.body.name) || existing.name });
-  else {
-    await NewsletterSubscriber.create({ email, name: plain(req.body.name) || null, status: 'subscribed', source: plain(req.body._page || req.get('referer') || '').slice(0, 150), token: randomToken(16) });
-    await mail.notifyStaff('newsletter', `New newsletter subscriber: ${email}`, '/admin/newsletter');
-  }
-  analytics.track(req, 'newsletter_signup', { path: plain(req.body._page || '').slice(0, 500) });
-  const message = plain(req.body._success) || 'Thanks for subscribing!';
-  if ((req.get('accept') || '').includes('application/json')) return res.json({ ok: true, message });
-  req.flash('success', message);
-  return res.redirect(req.get('referer') || '/');
-}
-
-async function unsubscribe(req, res) {
-  const sub = await NewsletterSubscriber.findOne({ where: { token: String(req.params.token) } });
-  if (sub) await sub.update({ status: 'unsubscribed' });
-  await render(req, res, 'public/message', { seo: { title: 'Unsubscribed', robots: 'noindex' }, heading: 'You have been unsubscribed', message: 'You will no longer receive our newsletter.' });
-}
-
-/* ───────────── Plans & payments ───────────── */
-
-async function checkoutForm(req, res) {
-  const plan = await SubscriptionPlan.findOne({ where: { slug: req.params.slug, is_active: true } });
-  if (!plan) throw new NotFoundError();
-  const gatewayReady = require('../services/payments').get('paystack').isConfigured();
-  await render(req, res, 'public/checkout', { plan, gatewayReady, intervalLabel: subs.INTERVAL_LABEL, seo: { title: `Subscribe – ${plan.name}`, robots: 'noindex,follow' }, crumbs: [{ label: 'Home', url: '/' }, { label: plan.name, url: '#' }] });
-}
-
-async function checkout(req, res) {
-  const plan = await SubscriptionPlan.findOne({ where: { slug: req.params.slug, is_active: true } });
-  if (!plan) throw new NotFoundError();
-  const result = await subs.startCheckout(plan.id, req.body);
-  if (result.redirectUrl) return res.redirect(303, result.redirectUrl);
-  analytics.track(req, 'subscription', { entity_type: 'plan', entity_id: plan.id });
-  return render(req, res, 'public/message', { seo: { title: 'Subscription started', robots: 'noindex' }, heading: 'Your subscription is active 🎉', message: plan.trial_days > 0 ? `Your ${plan.trial_days}-day trial of ${plan.name} has started. We have emailed you the details, including a link to pay before your trial ends.` : `You are now subscribed to ${plan.name}. A confirmation email is on its way.` });
-}
-
-/** Paystack redirects here. We NEVER trust the redirect: the reference is verified server-to-server. */
-async function paymentCallback(req, res) {
-  const reference = plain(req.query.reference || req.query.trxref || '');
-  if (!reference) throw new NotFoundError();
-  let payment; let error = null;
-  try { payment = await subs.verifyReference(reference); } catch (e) { error = e.status === 404 ? 'We could not find this payment.' : 'We could not verify your payment right now. If you were debited, please contact us with your reference.'; }
-  const ok = payment && payment.status === 'success';
-  if (ok) analytics.track(req, 'payment_success', { entity_type: 'payment', entity_id: payment.id });
-  const s = (await siteService.publicContext()).s;
-  await render(req, res, 'public/message', {
-    seo: { title: ok ? 'Payment successful' : 'Payment status', robots: 'noindex' },
-    heading: ok ? 'Payment successful ✅' : (payment && payment.status === 'pending' ? 'Payment pending ⏳' : 'Payment not completed'),
-    message: error || (ok ? s['payments.success_message'] : (payment && payment.status === 'pending' ? 'Your payment is still being processed by the bank. We will email you once it is confirmed.' : 'Your payment was not completed. No subscription was activated. You can try again from our pricing page.')),
-    detail: `Reference: ${escapeHtml(reference)}`,
+  req.body = req.body || {};
+  const wantsJson = (req.get('accept') || '').includes('application/json');
+  if (req.body._hp) return wantsJson ? res.json({ ok: true, message: 'Thanks for subscribing!' }) : res.redirect(req.get('referer') || '/blog');
+  const { status } = await newsletterService.subscribe({
+    email: plain(req.body.email), name: plain(req.body.name) || null,
+    source: plain(req.body._page || req.get('referer') || '').slice(0, 150), ip: req.ip,
   });
+  if (status !== 'already') analytics.track(req, 'newsletter_signup', { path: plain(req.body._page || '').slice(0, 500) });
+  const message = status === 'pending'
+    ? 'Almost done! Please check your inbox and click the link to confirm your subscription.'
+    : (status === 'already' ? 'You are already subscribed. Thank you!' : (plain(req.body._success) || 'Thanks for subscribing! You will get an email when we publish a new post.'));
+  if (wantsJson) return res.json({ ok: true, status, message });
+  req.flash('success', message);
+  return res.redirect(req.get('referer') || '/blog');
 }
 
-async function renewSubscription(req, res) {
-  const r = await subs.startRenewal(String(req.params.ref));
-  return res.redirect(303, r.redirectUrl);
+const noindex = { robots: 'noindex,nofollow' };
+
+async function confirmSubscription(req, res) {
+  const sub = await newsletterService.confirm(req.params.token);
+  await render(req, res, 'public/message', sub
+    ? { seo: { title: 'Subscription confirmed', ...noindex }, heading: 'You are subscribed 🎉', message: 'Thank you for confirming. You will receive an email whenever we publish a new article.', ctaLabel: 'Read the blog', ctaUrl: '/blog' }
+    : { seo: { title: 'Link expired', ...noindex }, heading: 'This link is no longer valid', message: 'Your subscription may already be confirmed. If not, please subscribe again from our blog.', ctaLabel: 'Go to the blog', ctaUrl: '/blog' });
 }
 
-/* ───────────── Chat (polling API) ───────────── */
-
-const CHAT_COOKIE = 'peajeg_chat';
-const chatCookieOpts = () => ({ httpOnly: true, sameSite: 'lax', secure: config.secureCookies, maxAge: 30 * 86400000, path: '/chat' });
-
-async function chatStart(req, res) {
-  const s = (await siteService.publicContext()).s;
-  if (s['chat.mode'] !== 'native') throw new AppError('Chat is not enabled.', 404);
-  const { token, conversation } = await chat.start({ ...req.body, pageUrl: req.body.page_url || req.get('referer') });
-  res.cookie(CHAT_COOKIE, token, chatCookieOpts());
-  const messages = await chat.messagesSince(conversation, 0, 'visitor');
-  res.json({ ok: true, messages });
+/** GET shows a confirmation button (so link scanners in mail apps cannot unsubscribe people by accident). */
+async function unsubscribePage(req, res) {
+  const sub = await newsletterService.findByToken(req.params.token);
+  if (!sub) throw new NotFoundError();
+  await render(req, res, 'public/unsubscribe', { sub, token: req.params.token, done: sub.status === 'unsubscribed', seo: { title: 'Unsubscribe', ...noindex } });
 }
 
-async function chatConversation(req) {
-  const token = parseCookie(req.get('cookie') || '')[CHAT_COOKIE];
-  return chat.byToken(token);
-}
-
-async function chatSend(req, res) {
-  const conv = await chatConversation(req);
-  if (!conv) return res.status(404).json({ ok: false, error: 'No conversation' });
-  await chat.visitorSend(conv, req.body.message);
-  res.json({ ok: true, messages: await chat.messagesSince(conv, req.body.after, 'visitor') });
-}
-
-async function chatPoll(req, res) {
-  const conv = await chatConversation(req);
-  if (!conv) return res.json({ ok: true, active: false, messages: [] });
-  res.json({ ok: true, active: true, status: conv.status, messages: await chat.messagesSince(conv, req.query.after, 'visitor') });
-}
-
-function parseCookie(str) {
-  return Object.fromEntries(str.split(';').map((p) => p.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+/** POST from our page, or RFC 8058 one-click (List-Unsubscribe-Post) from Gmail / Outlook. The token is the credential. */
+async function unsubscribe(req, res) {
+  const sub = await newsletterService.unsubscribe(req.params.token);
+  if (!sub) throw new NotFoundError();
+  if (req.body && req.body['List-Unsubscribe'] === 'One-Click') return res.status(200).send('Unsubscribed');
+  await render(req, res, 'public/unsubscribe', { sub, token: req.params.token, done: true, seo: { title: 'Unsubscribed', ...noindex } });
 }
 
 /* ───────────── SEO files ───────────── */
@@ -381,7 +312,7 @@ async function robots(req, res) {
   const s = (await siteService.publicContext()).s;
   const lines = ['User-agent: *'];
   if (s['seo.allow_indexing'] === false) lines.push('Disallow: /');
-  else lines.push('Disallow: /admin', 'Disallow: /chat', 'Disallow: /payments', 'Disallow: /forms', 'Allow: /');
+  else lines.push('Disallow: /admin', 'Disallow: /newsletter', 'Disallow: /forms', 'Allow: /');
   if (s['seo.robots_extra']) lines.push(String(s['seo.robots_extra']));
   lines.push('', `Sitemap: ${config.appUrl}/sitemap.xml`);
   res.type('text/plain').send(`${lines.join('\n')}\n`);
@@ -389,6 +320,5 @@ async function robots(req, res) {
 
 module.exports = {
   home, page, unlockPage, serviceDetail, destinationDetail, institutionDetail, destinationIndexFallback, institutionsIndexFallback, servicesIndexFallback,
-  blogIndex, blogPost, submitForm, newsletter, unsubscribe, checkoutForm, checkout, paymentCallback, renewSubscription,
-  chatStart, chatSend, chatPoll, sitemap, robots, renderBuilderPage, seoFor, chatConfig,
+  blogIndex, blogPost, submitForm, newsletter, confirmSubscription, unsubscribePage, unsubscribe, sitemap, robots, renderBuilderPage, seoFor,
 };

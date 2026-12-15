@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/** One-off run of scheduled jobs (expire subscriptions, reminders, email retries). For hPanel Cron Jobs. */
+/** One-off run of scheduled jobs (scheduled blog emails to subscribers, email retries, housekeeping). For hPanel Cron Jobs. */
 const sequelize = require('../src/config/database');
 
 (async () => {

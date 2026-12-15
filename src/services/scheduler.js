@@ -4,7 +4,7 @@
  * The same tasks are exposed at /cron/run?token=... so an hPanel cron job can trigger them
  * if the Node process is idle/suspended.
  */
-const subs = require('./subscriptionService');
+const newsletter = require('./newsletterService');
 const mail = require('./mailService');
 const models = require('../models');
 
@@ -14,16 +14,17 @@ async function runAll() {
   if (running) return { skipped: true };
   running = true;
   try {
-    const maintenance = await subs.runMaintenance();
+    const queuedPosts = await newsletter.queueDuePosts(); // scheduled posts that just went live
+    const newsletterSent = await newsletter.sendQueued();
     const retried = await mail.retryFailed();
     // Housekeeping: drop expired password reset tokens and analytics older than 2 years.
     await models.PasswordReset.destroy({ where: { expires_at: { [models.Op.lt]: new Date(Date.now() - 7 * 86400000) } } });
     await models.AnalyticsEvent.destroy({ where: { created_at: { [models.Op.lt]: new Date(Date.now() - 730 * 86400000) } } });
-    return { ...maintenance, retried };
+    return { queuedPosts, newsletterSent, retried };
   } finally { running = false; }
 }
 
-function start(intervalMs = 10 * 60000) {
+function start(intervalMs = 5 * 60000) {
   if (timer) return;
   timer = setInterval(() => runAll().catch((e) => console.error('[scheduler]', e.message)), intervalMs);
   timer.unref();

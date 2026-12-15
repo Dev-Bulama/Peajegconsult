@@ -83,6 +83,8 @@ async function save(post, body, user, canPublish) {
     og_description: plain(body.og_description) || null,
     robots: ['index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'].includes(body.robots) ? body.robots : 'index,follow',
   };
+  // "Email this post to blog subscribers" checkbox (only meaningful until the post has been sent).
+  if (body._notify_field !== undefined && !(post && post.subscribers_notified_at)) data.notify_subscribers = !!body.notify_subscribers;
   if (canPublish && body.author_id) data.author_id = parseInt(body.author_id, 10) || (user && user.id);
   let status = ['draft', 'published', 'scheduled'].includes(body.status) ? body.status : 'draft';
   if (!canPublish && status !== 'draft') status = post && post.status !== 'draft' ? post.status : 'draft';

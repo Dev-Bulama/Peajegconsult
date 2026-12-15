@@ -15,8 +15,7 @@ const blog = require('../controllers/admin/blogController');
 const resources = require('../controllers/admin/resourceController');
 const forms = require('../controllers/admin/formsController');
 const enquiries = require('../controllers/admin/enquiriesController');
-const chat = require('../controllers/admin/chatController');
-const commerce = require('../controllers/admin/commerceController');
+const subscribers = require('../controllers/admin/subscribersController');
 const settings = require('../controllers/admin/settingsController');
 const users = require('../controllers/admin/usersController');
 
@@ -48,7 +47,6 @@ router.use(async (req, res, next) => {
   const counts = {};
   const jobs = [];
   if (u.can('enquiries.view')) jobs.push(models.Enquiry.count({ where: { status: 'new' } }).then((n) => { counts.newEnquiries = n; }));
-  if (u.can('chat.manage')) jobs.push(models.ChatConversation.count({ where: { status: { [Op.ne]: 'closed' }, unread_admin: { [Op.gt]: 0 } } }).then((n) => { counts.unreadChats = n; }));
   const mine = { channel: 'in_app', [Op.or]: [{ user_id: u.id }, { user_id: null }] };
   jobs.push(models.Notification.count({ where: { ...mine, status: 'unread' } }).then((n) => { counts.notifications = n; }));
   jobs.push(models.Notification.findAll({ where: mine, order: [['created_at', 'DESC']], limit: 8 }).then((r) => { res.locals.adminNotifications = r; }));
@@ -122,26 +120,15 @@ router.get('/enquiries/:id', can('enquiries.view'), enquiries.show);
 router.post('/enquiries/:id', can('enquiries.manage'), enquiries.update);
 router.post('/enquiries/:id/notes', can('enquiries.manage'), enquiries.addNote);
 router.post('/enquiries/:id/delete', can('enquiries.delete'), enquiries.destroy);
-router.get('/newsletter', can('newsletter.manage'), enquiries.newsletter);
-router.post('/newsletter/:id/delete', can('newsletter.manage'), enquiries.newsletterDelete);
 
-/* Chat */
-router.get('/chat', can('chat.manage'), chat.index);
-router.get('/chat/unread', can('chat.manage'), chat.unreadCount);
-router.get('/chat/:id', can('chat.manage'), chat.index);
-router.get('/chat/:id/messages', can('chat.manage'), chat.poll);
-router.post('/chat/:id/reply', can('chat.manage'), chat.reply);
-router.post('/chat/:id', can('chat.manage'), chat.update);
-
-/* Commerce */
-router.get('/subscriptions', can('subscriptions.manage'), commerce.subscriptionsIndex);
-router.get('/subscriptions/:id', can('subscriptions.manage'), commerce.subscriptionShow);
-router.post('/subscriptions/:id/cancel', can('subscriptions.manage'), commerce.subscriptionCancel);
-router.get('/payments', can('payments.view'), commerce.paymentsIndex);
-router.get('/payments/webhooks', can('payments.view'), commerce.webhooks);
-router.get('/payments/:id', can('payments.view'), commerce.paymentShow);
-router.post('/payments/:id/verify', can('payments.view'), commerce.paymentVerify);
-router.post('/payments/:id/refund', can('payments.settings'), commerce.paymentRefund);
+/* Blog email subscribers */
+router.get('/subscribers', can('newsletter.manage'), subscribers.index);
+router.post('/subscribers', can('newsletter.manage'), subscribers.create);
+router.post('/subscribers/send-now', can('newsletter.manage'), subscribers.sendNow);
+router.post('/subscribers/:id/unsubscribe', can('newsletter.manage'), subscribers.unsubscribe);
+router.post('/subscribers/:id/resend', can('newsletter.manage'), subscribers.resend);
+router.post('/subscribers/:id/delete', can('newsletter.manage'), subscribers.destroy);
+router.get('/newsletter', (req, res) => res.redirect(301, '/admin/subscribers'));
 
 /* Settings, appearance, menus, scripts */
 router.get('/settings', settings.settingsPage);

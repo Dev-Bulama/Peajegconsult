@@ -9,12 +9,12 @@
   <input type="hidden" name="fields_json" :value="JSON.stringify(fields)">
   <div class="lg:col-span-2 space-y-4">
     <div class="card">
-      <div class="card-head"><h2>Fields</h2><div class="relative" x-data="{ m:false }"><button type="button" class="btn-primary btn-xs" @click="m=!m">＋ Add field</button>
+      <div class="card-head"><h2>Fields</h2><div class="relative" x-data="{ m:false }"><button type="button" class="btn-primary btn-xs" @click="m=!m"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add field</button>
         <div x-show="m" x-cloak @click.outside="m=false" class="absolute right-0 z-10 mt-1 grid w-64 grid-cols-2 gap-1 card p-2"><% for (const t of types) { %><button type="button" class="rounded px-2 py-1 text-left text-xs hover:bg-slate-100" @click="add('<%= t %>'); m=false"><%= t %></button><% } %></div></div></div>
       <ol class="divide-y divide-slate-100">
         <template x-for="(f, i) in fields" :key="i"><li class="p-3">
-          <div class="flex items-center gap-2"><button type="button" class="flex-1 text-left" @click="open = open === i ? null : i"><span class="font-medium" x-text="f.label"></span> <span class="badge-gray" x-text="f.type"></span> <span class="text-red-500" x-show="f.required">*</span> <span class="text-xs text-slate-400" x-show="f.maps_to" x-text="'→ ' + f.maps_to"></span></button>
-            <button type="button" class="btn-ghost btn-xs" @click="move(i,-1)">↑</button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)">↓</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)">✕</button></div>
+          <div class="flex items-center gap-2"><button type="button" class="flex-1 text-left" @click="open = open === i ? null : i"><span class="font-medium" x-text="f.label"></span> <span class="badge-gray" x-text="f.type"></span> <span class="text-red-500" x-show="f.required">*</span> <span class="text-xs text-slate-400" x-show="f.maps_to" ><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> <span x-text="f.maps_to"></span></span></button>
+            <button type="button" class="btn-ghost btn-xs" @click="move(i,-1)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
           <div x-show="open === i" class="mt-3 grid gap-3 sm:grid-cols-2">
             <div><label class="label">Label</label><input class="input" x-model="f.label"></div>
             <div><label class="label">Field key</label><input class="input font-mono text-xs" x-model="f.name" placeholder="auto from label"></div>
@@ -37,7 +37,7 @@
   </div>
   <div class="space-y-4">
     <div class="card card-body space-y-4 lg:sticky lg:top-20">
-      <button class="btn-primary w-full">💾 Save form</button>
+      <button class="btn-primary w-full"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save form</button>
       <div><label class="label">Form name *</label><input name="name" class="input" required value="<%= form ? form.name : '' %>"></div>
       <div><label class="label">Slug</label><input name="slug" class="input font-mono text-xs" value="<%= form ? form.slug : '' %>"></div>
       <div><label class="label">Description</label><textarea name="description" class="input" rows="2"><%= form ? form.description || '' : '' %></textarea></div>

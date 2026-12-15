@@ -10,7 +10,7 @@ const FEATURED = { name: 'is_featured', label: 'Featured', type: 'toggle', group
 
 module.exports = {
   services: {
-    model: 'Service', label: 'Services', singular: 'Service', permission: 'catalog.manage', icon: '🧳',
+    model: 'Service', label: 'Services', singular: 'Service', permission: 'catalog.manage', icon: 'suitcase-rolling',
     description: 'Services shown in service grids and at /services/<slug>.',
     titleField: 'title', slugFrom: 'title', search: ['title', 'summary'], order: [['sort_order', 'ASC'], ['id', 'ASC']],
     publicUrl: (r) => `/services/${r.slug}`,
@@ -25,7 +25,7 @@ module.exports = {
       { name: 'features', label: 'Features / what is included', type: 'lines', help: 'One feature per line.' },
       { name: 'faqs', label: 'Service FAQs', type: 'faqs' },
       { name: 'image_id', label: 'Service image', type: 'image', group: 'side' },
-      { name: 'icon', label: 'Icon (emoji)', type: 'text', group: 'side', placeholder: '🎓' },
+      { name: 'icon', label: 'Icon', type: 'icon', group: 'side', help: 'A Font Awesome icon name, e.g. graduation-cap.' },
       { name: 'accent', label: 'Card colour', type: 'select', options: [['blue', 'Blue'], ['green', 'Green'], ['gold', 'Gold']], group: 'side' },
       { name: 'pricing_type', label: 'Pricing', type: 'select', options: [['enquiry', 'On enquiry'], ['fixed', 'Fixed price'], ['from', 'Starting from']], group: 'side' },
       { name: 'price', label: 'Price', type: 'money', group: 'side' },
@@ -37,7 +37,7 @@ module.exports = {
     ],
   },
   destinations: {
-    model: 'Destination', label: 'Destinations', singular: 'Destination', permission: 'catalog.manage', icon: '🌍',
+    model: 'Destination', label: 'Destinations', singular: 'Destination', permission: 'catalog.manage', icon: 'earth-africa',
     titleField: 'name', slugFrom: 'name', search: ['name', 'summary'], order: [['sort_order', 'ASC'], ['name', 'ASC']],
     publicUrl: (r) => `/destinations/${r.slug}`,
     columns: [['flag', ''], ['name', 'Destination'], ['is_featured', 'Featured'], ['status', 'Status'], ['sort_order', 'Order']],
@@ -53,14 +53,13 @@ module.exports = {
       { name: 'requirements', label: 'Requirements', type: 'richtext' },
       { name: 'faqs', label: 'FAQs', type: 'faqs' },
       { name: 'image_id', label: 'Country image', type: 'image', group: 'side' },
-      { name: 'flag', label: 'Flag (emoji)', type: 'text', placeholder: '🇨🇦', group: 'side' },
-      { name: 'country_code', label: 'ISO country code', type: 'text', placeholder: 'CA', group: 'side' },
+      { name: 'country_code', label: 'ISO country code', type: 'text', placeholder: 'CA', group: 'side', help: 'Two letters, e.g. CA for Canada. Used to show the country flag.' },
       { name: 'services', label: 'Related services', type: 'multirelation', model: 'Service', labelField: 'title', assoc: 'services', group: 'side' },
       STATUS, FEATURED, ORDER, SEO,
     ],
   },
   institutions: {
-    model: 'Institution', label: 'Institutions', singular: 'Institution', permission: 'catalog.manage', icon: '🏛️',
+    model: 'Institution', label: 'Institutions', singular: 'Institution', permission: 'catalog.manage', icon: 'building-columns',
     titleField: 'name', slugFrom: 'name', search: ['name', 'city'], order: [['sort_order', 'ASC'], ['name', 'ASC']],
     publicUrl: (r) => `/institutions/${r.slug}`,
     columns: [['name', 'Institution'], ['destination_id', 'Country'], ['is_featured', 'Featured'], ['status', 'Status']],
@@ -80,7 +79,7 @@ module.exports = {
     ],
   },
   testimonials: {
-    model: 'Testimonial', label: 'Testimonials', singular: 'Testimonial', permission: 'testimonials.manage', icon: '💬',
+    model: 'Testimonial', label: 'Testimonials', singular: 'Testimonial', permission: 'testimonials.manage', icon: 'comments',
     titleField: 'name', search: ['name', 'content', 'destination'], order: [['sort_order', 'ASC'], ['id', 'ASC']],
     columns: [['name', 'Client'], ['destination', 'Destination'], ['rating', 'Rating'], ['is_featured', 'Featured'], ['status', 'Status']],
     filters: [['status', [['published', 'Published'], ['draft', 'Draft']]]],
@@ -90,7 +89,7 @@ module.exports = {
       { name: 'destination', label: 'Destination', type: 'text', placeholder: 'Czech Republic' },
       { name: 'short_quote', label: 'Short quote (cards)', type: 'textarea', rows: 3 },
       { name: 'content', label: 'Full testimonial', type: 'textarea', rows: 6, required: true },
-      { name: 'rating', label: 'Star rating', type: 'select', options: [['5', '★★★★★'], ['4', '★★★★'], ['3', '★★★'], ['2', '★★'], ['1', '★']], group: 'side' },
+      { name: 'rating', label: 'Star rating', type: 'select', options: [['5', '5 stars'], ['4', '4 stars'], ['3', '3 stars'], ['2', '2 stars'], ['1', '1 star']], group: 'side' },
       { name: 'score_label', label: 'Score label', type: 'text', placeholder: '10/10', group: 'side' },
       { name: 'avatar_id', label: 'Photo (optional)', type: 'image', group: 'side' },
       { name: 'service_id', label: 'Related service', type: 'relation', model: 'Service', labelField: 'title', group: 'side' },
@@ -98,7 +97,7 @@ module.exports = {
     ],
   },
   faqs: {
-    model: 'Faq', label: 'FAQs', singular: 'FAQ', permission: 'testimonials.manage', icon: '❓',
+    model: 'Faq', label: 'FAQs', singular: 'FAQ', permission: 'testimonials.manage', icon: 'circle-question',
     titleField: 'question', search: ['question', 'answer', 'category'], order: [['category', 'ASC'], ['sort_order', 'ASC']],
     columns: [['question', 'Question'], ['category', 'Category'], ['status', 'Status'], ['sort_order', 'Order']],
     filters: [['status', [['published', 'Published'], ['draft', 'Draft']]]],
@@ -110,7 +109,7 @@ module.exports = {
     ],
   },
   team: {
-    model: 'TeamMember', label: 'Team Members', singular: 'Team member', permission: 'testimonials.manage', icon: '👥',
+    model: 'TeamMember', label: 'Team Members', singular: 'Team member', permission: 'testimonials.manage', icon: 'users',
     titleField: 'name', search: ['name', 'position'], order: [['sort_order', 'ASC']],
     columns: [['name', 'Name'], ['position', 'Position'], ['status', 'Status'], ['sort_order', 'Order']],
     fields: [
@@ -124,7 +123,7 @@ module.exports = {
     ],
   },
   categories: {
-    model: 'BlogCategory', label: 'Blog Categories', singular: 'Category', permission: 'blog.manage', icon: '🗂️',
+    model: 'BlogCategory', label: 'Blog Categories', singular: 'Category', permission: 'blog.manage', icon: 'folder-tree',
     titleField: 'name', slugFrom: 'name', search: ['name'], order: [['sort_order', 'ASC'], ['name', 'ASC']],
     publicUrl: (r) => `/blog/category/${r.slug}`, back: ['/admin/blog/posts', 'Blog'],
     columns: [['name', 'Category'], ['slug', 'Slug'], ['sort_order', 'Order']],
@@ -138,7 +137,7 @@ module.exports = {
     ],
   },
   'email-templates': {
-    model: 'EmailTemplate', label: 'Email Templates', singular: 'Email template', permission: 'email.manage', icon: '✉️',
+    model: 'EmailTemplate', label: 'Email Templates', singular: 'Email template', permission: 'email.manage', icon: 'envelope',
     description: 'Edit the emails the system sends. Use {{placeholders}} shown beside each template.',
     titleField: 'name', search: ['name', 'key', 'subject'], order: [['key', 'ASC']], noCreate: true, noDelete: true,
     columns: [['name', 'Template'], ['key', 'Key'], ['subject', 'Subject']],

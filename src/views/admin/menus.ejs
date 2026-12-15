@@ -7,18 +7,18 @@
   </div>
   <% if (current) { %>
   <div class="card" x-data="menuEditor(<%= current.id %>, <%= JSON.stringify(tree) %>)">
-    <div class="card-head"><h2><%= current.name %></h2><div class="flex gap-2"><button type="button" class="btn-secondary btn-xs" @click="add()">＋ Custom link</button><button type="button" class="btn-primary btn-xs" @click="save()" :disabled="saving" x-text="saving ? 'Saving…' : 'Save menu'"></button></div></div>
+    <div class="card-head"><h2><%= current.name %></h2><div class="flex gap-2"><button type="button" class="btn-secondary btn-xs" @click="add()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Custom link</button><button type="button" class="btn-primary btn-xs" @click="save()" :disabled="saving" x-text="saving ? 'Saving…' : 'Save menu'"></button></div></div>
     <ul class="space-y-2 p-4" x-ref="list">
       <template x-for="(it, i) in items" :key="it._k">
         <li class="rounded-lg ring-1 ring-slate-200 bg-white" :data-k="it._k">
-          <div class="flex items-center gap-2 p-2"><span class="handle cursor-move px-1 text-slate-400">⋮⋮</span>
+          <div class="flex items-center gap-2 p-2"><span class="handle cursor-move px-1 text-slate-400"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>
             <input class="input py-1" x-model="it.label" placeholder="Label"><input class="input py-1 font-mono text-xs" x-model="it.url" placeholder="/page or https://">
-            <label class="flex items-center gap-1 text-[11px] text-slate-500" title="Open in new tab"><input type="checkbox" :checked="it.target === '_blank'" @change="it.target = $event.target.checked ? '_blank' : '_self'">↗</label>
-            <label class="flex items-center gap-1 text-[11px] text-slate-500" title="Hidden"><input type="checkbox" x-model="it.is_hidden">🙈</label>
-            <button type="button" class="btn-ghost btn-xs" title="Add dropdown link" @click="it.children.push(blank())">＋</button>
-            <button type="button" class="btn-ghost btn-xs text-red-600" @click="items.splice(i,1)">✕</button></div>
+            <label class="flex items-center gap-1 text-[11px] text-slate-500" title="Open in new tab"><input type="checkbox" :checked="it.target === '_blank'" @change="it.target = $event.target.checked ? '_blank' : '_self'"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></label>
+            <label class="flex items-center gap-1 text-[11px] text-slate-500" title="Hidden"><input type="checkbox" x-model="it.is_hidden"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></label>
+            <button type="button" class="btn-ghost btn-xs" title="Add dropdown link" @click="it.children.push(blank())"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <button type="button" class="btn-ghost btn-xs text-red-600" @click="items.splice(i,1)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
           <ul class="space-y-1 border-t border-slate-100 bg-slate-50 p-2 pl-8" x-show="it.children.length">
-            <template x-for="(c, j) in it.children" :key="c._k"><li class="flex items-center gap-2"><span class="text-slate-300">↳</span><input class="input py-1" x-model="c.label"><input class="input py-1 font-mono text-xs" x-model="c.url"><button type="button" class="btn-ghost btn-xs" @click="if(j>0){const x=it.children.splice(j,1)[0];it.children.splice(j-1,0,x)}">↑</button><button type="button" class="btn-ghost btn-xs" title="Move to top level" @click="items.splice(i+1,0,it.children.splice(j,1)[0])">⇤</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="it.children.splice(j,1)">✕</button></li></template>
+            <template x-for="(c, j) in it.children" :key="c._k"><li class="flex items-center gap-2"><span class="text-slate-300"><i class="fa-solid fa-turn-up fa-rotate-90" aria-hidden="true"></i></span><input class="input py-1" x-model="c.label"><input class="input py-1 font-mono text-xs" x-model="c.url"><button type="button" class="btn-ghost btn-xs" @click="if(j>0){const x=it.children.splice(j,1)[0];it.children.splice(j-1,0,x)}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs" title="Move to top level" @click="items.splice(i+1,0,it.children.splice(j,1)[0])"><i class="fa-solid fa-outdent" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="it.children.splice(j,1)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></li></template>
           </ul>
         </li>
       </template>
@@ -26,7 +26,7 @@
     <p x-show="!items.length" class="p-8 text-center text-sm text-slate-500">This menu is empty.</p>
     <% if (!['header','footer_quick','footer_services','footer_legal'].includes(current.location)) { %><form method="post" action="/admin/menus/<%= current.id %>/delete" data-confirm="Delete this menu?" class="border-t border-slate-100 p-3 text-right"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600">Delete menu</button></form><% } %>
   </div>
-  <div class="card h-max"><div class="card-head"><h3 class="text-sm font-semibold">Add existing content</h3></div><ul class="max-h-[60vh] overflow-y-auto divide-y divide-slate-100 text-sm"><% for (const l of links) { %><li class="flex items-center justify-between px-4 py-2"><span class="truncate"><%= l.label %><span class="block font-mono text-[11px] text-slate-400"><%= l.url %></span></span><button type="button" class="btn-ghost btn-xs" onclick="window.dispatchEvent(new CustomEvent('menu-add',{detail:<%= JSON.stringify(l) %>}))">＋</button></li><% } %></ul></div>
+  <div class="card h-max"><div class="card-head"><h3 class="text-sm font-semibold">Add existing content</h3></div><ul class="max-h-[60vh] overflow-y-auto divide-y divide-slate-100 text-sm"><% for (const l of links) { %><li class="flex items-center justify-between px-4 py-2"><span class="truncate"><%= l.label %><span class="block font-mono text-[11px] text-slate-400"><%= l.url %></span></span><button type="button" class="btn-ghost btn-xs" onclick="window.dispatchEvent(new CustomEvent('menu-add',{detail:<%= JSON.stringify(l) %>}))"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></li><% } %></ul></div>
   <% } %>
 </div>
 <script>

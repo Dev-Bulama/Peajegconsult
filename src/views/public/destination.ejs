@@ -1,17 +1,17 @@
 <%- include('../partials/public/head') %><%- include('../partials/public/header') %>
-<%- include('_hero', { title: (d.flag ? d.flag + ' ' : '') + d.name, intro: d.summary, img: d.image, eyebrow: 'Destination' }) %>
+<%- include('_hero', { title: d.name, intro: d.summary, img: d.image, eyebrow: 'Destination' }) %>
 <section class="cms-section theme-light" style="padding:4.5rem 0">
   <div class="container detail-grid">
     <article class="detail-main">
       <% if (d.description) { %><div class="prose-cms"><%- d.description %></div><% } %>
-      <% const tabs = [['study_info','🎓 Study opportunities'],['visa_info','🛂 Visa information'],['travel_info','✈️ Travel information'],['requirements','📋 Requirements']].filter(t => d[t[0]]); %>
+      <% const tabs = [['study_info','<i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Study opportunities'],['visa_info','<i class="fa-solid fa-passport" aria-hidden="true"></i> Visa information'],['travel_info','<i class="fa-solid fa-plane-departure" aria-hidden="true"></i> Travel information'],['requirements','<i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Requirements']].filter(t => d[t[0]]); %>
       <% for (const [k, label] of tabs) { %><h2 class="mt-lg"><%= label %></h2><div class="prose-cms"><%- d[k] %></div><% } %>
-      <% if (d.institutions && d.institutions.length) { %><h2 class="mt-lg">Partner institutions</h2><div class="grid cols-3"><% for (const i of d.institutions) { %><a class="inst-card" href="/institutions/<%= i.slug %>"><div class="inst-logo"><% if (i.logo) { %><%- h.img(i.logo, { size: 'thumb' }) %><% } else { %><span>🏛️</span><% } %></div><h3><%= i.name %></h3></a><% } %></div><% } %>
+      <% if (d.institutions && d.institutions.length) { %><h2 class="mt-lg">Partner institutions</h2><div class="grid cols-3"><% for (const i of d.institutions) { %><a class="inst-card" href="/institutions/<%= i.slug %>"><div class="inst-logo"><% if (i.logo) { %><%- h.img(i.logo, { size: 'thumb' }) %><% } else { %><span><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><% } %></div><h3><%= i.name %></h3></a><% } %></div><% } %>
       <% if ((d.faqs || []).length) { %><h2 class="mt-lg">FAQs</h2><div class="faq-list"><% for (const f of d.faqs) { %><details class="faq-item"><summary><%= f.question %></summary><div class="faq-answer prose-cms"><%- f.answer %></div></details><% } %></div><% } %>
       <% if (!d.description && !tabs.length) { %><p class="muted">Detailed information about <%= d.name %> is coming soon. Contact us for personalised guidance.</p><% } %>
     </article>
     <aside class="detail-aside">
-      <% if (d.services && d.services.length) { %><div class="aside-card"><h3>Related services</h3><ul class="aside-list"><% for (const sv of d.services) { %><li><span><%= sv.icon %></span><a href="/services/<%= sv.slug %>"><%= sv.title %></a></li><% } %></ul></div><% } %>
+      <% if (d.services && d.services.length) { %><div class="aside-card"><h3>Related services</h3><ul class="aside-list"><% for (const sv of d.services) { %><li><span><%- h.icon(sv.icon) %></span><a href="/services/<%= sv.slug %>"><%= sv.title %></a></li><% } %></ul></div><% } %>
       <div class="aside-card highlight"><h3>Planning for <%= d.name %>?</h3><p>Our consultants will guide you through admission, visa and travel.</p><a href="#enquire" class="btn btn-gold btn-block">Enquire now</a></div>
     </aside>
   </div>

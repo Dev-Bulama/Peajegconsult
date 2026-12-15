@@ -1,6 +1,6 @@
 <%- include('../partials/admin/top') %>
 <%- include('../partials/admin/pagehead', { heading: 'Notifications', sub: tab === 'email' ? 'Every email the system has tried to send, with its delivery status.' : 'Alerts for you and your team.', actions: tab === 'inbox' ? `<form method="post" action="/admin/notifications/read-all"><input type="hidden" name="_csrf" value="${csrfToken}"><button class="btn-secondary">Mark all read</button></form>` : '' }) %>
-<div class="mb-4 flex gap-2"><a href="/admin/notifications" class="tab <%= tab === 'inbox' ? 'active' : '' %>">🔔 Inbox</a><% if (user.can('email.manage')) { %><a href="?tab=email" class="tab <%= tab === 'email' ? 'active' : '' %>">✉️ Email log</a><% } %></div>
+<div class="mb-4 flex gap-2"><a href="/admin/notifications" class="tab <%= tab === 'inbox' ? 'active' : '' %>"><i class="fa-solid fa-bell" aria-hidden="true"></i> Inbox</a><% if (user.can('email.manage')) { %><a href="?tab=email" class="tab <%= tab === 'email' ? 'active' : '' %>"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email log</a><% } %></div>
 <div class="card">
 <% if (tab === 'email') { %>
   <table class="table"><thead><tr><th>Sent to</th><th>Subject</th><th>Type</th><th>Status</th><th>When</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">

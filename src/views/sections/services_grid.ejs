@@ -5,12 +5,12 @@
     <div class="service-rows">
     <% list.forEach((sv, i) => { %>
       <article class="service-row <%= i % 2 ? 'reverse' : '' %>" id="<%= sv.slug %>">
-        <div class="service-row-media <%= accents[sv.accent] || 'sc1' %>"><% if (sv.image) { %><%- h.img(sv.image, { size: 'large', cls: 'rounded-img' }) %><% } else { %><span class="big-icon"><%= sv.icon %></span><% } %></div>
+        <div class="service-row-media <%= accents[sv.accent] || 'sc1' %>"><% if (sv.image) { %><%- h.img(sv.image, { size: 'large', cls: 'rounded-img' }) %><% } else { %><span class="big-icon"><%- h.icon(sv.icon) %></span><% } %></div>
         <div class="service-row-text">
           <div class="section-label">Service <%= String(i + 1).padStart(2, '0') %></div>
           <h2><%= sv.title %></h2>
           <p><%= sv.summary %></p>
-          <% if ((sv.features || []).length) { %><ul class="tick-list"><% for (const ft of sv.features.slice(0, 6)) { %><li><%= ft %></li><% } %></ul><% } %>
+          <% if ((sv.features || []).length) { %><ul class="tick-list"><% for (const ft of sv.features.slice(0, 6)) { %><li><%= h.stripEmoji(ft) %></li><% } %></ul><% } %>
           <div class="btn-row"><a class="btn btn-primary" href="/services/<%= sv.slug %>">Learn more</a><% if (sv.cta_label) { %><a class="btn btn-outline-dark" href="<%= h.safeUrl(sv.cta_url || '/contact') %>"><%= sv.cta_label %></a><% } %></div>
         </div>
       </article>
@@ -20,7 +20,7 @@
     <div class="grid cols-<%= d.columns || 3 %>">
     <% for (const sv of list) { %>
       <article class="service-card <%= accents[sv.accent] || 'sc1' %>">
-        <% if (sv.image) { %><a href="/services/<%= sv.slug %>" class="service-card-img"><%- h.img(sv.image, { size: 'medium' }) %></a><% } else { %><div class="service-card-icon"><%= sv.icon %></div><% } %>
+        <% if (sv.image) { %><a href="/services/<%= sv.slug %>" class="service-card-img"><%- h.img(sv.image, { size: 'medium' }) %></a><% } else { %><div class="service-card-icon"><%- h.icon(sv.icon) %></div><% } %>
         <div class="service-card-body">
           <h3><a href="/services/<%= sv.slug %>"><%= sv.title %></a></h3>
           <p><%= h.truncate(sv.summary, 170) %></p>

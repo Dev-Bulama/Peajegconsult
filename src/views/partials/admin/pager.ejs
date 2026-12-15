@@ -1,6 +1,6 @@
 <% if (pg.pages > 1) { const u = (n) => { const p = new URLSearchParams(query || {}); p.set('page', n); return '?' + p.toString(); }; %>
 <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
   <span class="text-slate-500">Page <%= pg.current %> of <%= pg.pages %></span>
-  <div class="flex gap-2"><% if (pg.hasPrev) { %><a class="btn-secondary btn-xs" href="<%= u(pg.current - 1) %>">← Previous</a><% } %><% if (pg.hasNext) { %><a class="btn-secondary btn-xs" href="<%= u(pg.current + 1) %>">Next →</a><% } %></div>
+  <div class="flex gap-2"><% if (pg.hasPrev) { %><a class="btn-secondary btn-xs" href="<%= u(pg.current - 1) %>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</a><% } %><% if (pg.hasNext) { %><a class="btn-secondary btn-xs" href="<%= u(pg.current + 1) %>">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><% } %></div>
 </div>
 <% } %>

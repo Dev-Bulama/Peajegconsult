@@ -271,7 +271,7 @@ const noindex = { robots: 'noindex,nofollow' };
 async function confirmSubscription(req, res) {
   const sub = await newsletterService.confirm(req.params.token);
   await render(req, res, 'public/message', sub
-    ? { seo: { title: 'Subscription confirmed', ...noindex }, heading: 'You are subscribed 🎉', message: 'Thank you for confirming. You will receive an email whenever we publish a new article.', ctaLabel: 'Read the blog', ctaUrl: '/blog' }
+    ? { seo: { title: 'Subscription confirmed', ...noindex }, heading: 'You are subscribed', message: 'Thank you for confirming. You will receive an email whenever we publish a new article.', ctaLabel: 'Read the blog', ctaUrl: '/blog' }
     : { seo: { title: 'Link expired', ...noindex }, heading: 'This link is no longer valid', message: 'Your subscription may already be confirmed. If not, please subscribe again from our blog.', ctaLabel: 'Go to the blog', ctaUrl: '/blog' });
 }
 

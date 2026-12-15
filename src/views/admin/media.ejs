@@ -1,7 +1,7 @@
 <%- include('../partials/admin/top') %>
 <div x-data="{ sel: null, uploading: false, async upload(files) { this.uploading = true; for (const f of files) { const fd = new FormData(); fd.append('file', f); try { await CMS.api('POST', '/admin/media/upload', fd, true); } catch (e) { CMS.toast(f.name + ': ' + e.message, 'error'); } } location.reload(); } }">
 <%- include('../partials/admin/pagehead', { heading: 'Media Library', sub: 'Images, videos and documents used across pages, blog posts and sections.' + (sharp ? ' Images are compressed and resized automatically.' : ''),
-  actions: '<label class="btn-primary cursor-pointer">⬆ Upload files<input type="file" multiple class="hidden" accept="' + accept + '" @change="upload([...$event.target.files])"></label>' }) %>
+  actions: '<label class="btn-primary cursor-pointer"><i class="fa-solid fa-upload" aria-hidden="true"></i> Upload files<input type="file" multiple class="hidden" accept="' + accept + '" @change="upload([...$event.target.files])"></label>' }) %>
 <div class="dropzone mb-5" @dragover.prevent="$el.classList.add('border-blue-500')" @dragleave="$el.classList.remove('border-blue-500')" @drop.prevent="upload([...$event.dataTransfer.files])">
   <span x-show="!uploading">Drag & drop files here to upload · JPG, PNG, WEBP, GIF, MP4, PDF, DOCX… up to the configured size limit</span><span x-show="uploading" x-cloak>Uploading… please wait</span>
 </div>
@@ -13,7 +13,7 @@
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
 <% for (const m of items) { %>
   <button type="button" class="group overflow-hidden rounded-lg bg-white text-left ring-1 ring-slate-200 hover:ring-2 hover:ring-blue-500" @click='sel = <%- h.json(m).replace(/'/g, "\\u0027") %>'>
-    <div class="aspect-square bg-slate-100"><% if (m.kind === 'image') { %><img src="<%= m.thumb %>" alt="<%= m.alt || '' %>" loading="lazy" class="h-full w-full object-cover"><% } else { %><div class="grid h-full place-items-center text-4xl"><%= m.kind === 'video' ? '🎬' : '📄' %></div><% } %></div>
+    <div class="aspect-square bg-slate-100"><% if (m.kind === 'image') { %><img src="<%= m.thumb %>" alt="<%= m.alt || '' %>" loading="lazy" class="h-full w-full object-cover"><% } else { %><div class="grid h-full place-items-center text-4xl"><%- m.kind === 'video' ? '<i class="fa-solid fa-film" aria-hidden="true"></i>' : '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>' %></div><% } %></div>
     <div class="px-2 py-1.5"><div class="truncate text-xs font-medium"><%= m.name %></div><div class="text-[11px] text-slate-400"><%= m.sizeLabel %> · <%= h.formatDate(m.created_at) %></div></div>
   </button>
 <% } %>
@@ -26,18 +26,18 @@
     <div class="grid min-h-[300px] place-items-center bg-slate-100 p-4">
       <template x-if="sel && sel.kind==='image'"><img :src="sel.url" class="max-h-[60vh] rounded" :alt="sel.alt || ''"></template>
       <template x-if="sel && sel.kind==='video'"><video :src="sel.url" controls class="max-h-[60vh] w-full"></video></template>
-      <template x-if="sel && sel.kind==='document'"><a :href="sel.url" target="_blank" class="btn-secondary">📄 Open document</a></template>
+      <template x-if="sel && sel.kind==='document'"><a :href="sel.url" target="_blank" class="btn-secondary"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Open document</a></template>
     </div>
     <form method="post" :action="'/admin/media/' + (sel && sel.id)" class="space-y-4 p-5">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <div class="flex justify-between"><h2 class="truncate" x-text="sel && sel.name"></h2><button type="button" @click="sel=null" aria-label="Close">✕</button></div>
+      <div class="flex justify-between"><h2 class="truncate" x-text="sel && sel.name"></h2><button type="button" @click="sel=null" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
       <dl class="grid grid-cols-2 gap-2 text-xs text-slate-500"><dt>Type</dt><dd x-text="sel && sel.mime"></dd><dt>Size</dt><dd x-text="sel && sel.sizeLabel"></dd><dt x-show="sel && sel.width">Dimensions</dt><dd x-show="sel && sel.width" x-text="sel && (sel.width + ' × ' + sel.height + ' px')"></dd><dt>Uploaded</dt><dd x-text="sel && (new Date(sel.created_at).toLocaleString() + (sel.uploader ? ' by ' + sel.uploader : ''))"></dd></dl>
       <div><label class="label">File URL</label><div class="flex gap-2"><input class="input font-mono text-xs" readonly :value="sel && (location.origin + sel.url)"><button type="button" class="btn-secondary btn-xs" @click="navigator.clipboard.writeText(location.origin + sel.url); CMS.toast('URL copied')">Copy</button></div></div>
       <div><label class="label">Title / name</label><input name="title" class="input" :value="sel && sel.title"></div>
       <div><label class="label">Alternative text <span class="font-normal text-slate-400">(describes the image for screen readers & SEO)</span></label><input name="alt_text" class="input" :value="sel && sel.alt"></div>
       <div><label class="label">Description</label><textarea name="description" rows="2" class="input" x-text="sel && sel.description"></textarea></div>
       <div class="flex justify-between gap-2"><button class="btn-primary">Save details</button>
-      <% if (user.can('media.delete')) { %><button type="submit" class="btn-ghost text-red-600" :formaction="'/admin/media/' + (sel && sel.id) + '/delete'" onclick="return confirm('Delete this file permanently? Pages using it will show nothing in its place.')">🗑 Delete</button><% } %></div>
+      <% if (user.can('media.delete')) { %><button type="submit" class="btn-ghost text-red-600" :formaction="'/admin/media/' + (sel && sel.id) + '/delete'" onclick="return confirm('Delete this file permanently? Pages using it will show nothing in its place.')"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete</button><% } %></div>
     </form>
   </div>
 </div>

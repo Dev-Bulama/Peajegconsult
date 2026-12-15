@@ -4,11 +4,11 @@
   <% for (const t of (x.testimonials || [])) { const text = d.length === 'full' ? t.content : (t.short_quote || t.content); %>
     <figure class="testimonial-card">
       <div class="quote-mark" aria-hidden="true">“</div>
-      <div class="stars" aria-label="<%= t.rating %> out of 5 stars"><%= '★'.repeat(t.rating) %><span class="off"><%= '★'.repeat(5 - t.rating) %></span></div>
+      <div class="stars" aria-label="<%= t.rating %> out of 5 stars"><%- '<i class="fa-solid fa-star" aria-hidden="true"></i>'.repeat(t.rating) %><span class="off"><%- '<i class="fa-regular fa-star" aria-hidden="true"></i>'.repeat(5 - t.rating) %></span></div>
       <blockquote class="testimonial-text">“<%= text %>”</blockquote>
       <figcaption class="testimonial-author">
         <% if (t.avatar) { %><%- h.img(t.avatar, { size: 'thumb', cls: 'author-avatar img' }) %><% } else { %><div class="author-avatar"><%= t.name.charAt(0) %></div><% } %>
-        <div><strong><%= t.name %></strong><% if (t.subtitle) { %><span><%= t.subtitle %></span><% } %><% if (t.destination) { %><span class="destination-tag">📍 <%= t.destination %></span><% } %></div>
+        <div><strong><%= t.name %></strong><% if (t.subtitle) { %><span><%= t.subtitle %></span><% } %><% if (t.destination) { %><span class="destination-tag"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= t.destination %></span><% } %></div>
         <% if (d.length === 'full' && t.score_label) { %><div class="score"><strong><%= t.score_label %></strong><small>Overall rating</small></div><% } %>
       </figcaption>
     </figure>

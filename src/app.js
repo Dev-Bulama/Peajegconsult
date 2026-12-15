@@ -61,6 +61,8 @@ function buildApp() {
   app.use('/vendor/sortable', express.static(nm('sortablejs'), staticOpts));
   app.use('/vendor/tinymce', express.static(nm('tinymce'), staticOpts));
   app.use('/vendor/chartjs', express.static(nm('chart.js/dist'), staticOpts));
+  app.use('/vendor/fontawesome', express.static(nm('@fortawesome/fontawesome-free'), staticOpts));
+  app.use('/vendor/flags', express.static(nm('flag-icons'), staticOpts));
 
 
   app.use(express.json({ limit: '2mb' }));

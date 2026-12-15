@@ -1,6 +1,6 @@
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
   <div>
-    <% if (locals.back) { %><a href="<%= back %>" class="text-sm text-slate-500 hover:text-slate-800">← <%= locals.backLabel || 'Back' %></a><% } %>
+    <% if (locals.back) { %><a href="<%= back %>" class="text-sm text-slate-500 hover:text-slate-800"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <%= locals.backLabel || 'Back' %></a><% } %>
     <h1 class="mt-1"><%= heading %></h1>
     <% if (locals.sub) { %><p class="mt-1 text-sm text-slate-500"><%= sub %></p><% } %>
   </div>

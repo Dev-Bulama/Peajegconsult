@@ -1,6 +1,6 @@
 <%- include('../partials/admin/top') %>
 <%- include('../partials/admin/pagehead', { heading: 'Blog tags', back: '/admin/blog/posts', backLabel: 'Blog', sub: 'Tags are created automatically when you add them to an article.' }) %>
 <div class="card overflow-x-auto"><table class="table"><thead><tr><th>Tag</th><th>Articles</th><th class="text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">
-<% for (const t of tags) { %><tr><td><a href="/blog/tag/<%= t.slug %>" target="_blank" class="font-medium">#<%= t.name %></a></td><td><%= t.posts.length %></td><td class="text-right"><form method="post" action="/admin/blog/tags/<%= t.id %>/delete" data-confirm="Remove this tag from all articles?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600">🗑 Delete</button></form></td></tr><% } %>
+<% for (const t of tags) { %><tr><td><a href="/blog/tag/<%= t.slug %>" target="_blank" class="font-medium">#<%= t.name %></a></td><td><%= t.posts.length %></td><td class="text-right"><form method="post" action="/admin/blog/tags/<%= t.id %>/delete" data-confirm="Remove this tag from all articles?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete</button></form></td></tr><% } %>
 </tbody></table><% if (!tags.length) { %><p class="p-8 text-center text-slate-500">No tags yet.</p><% } %></div>
 <%- include('../partials/admin/bottom') %>

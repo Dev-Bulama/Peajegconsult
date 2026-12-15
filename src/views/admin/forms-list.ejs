@@ -1,5 +1,5 @@
 <%- include('../partials/admin/top') %>
-<%- include('../partials/admin/pagehead', { heading: 'Forms', sub: 'Build enquiry forms and embed them in any page with the "Contact / enquiry form" section. Submissions are saved to the CRM.', actions: '<a class="btn-primary" href="/admin/forms/new">＋ New form</a>' }) %>
+<%- include('../partials/admin/pagehead', { heading: 'Forms', sub: 'Build enquiry forms and embed them in any page with the "Contact / enquiry form" section. Submissions are saved to the CRM.', actions: '<a class="btn-primary" href="/admin/forms/new"><i class="fa-solid fa-plus" aria-hidden="true"></i> New form</a>' }) %>
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 <% for (const f of forms) { %>
   <div class="card card-body flex flex-col gap-2">
@@ -7,7 +7,7 @@
     <p class="text-sm text-slate-500 flex-1"><%= f.description || 'No description.' %></p>
     <div class="text-xs text-slate-500"><%= f.fields.length %> fields · <strong><%= counts[f.id] || 0 %></strong> submissions · slug <code><%= f.slug %></code></div>
     <div class="mt-2 flex gap-2"><a class="btn-secondary btn-xs" href="/admin/forms/<%= f.id %>/edit">Edit fields</a><a class="btn-secondary btn-xs" href="/admin/forms/<%= f.id %>/submissions">Submissions</a>
-    <form method="post" action="/admin/forms/<%= f.id %>/delete" class="ml-auto" data-confirm="Delete this form? Pages embedding it will show 'form not available'."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600">🗑</button></form></div>
+    <form method="post" action="/admin/forms/<%= f.id %>/delete" class="ml-auto" data-confirm="Delete this form? Pages embedding it will show 'form not available'."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></form></div>
   </div>
 <% } %>
 </div>

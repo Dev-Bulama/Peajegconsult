@@ -1,6 +1,6 @@
 <% const og = mediaMap[values.og_image_id]; %>
 <details class="card" <%= locals.open ? 'open' : '' %>>
-  <summary class="card-head cursor-pointer"><h2>🔎 SEO & social sharing</h2><span class="text-xs text-slate-500">Optional — sensible defaults are used</span></summary>
+  <summary class="card-head cursor-pointer"><h2><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> SEO & social sharing</h2><span class="text-xs text-slate-500">Optional — sensible defaults are used</span></summary>
   <div class="card-body grid gap-4 sm:grid-cols-2">
     <div class="sm:col-span-2"><label class="label">SEO title</label><input name="seo_title" value="<%= values.seo_title || '' %>" class="input" maxlength="255" placeholder="Defaults to the title"><p class="help">Ideal length: 50–60 characters.</p></div>
     <div class="sm:col-span-2"><label class="label">Meta description</label><textarea name="seo_description" rows="2" class="input" maxlength="500"><%= values.seo_description || '' %></textarea><p class="help">Ideal length: 120–160 characters.</p></div>

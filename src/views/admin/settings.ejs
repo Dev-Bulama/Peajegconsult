@@ -1,7 +1,7 @@
 <%- include('../partials/admin/top') %>
 <%- include('../partials/admin/pagehead', { heading: base === '/admin/appearance' ? 'Appearance' : 'Settings', sub: base === '/admin/appearance' ? 'Control the look of the public website. Changes go live as soon as you save.' : 'Website-wide information and integrations.' }) %>
 <div class="grid gap-6 lg:grid-cols-[220px_1fr]">
-  <nav class="card h-max p-2"><% for (const [k, t] of tabs) { %><a href="<%= base %>/<%= k %>" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm <%= k === key ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-600 hover:bg-slate-50' %>"><span><%= t.icon %></span><%= t.label %></a><% } %></nav>
+  <nav class="card h-max p-2"><% for (const [k, t] of tabs) { %><a href="<%= base %>/<%= k %>" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm <%= k === key ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-600 hover:bg-slate-50' %>"><span><%- h.icon(t.icon) %></span><%= t.label %></a><% } %></nav>
   <div class="space-y-6">
     <% if (env && key === 'newsletter') { %>
     <div class="card card-body text-sm space-y-2"><h2>How blog subscriptions work</h2>
@@ -11,8 +11,8 @@
         <li>When a blog post is published (or a scheduled post reaches its date), every confirmed subscriber receives it by email, once. You can switch this off per post in the post editor.</li>
         <li>Every email has an unsubscribe link. Unsubscribed people are never emailed again.</li>
       </ol>
-      <p><a class="text-blue-600" href="/admin/subscribers">Manage subscribers →</a> · <a class="text-blue-600" href="/admin/r/email-templates">Edit the email wording →</a></p>
-      <% if (!env.mailReady) { %><p class="rounded bg-amber-50 p-2 text-amber-900">⚠️ SMTP is not configured yet, so confirmation and new-post emails cannot be sent. Set the SMTP_* environment variables (see Settings → Email).</p><% } %>
+      <p><a class="text-blue-600" href="/admin/subscribers">Manage subscribers <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a> · <a class="text-blue-600" href="/admin/r/email-templates">Edit the email wording <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+      <% if (!env.mailReady) { %><p class="rounded bg-amber-50 p-2 text-amber-900"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> SMTP is not configured yet, so confirmation and new-post emails cannot be sent. Set the SMTP_* environment variables (see Settings <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Email).</p><% } %>
     </div><% } %>
     <% if (env && key === 'email') { %>
     <div class="card card-body text-sm space-y-2"><h2>Mail server</h2>
@@ -22,7 +22,7 @@
     </div><% } %>
     <form method="post" action="<%= base %>/<%= key %>" class="card">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <div class="card-head"><h2><%= tab.icon %> <%= tab.label %></h2></div>
+      <div class="card-head"><h2><%- h.icon(tab.icon) %> <%= tab.label %></h2></div>
       <div class="card-body grid gap-5 md:grid-cols-2">
       <% for (const f of tab.fields) { const v = values[f.name]; const wide = ['textarea','lines','hours','columns','image'].includes(f.type) || f.type === 'toggle'; %>
         <div class="<%= wide ? 'md:col-span-2' : '' %>">
@@ -40,8 +40,8 @@
           <label class="label"><%= f.label %></label>
           <div x-data="repeater(<%= JSON.stringify(v || []) %>, { title: '', menu: '' })" class="space-y-2">
             <input type="hidden" name="<%= f.name %>" :value="json">
-            <template x-for="(it, i) in items" :key="i"><div class="flex gap-2"><input class="input" x-model="it.title" placeholder="Column title"><select class="input" x-model="it.menu"><option value="">— Menu —</option><% for (const m of menus) { %><option value="<%= m.location %>"><%= m.name %></option><% } %></select><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)">↑</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)">✕</button></div></template>
-            <button type="button" class="btn-secondary btn-xs" @click="add()" x-show="items.length < 4">＋ Add column</button>
+            <template x-for="(it, i) in items" :key="i"><div class="flex gap-2"><input class="input" x-model="it.title" placeholder="Column title"><select class="input" x-model="it.menu"><option value="">— Menu —</option><% for (const m of menus) { %><option value="<%= m.location %>"><%= m.name %></option><% } %></select><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></template>
+            <button type="button" class="btn-secondary btn-xs" @click="add()" x-show="items.length < 4"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add column</button>
           </div>
         <% } else { %>
           <%- include('../partials/admin/field', { f, values, mediaMap, options }) %>

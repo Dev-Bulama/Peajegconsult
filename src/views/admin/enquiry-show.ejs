@@ -13,17 +13,17 @@
     <% if (e.submission && e.submission.form) { %>
     <div class="card"><div class="card-head"><h2>Submitted form: <%= e.submission.form.name %></h2></div><div class="card-body"><dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[200px_1fr]">
       <% for (const f of e.submission.form.fields.sort((a,b)=>a.sort_order-b.sort_order).filter(f => f.type !== 'heading')) { const v = (e.submission.data || {})[f.name]; %><dt class="font-medium text-slate-500"><%= f.label %></dt><dd><%= Array.isArray(v) ? v.join(', ') : (v === true ? 'Yes' : v === false ? 'No' : (v || '—')) %></dd><% } %>
-      <% if ((e.submission.files || []).length) { %><dt class="font-medium text-slate-500">Documents</dt><dd><% for (const f of e.submission.files) { %><a class="mr-3 text-blue-600 underline" href="/admin/media/<%= f.media_id %>/download">🔒 <%= f.name %></a><% } %><p class="help">Private files — only staff with CRM access can download them.</p></dd><% } %>
+      <% if ((e.submission.files || []).length) { %><dt class="font-medium text-slate-500">Documents</dt><dd><% for (const f of e.submission.files) { %><a class="mr-3 text-blue-600 underline" href="/admin/media/<%= f.media_id %>/download"><i class="fa-solid fa-lock" aria-hidden="true"></i> <%= f.name %></a><% } %><p class="help">Private files — only staff with CRM access can download them.</p></dd><% } %>
     </dl></div></div>
     <% } %>
     <div class="card" id="notes"><div class="card-head"><h2>Notes & communication</h2></div>
       <% if (user.can('enquiries.manage')) { %>
       <form method="post" action="/admin/enquiries/<%= e.id %>/notes" class="border-b border-slate-100 p-4 space-y-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <textarea name="body" rows="3" class="input" placeholder="Add an internal note, or record a call / email / WhatsApp conversation…" required></textarea>
-        <div class="flex gap-2"><select name="type" class="input w-auto"><option value="note">📝 Internal note</option><option value="call">📞 Phone call</option><option value="email">✉️ Email</option><option value="whatsapp">💬 WhatsApp</option><option value="meeting">🤝 Meeting</option></select><button class="btn-primary">Add</button></div>
+        <div class="flex gap-2"><select name="type" class="input w-auto"><option value="note">Internal note</option><option value="call">Phone call</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="meeting">Meeting</option></select><button class="btn-primary">Add</button></div>
       </form><% } %>
       <ul class="divide-y divide-slate-100">
-        <% for (const n of e.notes) { %><li class="p-4 text-sm"><div class="flex justify-between text-xs text-slate-500"><span><%= { note: '📝 Note', call: '📞 Call', email: '✉️ Email', whatsapp: '💬 WhatsApp', meeting: '🤝 Meeting', status: '🔄 Update' }[n.type] %> · <%= n.user ? n.user.name : 'System' %></span><span><%= h.formatDateTime(n.created_at) %></span></div><p class="mt-1 whitespace-pre-line <%= n.type === 'status' ? 'text-slate-500 italic' : '' %>"><%= n.body %></p></li><% } %>
+        <% for (const n of e.notes) { %><li class="p-4 text-sm"><div class="flex justify-between text-xs text-slate-500"><span><%- { note: '<i class="fa-solid fa-note-sticky" aria-hidden="true"></i> Note', call: '<i class="fa-solid fa-phone" aria-hidden="true"></i> Call', email: '<i class="fa-solid fa-envelope" aria-hidden="true"></i> Email', whatsapp: '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp', meeting: '<i class="fa-solid fa-handshake" aria-hidden="true"></i> Meeting', status: '<i class="fa-solid fa-rotate" aria-hidden="true"></i> Update' }[n.type] %> · <%= n.user ? n.user.name : 'System' %></span><span><%= h.formatDateTime(n.created_at) %></span></div><p class="mt-1 whitespace-pre-line <%= n.type === 'status' ? 'text-slate-500 italic' : '' %>"><%= n.body %></p></li><% } %>
         <% if (!e.notes.length) { %><li class="p-6 text-center text-sm text-slate-500">No notes yet.</li><% } %>
       </ul></div>
   </div>
@@ -41,7 +41,7 @@
       <% if (e.last_contacted_at) { %><p class="text-xs text-slate-500">Last contacted <%= h.formatDateTime(e.last_contacted_at) %></p><% } %>
     </form><% } %>
     <% if (history.length) { %><div class="card"><div class="card-head"><h2>Other enquiries from this customer</h2></div><ul class="divide-y divide-slate-100 text-sm"><% for (const o of history) { %><li class="flex justify-between px-5 py-2.5"><a class="font-mono text-xs text-blue-700" href="/admin/enquiries/<%= o.id %>"><%= o.reference %></a><span class="text-xs text-slate-500"><%= h.formatDate(o.created_at) %></span></li><% } %></ul></div><% } %>
-    <% if (user.can('enquiries.delete')) { %><form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry and its notes?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost w-full text-red-600">🗑 Delete enquiry</button></form><% } %>
+    <% if (user.can('enquiries.delete')) { %><form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry and its notes?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost w-full text-red-600"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete enquiry</button></form><% } %>
   </div>
 </div>
 <%- include('../partials/admin/bottom') %>

@@ -3,7 +3,7 @@
   <div class="grid cols-<%= d.columns || 4 %>">
   <% for (const inst of (x.institutions || [])) { %>
     <a class="inst-card" href="/institutions/<%= inst.slug %>">
-      <div class="inst-logo"><% if (inst.logo) { %><%- h.img(inst.logo, { size: 'thumb' }) %><% } else { %><span>🏛️</span><% } %></div>
+      <div class="inst-logo"><% if (inst.logo) { %><%- h.img(inst.logo, { size: 'thumb' }) %><% } else { %><span><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><% } %></div>
       <h3><%= inst.name %></h3>
       <p class="muted"><%= [inst.city, inst.destination && inst.destination.name].filter(Boolean).join(', ') %></p>
     </a>

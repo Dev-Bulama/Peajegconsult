@@ -10,9 +10,9 @@
       <% if (!posts.length) { const filtered = q || base !== '/blog'; %><div class="empty-state"><% if (filtered) { %><p>No articles found<%= q ? ' for “' + q + '”' : '' %>.</p><a class="btn btn-primary" href="/blog">View all articles</a><% } else { %><p>New study and travel guides are on the way. Check back soon.</p><a class="btn btn-primary" href="/contact">Ask us a question</a><% } %></div><% } %>
       <% if (pg.pages > 1) { const qs = (n) => base + '?page=' + n + (q ? '&q=' + encodeURIComponent(q) : ''); %>
       <nav class="pagination" aria-label="Pagination">
-        <% if (pg.hasPrev) { %><a href="<%= qs(pg.current - 1) %>" rel="prev">← Newer</a><% } %>
+        <% if (pg.hasPrev) { %><a href="<%= qs(pg.current - 1) %>" rel="prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Newer</a><% } %>
         <% for (let i = 1; i <= pg.pages; i++) { %><a href="<%= qs(i) %>" class="<%= i === pg.current ? 'current' : '' %>" <%= i === pg.current ? 'aria-current=page' : '' %>><%= i %></a><% } %>
-        <% if (pg.hasNext) { %><a href="<%= qs(pg.current + 1) %>" rel="next">Older →</a><% } %>
+        <% if (pg.hasNext) { %><a href="<%= qs(pg.current + 1) %>" rel="next">Older <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><% } %>
       </nav>
       <% } %>
     </div>

@@ -2,10 +2,10 @@
 <% if (s['theme.topbar'] && (s['contact.email'] || s['contact.phone'] || s['site.registration'])) { %>
 <div class="topbar"><div class="container topbar-inner">
   <div class="topbar-left">
-    <% if (s['contact.email']) { %><a href="mailto:<%= s['contact.email'] %>">✉ <%= s['contact.email'] %></a><% } %>
-    <% if (s['contact.phone']) { %><a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>">☎ <%= s['contact.phone'] %></a><% } %>
+    <% if (s['contact.email']) { %><a href="mailto:<%= s['contact.email'] %>"><i class="fa-solid fa-envelope" aria-hidden="true"></i> <%= s['contact.email'] %></a><% } %>
+    <% if (s['contact.phone']) { %><a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><i class="fa-solid fa-phone" aria-hidden="true"></i> <%= s['contact.phone'] %></a><% } %>
   </div>
-  <div class="topbar-right"><% if (s['site.registration']) { %><span>✅ CAC <%= s['site.registration'] %> · SCUML Certified</span><% } %></div>
+  <div class="topbar-right"><% if (s['site.registration']) { %><span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> CAC <%= s['site.registration'] %> · SCUML Certified</span><% } %></div>
 </div></div>
 <% } %>
 <header class="site-header <%= sticky ? 'is-sticky' : '' %> layout-<%= s['theme.header_layout'] %>" data-header>
@@ -15,7 +15,7 @@
       <ul>
       <% for (const item of nav) { const active = currentPath === item.url || (item.url !== '/' && currentPath.startsWith(item.url + '/')); %>
         <li class="<%= item.children.length ? 'has-children' : '' %> <%= item.css_class || '' %>">
-          <a href="<%= h.safeUrl(item.url) %>" class="<%= active ? 'active' : '' %>"<% if (item.target === '_blank') { %> target="_blank" rel="noopener"<% } %>><%= item.label %><% if (item.children.length) { %> <span class="caret">▾</span><% } %></a>
+          <a href="<%= h.safeUrl(item.url) %>" class="<%= active ? 'active' : '' %>"<% if (item.target === '_blank') { %> target="_blank" rel="noopener"<% } %>><%= item.label %><% if (item.children.length) { %> <span class="caret"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span><% } %></a>
           <% if (item.children.length) { %><ul class="dropdown"><% for (const c of item.children) { %><li><a href="<%= h.safeUrl(c.url) %>"<% if (c.target === '_blank') { %> target="_blank" rel="noopener"<% } %>><%= c.label %></a></li><% } %></ul><% } %>
         </li>
       <% } %>

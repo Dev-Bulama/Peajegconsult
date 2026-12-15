@@ -5,7 +5,7 @@
     <div class="slide-bg grad-<%= sl.gradient || '1' %>"><% if (img) { %><%- h.img(img, { size: 'large', alt: '', cls: 'slide-img', eager: i === 0 }) %><% } %></div>
     <div class="slide-overlay"></div>
     <div class="container slide-content">
-      <% if (sl.label) { %><div class="slide-label"><%= sl.label %></div><% } %>
+      <% if (sl.label) { %><div class="slide-label"><%- h.iconText(sl.label, sl.label_icon) %></div><% } %>
       <% if (sl.title) { const t = h.escapeHtml(sl.title); const hl = sl.title_highlight ? h.escapeHtml(sl.title_highlight) : ''; %>
         <<%= i === 0 ? 'h1' : 'h2' %> class="slide-title"><%- hl && t.includes(hl) ? t.replace(hl, '<em>' + hl + '</em>') : t %></<%= i === 0 ? 'h1' : 'h2' %>>
       <% } %>
@@ -15,7 +15,7 @@
   </div>
   <% }) %>
   <% if (slides.length > 1) { %>
-    <% if (d.show_arrows !== false) { %><button class="slider-arrow prev" data-prev aria-label="Previous slide">‹</button><button class="slider-arrow next" data-next aria-label="Next slide">›</button><% } %>
+    <% if (d.show_arrows !== false) { %><button class="slider-arrow prev" data-prev aria-label="Previous slide"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button class="slider-arrow next" data-next aria-label="Next slide"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><% } %>
     <div class="slider-dots"><% slides.forEach((s, i) => { %><button class="<%= i === 0 ? 'active' : '' %>" data-dot="<%= i %>" aria-label="Go to slide <%= i + 1 %>"></button><% }) %></div>
   <% } %>
 </div>

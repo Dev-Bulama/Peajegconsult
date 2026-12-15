@@ -1,10 +1,16 @@
 'use strict';
 const mediaService = require('../services/mediaService');
 const H = require('./helpers');
+const icons = require('./icons');
 
 /** Helpers exposed to every EJS view as `h`. */
 module.exports = {
   ...H,
+  icon: icons.icon,
+  iconText: icons.iconText,
+  stripEmoji: icons.stripEmoji,
+  flag: icons.flag,
+  iconPicker: icons.PICKER,
   mediaUrl: (m, size) => mediaService.url(m, size),
   srcset: (m) => mediaService.srcset(m),
   /** <img> tag for a Media record (or id resolved via a map), lazy + responsive. */

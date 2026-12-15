@@ -3,10 +3,10 @@
   <div class="grid cols-<%= cols %>">
   <% for (const it of (d.items || [])) { const img = media[it.image]; %>
     <div class="col-card">
-      <% if (img) { %><%- h.img(img, { size: 'medium', cls: 'col-img' }) %><% } else if (it.icon) { %><div class="why-icon"><%= it.icon %></div><% } %>
+      <% if (img) { %><%- h.img(img, { size: 'medium', cls: 'col-img' }) %><% } else if (it.icon) { %><div class="why-icon"><%- h.icon(it.icon) %></div><% } %>
       <% if (it.title) { %><h3><%= it.title %></h3><% } %>
       <div class="prose-cms"><%- it.body %></div>
-      <% if (it.button_label) { %><a href="<%= h.safeUrl(it.button_url) %>" class="link-arrow"><%= it.button_label %> →</a><% } %>
+      <% if (it.button_label) { %><a href="<%= h.safeUrl(it.button_url) %>" class="link-arrow"><%- h.iconText(it.button_label) %> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><% } %>
     </div>
   <% } %>
   </div>

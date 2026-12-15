@@ -3,7 +3,7 @@
   <div class="grid cols-<%= d.columns || 3 %>">
   <% for (const it of (d.items || [])) { const img = media[it.image]; const tag = it.url ? 'a' : 'div'; %>
     <<%= tag %> class="feature-card style-<%= d.card_style || 'light' %>"<% if (it.url) { %> href="<%= h.safeUrl(it.url) %>"<% } %>>
-      <% if (img) { %><%- h.img(img, { size: 'thumb', cls: 'feature-img' }) %><% } else if (it.icon) { %><div class="why-icon"><%= it.icon %></div><% } %>
+      <% if (img) { %><%- h.img(img, { size: 'thumb', cls: 'feature-img' }) %><% } else if (it.icon) { %><div class="why-icon"><%- h.icon(it.icon) %></div><% } %>
       <h3><%= it.title %></h3>
       <% if (it.text) { %><p><%= it.text %></p><% } %>
     </<%= tag %>>

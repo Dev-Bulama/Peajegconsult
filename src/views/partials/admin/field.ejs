@@ -24,10 +24,17 @@
     <div x-data="repeater(<%= JSON.stringify(v || []) %>, { question: '', answer: '' })" class="space-y-3">
       <input type="hidden" name="<%= f.name %>" :value="json">
       <template x-for="(it, i) in items" :key="i"><div class="rounded-lg ring-1 ring-slate-200 p-3 space-y-2 bg-slate-50">
-        <div class="flex gap-2"><input class="input" x-model="it.question" placeholder="Question"><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)">↑</button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)">↓</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)">✕</button></div>
+        <div class="flex gap-2"><input class="input" x-model="it.question" placeholder="Question"><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
         <textarea class="input" rows="3" x-model="it.answer" placeholder="Answer"></textarea></div></template>
-      <button type="button" class="btn-secondary btn-xs" @click="add()">＋ Add question</button>
+      <button type="button" class="btn-secondary btn-xs" @click="add()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button>
     </div>
+  <% } else if (f.type === 'icon') { %>
+    <div class="flex items-center gap-2" x-data="{ v: <%= JSON.stringify(h.stripEmoji(v) ? v : '') %> }">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-100 text-lg text-slate-700"><i :class="v ? (v.includes('fa-') ? v : 'fa-solid fa-' + v) : 'fa-regular fa-circle'" aria-hidden="true"></i></span>
+      <input id="<%= id %>" name="<%= f.name %>" x-model.trim="v" class="input" list="<%= id %>-list" placeholder="graduation-cap" autocomplete="off">
+      <datalist id="<%= id %>-list"><% for (const n of h.iconPicker) { %><option value="<%= n %>"><% } %></datalist>
+    </div>
+    <p class="help">Browse names at <a class="text-blue-600 underline" href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener">fontawesome.com</a> (free icons).</p>
   <% } else if (f.type === 'readonly') { %><p class="text-sm text-slate-600"><%= v || '—' %></p>
   <% } else if (f.type === 'placeholders') { %><div class="flex flex-wrap gap-1"><% for (const p of (v || [])) { %><code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{{<%= p %>}}</code><% } %></div><p class="help">Values are inserted automatically when the email is sent.</p>
   <% } else { const t = { number: 'number', money: 'number', email: 'email', url: 'text', date: 'date' }[f.type] || 'text'; %>

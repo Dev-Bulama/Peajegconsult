@@ -1,16 +1,16 @@
 <% const items = []; if (d.use_settings !== false) {
-  if (s['contact.email']) items.push({ icon: '📧', title: 'Email', text: s['contact.email'], url: 'mailto:' + s['contact.email'] });
-  if (s['contact.phone']) items.push({ icon: '📞', title: 'Phone', text: s['contact.phone'], url: 'tel:' + s['contact.phone'].replace(/\s/g, '') });
-  if (s['contact.whatsapp']) items.push({ icon: '💬', title: 'WhatsApp', text: s['contact.whatsapp'], url: 'https://wa.me/' + s['contact.whatsapp'].replace(/[^\d]/g, '') });
-  if (s['contact.address']) items.push({ icon: '📍', title: 'Address', text: s['contact.address'] });
-  if (s['contact.hours']) items.push({ icon: '🕘', title: 'Opening hours', text: s['contact.hours'] });
+  if (s['contact.email']) items.push({ icon: 'envelope', title: 'Email', text: s['contact.email'], url: 'mailto:' + s['contact.email'] });
+  if (s['contact.phone']) items.push({ icon: 'phone', title: 'Phone', text: s['contact.phone'], url: 'tel:' + s['contact.phone'].replace(/\s/g, '') });
+  if (s['contact.whatsapp']) items.push({ icon: 'fa-brands fa-whatsapp', title: 'WhatsApp', text: s['contact.whatsapp'], url: 'https://wa.me/' + s['contact.whatsapp'].replace(/[^\d]/g, '') });
+  if (s['contact.address']) items.push({ icon: 'location-dot', title: 'Address', text: s['contact.address'] });
+  if (s['contact.hours']) items.push({ icon: 'clock', title: 'Opening hours', text: s['contact.hours'] });
 } items.push(...(d.items || [])); %>
 <div class="container w-<%= w.width %>">
   <%- include('_heading', { d }) %>
   <div class="contact-cards">
   <% for (const it of items) { %>
-    <div class="contact-card"><span class="ci-icon"><%= it.icon %></span><div><h4><%= it.title %></h4><% if (it.url) { %><a href="<%= h.safeUrl(it.url) %>"<% if (h.isExternal(it.url)) { %> target="_blank" rel="noopener"<% } %>><%= it.text %></a><% } else { %><p><%= it.text %></p><% } %></div></div>
+    <div class="contact-card"><span class="ci-icon"><%- h.icon(it.icon) %></span><div><h4><%= it.title %></h4><% if (it.url) { %><a href="<%= h.safeUrl(it.url) %>"<% if (h.isExternal(it.url)) { %> target="_blank" rel="noopener"<% } %>><%- h.iconText(it.text) %></a><% } else { %><p><%= it.text %></p><% } %></div></div>
   <% } %>
   </div>
-  <% if (d.note_title || d.note) { %><div class="note-box"><% if (d.note_title) { %><h4><%= d.note_title %></h4><% } %><p><%= d.note %></p></div><% } %>
+  <% if (d.note_title || d.note) { %><div class="note-box"><% if (d.note_title) { %><h4><%- h.iconText(d.note_title, d.note_icon) %></h4><% } %><p><%= d.note %></p></div><% } %>
 </div>

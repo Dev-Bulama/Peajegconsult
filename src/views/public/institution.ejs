@@ -8,8 +8,8 @@
       <% if (inst.programmes) { %><h2 class="mt-lg">Available programmes</h2><div class="prose-cms"><%- inst.programmes %></div><% } %>
       <% if (inst.admission_info) { %><h2 class="mt-lg">Admission information</h2><div class="prose-cms"><%- inst.admission_info %></div><% } %>
     </article>
-    <aside class="detail-aside"><div class="aside-card highlight"><h3>Interested in <%= inst.name %>?</h3><p>We handle applications, admission follow-up and visa guidance.</p><a href="<%= h.safeUrl(inst.enquiry_url || '#enquire') %>" class="btn btn-gold btn-block">Enquire now</a><% if (inst.website) { %><a href="<%= h.safeUrl(inst.website) %>" target="_blank" rel="noopener" class="btn btn-outline btn-block mt-sm">Official website ↗</a><% } %></div>
-    <% if (inst.destination) { %><div class="aside-card"><h3>Destination</h3><a href="/destinations/<%= inst.destination.slug %>"><%= inst.destination.flag %> <%= inst.destination.name %></a></div><% } %></aside>
+    <aside class="detail-aside"><div class="aside-card highlight"><h3>Interested in <%= inst.name %>?</h3><p>We handle applications, admission follow-up and visa guidance.</p><a href="<%= h.safeUrl(inst.enquiry_url || '#enquire') %>" class="btn btn-gold btn-block">Enquire now</a><% if (inst.website) { %><a href="<%= h.safeUrl(inst.website) %>" target="_blank" rel="noopener" class="btn btn-outline btn-block mt-sm">Official website <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><% } %></div>
+    <% if (inst.destination) { %><div class="aside-card"><h3>Destination</h3><a href="/destinations/<%= inst.destination.slug %>"><%- h.flag(inst.destination.country_code) %> <%= inst.destination.name %></a></div><% } %></aside>
   </div>
 </section>
 <% if (form) { %><section class="cms-section bg-light theme-light" id="enquire" style="padding:4.5rem 0"><div class="container w-narrow"><div class="form-card"><%- include('../partials/public/form', { form }) %></div></div></section><% } %>

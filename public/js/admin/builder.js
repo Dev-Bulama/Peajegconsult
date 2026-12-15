@@ -78,7 +78,7 @@
         if (this.dirty) return 'Unsaved changes';
         return this.savedAt ? `Draft saved ${this.savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'All changes saved';
       },
-      typeOf(s) { return typeMap[s.type] || { name: s.type, icon: '❔', fields: [], description: '' }; },
+      typeOf(s) { return typeMap[s.type] || { name: s.type, icon: 'circle-question', fields: [], description: '' }; },
       summary(s) {
         const d = s.data || {};
         if (s.type === 'hero' && d.slides && d.slides[0]) return d.slides[0].title || 'Hero';
@@ -203,6 +203,7 @@
         const wrap = (inner, cls = '') => `<div class="${cls}">${inner}</div>`;
         switch (f.type) {
           case 'text': return wrap(`${lbl}<input class="input" x-model="${model}" @input="changed()">`);
+          case 'icon': return wrap(`${lbl}<div class="flex items-center gap-2"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-700"><i :class="${model} ? (String(${model}).includes('fa-') ? ${model} : 'fa-solid fa-' + ${model}) : 'fa-regular fa-circle'" aria-hidden="true"></i></span><input class="input" x-model="${model}" @input="changed()" list="icon-names" placeholder="e.g. graduation-cap"></div>`);
           case 'url': return wrap(`${lbl}<input class="input" x-model="${model}" @input="changed()" placeholder="/contact or https://…" list="page-links">`);
           case 'textarea': return wrap(`${lbl}<textarea class="input ${f.code ? 'font-mono text-xs' : ''}" rows="${f.rows || 3}" x-model="${model}" @input="changed()"></textarea>${f.code ? '<p class="help">Only trusted embed code. Scripts run on the live site.</p>' : ''}`);
           case 'number': return wrap(`${lbl}<input type="number" class="input" ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.max !== undefined ? `max="${f.max}"` : ''} x-model.number="${model}" @input="changed()">`);
@@ -219,10 +220,10 @@
             const inner = f.fields.map((sf) => this.fieldHtml(sf, 'item', `${path}.${sf.key}`)).join('');
             return `<div class="rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200"><div class="mb-2 flex items-center justify-between"><span class="text-sm font-semibold text-slate-700">${esc(f.label)}</span><span class="text-xs text-slate-500" x-text="(${model} || []).length + ' item(s)'"></span></div>
               <div class="space-y-2"><template x-for="(item, idx) in ${model}" :key="item._k"><div class="rounded-lg bg-white ring-1 ring-slate-200" x-data="{ open: false }">
-                <div class="flex items-center gap-1 px-2 py-1.5"><button type="button" class="flex-1 truncate text-left text-sm font-medium" @click="open=!open"><span x-text="open ? '▾' : '▸'"></span> <span x-text="(${itemLabel}) || ('Item ' + (idx + 1))"></span></button>
-                <button type="button" class="btn-ghost btn-xs" @click="listMove(${model}, idx, -1)">↑</button><button type="button" class="btn-ghost btn-xs" @click="listMove(${model}, idx, 1)">↓</button><button type="button" class="btn-ghost btn-xs text-red-600" @click="listRemove(${model}, idx)">✕</button></div>
+                <div class="flex items-center gap-1 px-2 py-1.5"><button type="button" class="flex-1 truncate text-left text-sm font-medium" @click="open=!open"><i class="fa-solid fa-chevron-right text-xs text-slate-400 transition" :class="open && 'rotate-90'" aria-hidden="true"></i> <span x-text="(${itemLabel}) || ('Item ' + (idx + 1))"></span></button>
+                <button type="button" class="btn-ghost btn-xs" @click="listMove(${model}, idx, -1)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs" @click="listMove(${model}, idx, 1)"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="listRemove(${model}, idx)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
                 <div class="space-y-3 border-t border-slate-100 p-3" x-show="open">${inner}</div></div></template></div>
-              <button type="button" class="btn-secondary btn-xs mt-2" @click="listAdd(${model}, '${esc(path)}')" ${f.max ? `x-show="(${model} || []).length < ${f.max}"` : ''}>＋ Add ${esc(f.label.toLowerCase().replace(/s$/, ''))}</button></div>`;
+              <button type="button" class="btn-secondary btn-xs mt-2" @click="listAdd(${model}, '${esc(path)}')" ${f.max ? `x-show="(${model} || []).length < ${f.max}"` : ''}><i class="fa-solid fa-plus" aria-hidden="true"></i> Add ${esc(f.label.toLowerCase().replace(/s$/, ''))}</button></div>`;
           }
           default: return '';
         }

@@ -29,7 +29,7 @@
 - [ ] Review and publish the 6 imported blog drafts (the old site's blog was placeholder text)
 - [ ] Supply and publish the Terms & Conditions page (created as a draft; the old site had no terms text)
 - [ ] Confirm the statistics on the homepage (200+ visas, 15+ countries, 98%, 5+ years), which were copied from the live site
-- [ ] Add real photos (the old site used emoji/gradients), team members, institutions and FAQs
+- [ ] Add real photos (the old site used gradients), team members, institutions and FAQs
 - [ ] Choose a live-chat provider (or keep SkillyChat) and paste its widget code under Scripts & Chat Widgets
 - [ ] Review the wording of the three blog subscription emails under Email templates
 - [ ] Create the SMTP mailbox in Hostinger and set the SMTP_* variables
@@ -38,3 +38,9 @@
 - Point a staging subdomain at the app, run the acceptance checklist, then switch the main domain
 - Add the cron job in hPanel (every 15 minutes, see the deployment guide) so scheduled articles are emailed and newsletter batches keep sending
 - Optional: weekly digest instead of one email per article, subscriber category preferences, multilingual content
+
+## Icons (Font Awesome)
+- [x] All icons use Font Awesome 7 Free and country flags use flag-icons, both served locally from `/vendor` (no CDN).
+- [x] No emoji anywhere in the admin, public site or page builder; editors pick icons by Font Awesome name with a live preview.
+- [x] Seeder 006 converts content saved with emoji (sections, versions, services, settings, menus, forms, emails) on `npm run setup`.
+- [x] `tests/icons.test.js` fails if an emoji appears on a public page or admin screen.

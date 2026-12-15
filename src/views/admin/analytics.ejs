@@ -1,5 +1,5 @@
 <%- include('../partials/admin/top') %>
-<%- include('../partials/admin/pagehead', { heading: 'Analytics', sub: 'Internal, cookie-free tracking by the CMS. Staff visits and bots are excluded. Figures are real counts — nothing is estimated.', actions: `<a class="btn-secondary" href="?from=${r.from}&to=${r.to}&format=csv">⬇ CSV</a>` }) %>
+<%- include('../partials/admin/pagehead', { heading: 'Analytics', sub: 'Internal, cookie-free tracking by the CMS. Staff visits and bots are excluded. Figures are real counts — nothing is estimated.', actions: `<a class="btn-secondary" href="?from=${r.from}&to=${r.to}&format=csv"><i class="fa-solid fa-download" aria-hidden="true"></i> CSV</a>` }) %>
 <form class="card card-body mb-6 flex flex-wrap items-end gap-3">
   <div><label class="label">From</label><input type="date" name="from" value="<%= r.from %>" class="input"></div>
   <div><label class="label">To</label><input type="date" name="to" value="<%= r.to %>" class="input"></div>
@@ -7,7 +7,7 @@
   <div class="flex gap-1 text-xs"><% for (const n of [7, 30, 90, 365]) { const f = new Date(Date.now() - (n - 1) * 86400000).toISOString().slice(0,10); %><a class="btn-ghost btn-xs" href="?from=<%= f %>">Last <%= n %> days</a><% } %></div>
 </form>
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5 mb-6">
-  <% for (const [l, v] of [['Page views', r.pageviews], ['Visitors (sessions)', r.visitors], ['Enquiries', r.enquiries], ['Visitor → enquiry', r.conversionRate + '%'], ['New blog subscribers', r.newsletter]]) { %><div class="card card-body"><div class="text-sm text-slate-500"><%= l %></div><div class="mt-1 text-2xl font-bold"><%= v %></div></div><% } %>
+  <% for (const [l, v] of [['Page views', r.pageviews], ['Visitors (sessions)', r.visitors], ['Enquiries', r.enquiries], ['Visitor-to-enquiry rate', r.conversionRate + '%'], ['New blog subscribers', r.newsletter]]) { %><div class="card card-body"><div class="text-sm text-slate-500"><%= l %></div><div class="mt-1 text-2xl font-bold"><%= v %></div></div><% } %>
 </div>
 <div class="card mb-6"><div class="card-head"><h2>Daily trend</h2></div><div class="card-body"><canvas id="c1" height="90"></canvas></div></div>
 <div class="grid gap-6 lg:grid-cols-2">
@@ -15,7 +15,7 @@
   <div class="card"><div class="card-head"><h2>Traffic sources</h2></div><table class="table"><tbody class="divide-y divide-slate-100"><% for (const s of r.sources) { %><tr><td><%= s.source || 'Direct' %></td><td class="text-right font-semibold"><%= s.views %></td></tr><% } %></tbody></table><% if (!r.sources.length) { %><p class="p-6 text-center text-sm text-slate-500">No data.</p><% } %></div>
   <div class="card"><div class="card-head"><h2>Devices</h2></div><div class="card-body"><% if (r.devices.length) { %><canvas id="c2" height="160"></canvas><% } else { %><p class="text-center text-sm text-slate-500">No data.</p><% } %></div></div>
   <div class="card"><div class="card-head"><h2>Top blog posts</h2></div><table class="table"><tbody class="divide-y divide-slate-100"><% for (const b of r.blogTop) { %><tr><td><a href="/blog/<%= b.slug %>" target="_blank"><%= b.title %></a></td><td class="text-right font-semibold"><%= b.views %></td></tr><% } %></tbody></table><% if (!r.blogTop.length) { %><p class="p-6 text-center text-sm text-slate-500">No blog views recorded.</p><% } %></div>
-  <div class="card"><div class="card-head"><h2>Blog email subscriptions</h2><a href="/admin/subscribers" class="text-sm text-blue-600">Subscribers →</a></div><div class="card-body text-sm">
+  <div class="card"><div class="card-head"><h2>Blog email subscriptions</h2><a href="/admin/subscribers" class="text-sm text-blue-600">Subscribers <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div><div class="card-body text-sm">
     <div class="flex justify-between py-1"><span>New confirmed subscribers</span><b><%= r.newsletter %></b></div>
     <div class="flex justify-between py-1"><span>Unsubscribed</span><b><%= r.unsubscribed %></b></div>
     <div class="flex justify-between py-1"><span>Article emails delivered</span><b><%= r.articleEmails %></b></div></div></div>

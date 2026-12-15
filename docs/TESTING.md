@@ -22,9 +22,10 @@ npm test            # = jest --runInBand
 | `blog.test.js` | imported drafts not public, publish with category & tags (blog, sitemap, category page), authors cannot publish, scheduled posts hidden |
 | `forms.test.js` | contact form → submission, customer, enquiry, emails; field errors; option whitelist; conditional fields; cross-site blocked; honeypot; CRM status/assign/notes/CSV; form builder |
 | `newsletter.test.js` | double opt-in (confirm email → confirmed), browser multipart form, invalid/bot/cross-site refused, no duplicates, publishing emails confirmed subscribers once (not pending ones, not again on edit), List-Unsubscribe headers, per-post opt-out, drafts never emailed, scheduled posts emailed by the scheduler, GET-safe unsubscribe + one-click + queued emails cancelled, double opt-in off, admin list/add/CSV/unsubscribe, author has no access |
+| `icons.test.js` | icon helper (Font Awesome names, old emoji mapped, unsafe input rejected), flags from country codes, stored-content conversion, no emoji on any public page, admin screen or the page builder, icon/flag assets served locally |
 | `seo.test.js` | title/description/canonical/OG/JSON-LD, sitemap lists only published items, robots.txt, friendly 404 without stack traces, security headers, healthz |
 
-Current result: **55 tests, all passing.**
+Current result: **60 tests, all passing.**
 
 ## Visual / process screenshots
 

@@ -6,13 +6,13 @@
     </div>
     <% if (d.layout === 'with_info') { %>
     <aside class="form-aside">
-      <% if (d.side_title) { %><div class="aside-card highlight"><h3><%= d.side_title %></h3><% if (d.side_text) { %><p><%= d.side_text %></p><% } %><% if (d.side_button_label) { %><a class="btn btn-gold" href="<%= h.safeUrl(d.side_button_url) %>"<% if (h.isExternal(d.side_button_url)) { %> target="_blank" rel="noopener"<% } %>><%= d.side_button_label %></a><% } %></div><% } %>
+      <% if (d.side_title) { %><div class="aside-card highlight"><h3><%- h.iconText(d.side_title, d.side_icon) %></h3><% if (d.side_text) { %><p><%= d.side_text %></p><% } %><% if (d.side_button_label) { %><a class="btn btn-gold" href="<%= h.safeUrl(d.side_button_url) %>"<% if (h.isExternal(d.side_button_url)) { %> target="_blank" rel="noopener"<% } %>><%- h.iconText(d.side_button_label, d.side_button_icon) %></a><% } %></div><% } %>
       <div class="aside-card"><h3>Get In Touch</h3><ul class="aside-list">
-        <% if (s['contact.email']) { %><li><span>📧</span><a href="mailto:<%= s['contact.email'] %>"><%= s['contact.email'] %></a></li><% } %>
-        <% if (s['contact.phone']) { %><li><span>📞</span><a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><%= s['contact.phone'] %></a></li><% } %>
-        <% if (s['contact.whatsapp']) { %><li><span>💬</span><a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp</a></li><% } %>
-        <% if (s['contact.scuml_url']) { %><li><span>🛡️</span><a href="<%= s['contact.scuml_url'] %>" target="_blank" rel="noopener">Check SCUML Status ↗</a></li><% } %>
-        <% if (s['site.registration']) { %><li><span>🏛️</span>CAC Registration: <%= s['site.registration'] %></li><% } %>
+        <% if (s['contact.email']) { %><li><span><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><a href="mailto:<%= s['contact.email'] %>"><%= s['contact.email'] %></a></li><% } %>
+        <% if (s['contact.phone']) { %><li><span><i class="fa-solid fa-phone" aria-hidden="true"></i></span><a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><%= s['contact.phone'] %></a></li><% } %>
+        <% if (s['contact.whatsapp']) { %><li><span><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span><a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp</a></li><% } %>
+        <% if (s['contact.scuml_url']) { %><li><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><a href="<%= s['contact.scuml_url'] %>" target="_blank" rel="noopener">Check SCUML Status <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></li><% } %>
+        <% if (s['site.registration']) { %><li><span><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span>CAC Registration: <%= s['site.registration'] %></li><% } %>
       </ul></div>
     </aside>
     <% } %>

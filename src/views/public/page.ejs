@@ -1,5 +1,5 @@
 <%- include('../partials/public/head') %>
-<% if (preview) { %><div class="preview-bar">👁 Preview of unpublished draft — visitors cannot see these changes until you publish. <a href="/admin/pages/<%= page.id %>/builder">Back to editor</a></div><% } %>
+<% if (preview) { %><div class="preview-bar"><i class="fa-solid fa-eye" aria-hidden="true"></i> Preview of unpublished draft — visitors cannot see these changes until you publish. <a href="/admin/pages/<%= page.id %>/builder">Back to editor</a></div><% } %>
 <% if (page.template !== 'landing') { %><%- include('../partials/public/header') %><% } else { %><main id="main"><% } %>
 <% for (const section of sections) { const w = renderService.wrapper(section, media); %>
 <section class="<%= w.cls %>"<% if (w.style) { %> style="<%= w.style %>"<% } %><% if (w.id) { %> id="<%= w.id %>"<% } %>>

@@ -16,6 +16,7 @@ const f = {
   rich: (key, label, extra = {}) => ({ key, label, type: 'richtext', ...extra }),
   image: (key, label, extra = {}) => ({ key, label, type: 'image', ...extra }),
   url: (key, label, extra = {}) => ({ key, label, type: 'url', ...extra }),
+  icon: (key, label, extra = {}) => ({ key, label, type: 'icon', ...extra }),
   number: (key, label, extra = {}) => ({ key, label, type: 'number', ...extra }),
   toggle: (key, label, extra = {}) => ({ key, label, type: 'toggle', ...extra }),
   select: (key, label, options, extra = {}) => ({ key, label, type: 'select', options, ...extra }),
@@ -24,14 +25,14 @@ const f = {
 };
 
 const heading = [f.text('eyebrow', 'Small label above heading'), f.text('heading', 'Heading'), f.textarea('subheading', 'Intro text')];
-const button = (p = 'button', label = 'Button') => [f.text(`${p}_label`, `${label} label`), f.url(`${p}_url`, `${label} link`),
+const button = (p = 'button', label = 'Button') => [f.text(`${p}_label`, `${label} label`), f.icon(`${p}_icon`, `${label} icon (optional)`), f.url(`${p}_url`, `${label} link`),
   f.select(`${p}_style`, `${label} style`, [['primary', 'Primary (blue)'], ['gold', 'Gold'], ['teal', 'Green'], ['outline', 'Outline'], ['dark', 'Navy']])];
 const columnsOpt = (def) => f.select('columns', 'Columns (desktop)', [['2', '2'], ['3', '3'], ['4', '4']], { default: def });
 const limit = (def) => f.number('limit', 'Maximum items', { default: def, min: 1, max: 48 });
 
 const SECTION_TYPES = {
   hero: {
-    name: 'Hero / Banner slider', icon: '🖼️', category: 'Headers',
+    name: 'Hero / Banner slider', icon: 'image', category: 'Headers',
     description: 'Full-width banner with one or more slides, background images and call-to-action buttons.',
     fields: [
       f.select('height', 'Height', [['md', 'Medium'], ['lg', 'Large'], ['full', 'Full screen']], { default: 'lg' }),
@@ -40,6 +41,7 @@ const SECTION_TYPES = {
       f.list('slides', 'Slides', [
         f.toggle('active', 'Active', { default: true }),
         f.text('label', 'Small label'),
+        f.icon('label_icon', 'Small label icon (optional)'),
         f.text('title', 'Title'),
         f.text('title_highlight', 'Highlighted word(s) in title (shown in gold)'),
         f.textarea('subtitle', 'Description'),
@@ -53,48 +55,48 @@ const SECTION_TYPES = {
     defaults: { height: 'lg', autoplay_seconds: 6, show_arrows: true, slides: [{ active: true, label: '', title: 'Your heading here', subtitle: 'Describe your offer in a sentence.', gradient: '1', button_label: 'Contact Us', button_url: '/contact', button_style: 'gold' }] },
   },
   page_header: {
-    name: 'Page title banner', icon: '🏷️', category: 'Headers',
+    name: 'Page title banner', icon: 'tag', category: 'Headers',
     description: 'Compact banner with page title, intro text and breadcrumbs.',
     fields: [...heading, f.image('image', 'Background image'), f.toggle('breadcrumbs', 'Show breadcrumbs', { default: true })],
     defaults: { heading: 'Page title', subheading: '', breadcrumbs: true },
   },
   text_image: {
-    name: 'Text and image', icon: '📰', category: 'Content',
+    name: 'Text and image', icon: 'newspaper', category: 'Content',
     description: 'A text block beside an image, with optional badges and buttons.',
-    fields: [...heading, f.rich('body', 'Body text'), f.image('image', 'Image'), f.text('visual_icon', 'Or: large emoji visual (when no image)'),
+    fields: [...heading, f.rich('body', 'Body text'), f.image('image', 'Image'), f.icon('visual_icon', 'Or: large icon (when no image)'),
       f.text('visual_title', 'Visual caption title'), f.text('visual_text', 'Visual caption text'),
       f.select('image_position', 'Image position', [['right', 'Right'], ['left', 'Left']], { default: 'right' }),
-      f.list('badges', 'Badges', [f.text('text', 'Badge text')], { itemLabel: 'text' }),
+      f.list('badges', 'Badges', [f.icon('icon', 'Badge icon'), f.text('text', 'Badge text')], { itemLabel: 'text' }),
       ...button('button', 'Primary button'), ...button('button2', 'Secondary button')],
     defaults: { heading: 'About us', body: '<p>Tell your story here.</p>', image_position: 'right', badges: [] },
   },
   rich_text: {
-    name: 'Text block', icon: '📝', category: 'Content',
+    name: 'Text block', icon: 'pen-to-square', category: 'Content',
     description: 'Free-form formatted text: headings, lists, links, tables and quotes.',
     fields: [...heading, f.rich('body', 'Content')],
     defaults: { body: '<p>Write something…</p>' },
   },
   two_column: {
-    name: 'Two columns', icon: '◫', category: 'Content',
+    name: 'Two columns', icon: 'table-columns', category: 'Content',
     description: 'Two side-by-side text columns, each with optional icon, image and button.',
-    fields: [...heading, f.list('items', 'Columns', [f.text('icon', 'Icon (emoji)'), f.image('image', 'Image'), f.text('title', 'Title'), f.rich('body', 'Text'), f.text('button_label', 'Button label'), f.url('button_url', 'Button link')], { itemLabel: 'title', max: 2 })],
+    fields: [...heading, f.list('items', 'Columns', [f.icon('icon', 'Icon'), f.image('image', 'Image'), f.text('title', 'Title'), f.rich('body', 'Text'), f.text('button_label', 'Button label'), f.url('button_url', 'Button link')], { itemLabel: 'title', max: 2 })],
     defaults: { items: [{ title: 'Left column', body: '<p>Text</p>' }, { title: 'Right column', body: '<p>Text</p>' }] },
   },
   three_column: {
-    name: 'Three columns', icon: '▥', category: 'Content',
+    name: 'Three columns', icon: 'table-cells-large', category: 'Content',
     description: 'Three feature columns with icon, title and text.',
-    fields: [...heading, f.list('items', 'Columns', [f.text('icon', 'Icon (emoji)'), f.image('image', 'Image'), f.text('title', 'Title'), f.rich('body', 'Text'), f.text('button_label', 'Button label'), f.url('button_url', 'Button link')], { itemLabel: 'title', max: 3 })],
-    defaults: { items: [{ icon: '⭐', title: 'Feature one', body: '<p>Text</p>' }, { icon: '⭐', title: 'Feature two', body: '<p>Text</p>' }, { icon: '⭐', title: 'Feature three', body: '<p>Text</p>' }] },
+    fields: [...heading, f.list('items', 'Columns', [f.icon('icon', 'Icon'), f.image('image', 'Image'), f.text('title', 'Title'), f.rich('body', 'Text'), f.text('button_label', 'Button label'), f.url('button_url', 'Button link')], { itemLabel: 'title', max: 3 })],
+    defaults: { items: [{ icon: 'star', title: 'Feature one', body: '<p>Text</p>' }, { icon: 'star', title: 'Feature two', body: '<p>Text</p>' }, { icon: 'star', title: 'Feature three', body: '<p>Text</p>' }] },
   },
   feature_grid: {
-    name: 'Feature / icon card grid', icon: '▦', category: 'Content',
+    name: 'Feature / icon card grid', icon: 'table-cells', category: 'Content',
     description: 'A grid (2–4 columns) of icon cards, e.g. "Why choose us" or core values.',
     fields: [...heading, columnsOpt('3'), f.select('card_style', 'Card style', [['light', 'Light cards'], ['glass', 'Glass (for dark backgrounds)'], ['plain', 'Plain']], { default: 'light' }),
-      f.list('items', 'Cards', [f.text('icon', 'Icon (emoji)'), f.image('image', 'Image (optional)'), f.text('title', 'Title'), f.textarea('text', 'Text'), f.url('url', 'Link (optional)')], { itemLabel: 'title' })],
-    defaults: { columns: '3', card_style: 'light', items: [{ icon: '🎯', title: 'Card title', text: 'Card text' }] },
+      f.list('items', 'Cards', [f.icon('icon', 'Icon'), f.image('image', 'Image (optional)'), f.text('title', 'Title'), f.textarea('text', 'Text'), f.url('url', 'Link (optional)')], { itemLabel: 'title' })],
+    defaults: { columns: '3', card_style: 'light', items: [{ icon: 'bullseye', title: 'Card title', text: 'Card text' }] },
   },
   services_grid: {
-    name: 'Services grid', icon: '🧳', category: 'Dynamic',
+    name: 'Services grid', icon: 'suitcase-rolling', category: 'Dynamic',
     description: 'Cards for services managed under Services. Updates automatically.',
     fields: [...heading, f.select('show', 'Which services', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(6), columnsOpt('3'),
       f.select('layout', 'Layout', [['cards', 'Cards'], ['detailed', 'Detailed alternating rows']], { default: 'cards' }), ...button('button', 'Button under grid')],
@@ -107,14 +109,14 @@ const SECTION_TYPES = {
     },
   },
   stats: {
-    name: 'Statistics / counters', icon: '📊', category: 'Content',
+    name: 'Statistics / counters', icon: 'chart-column', category: 'Content',
     description: 'Animated numbers such as visas approved or years of experience.',
     fields: [...heading, f.select('style', 'Style', [['bar', 'Coloured bar'], ['cards', 'Cards']], { default: 'bar' }),
       f.list('items', 'Statistics', [f.text('value', 'Number'), f.text('suffix', 'Suffix (+, %, …)'), f.text('label', 'Label'), f.textarea('description', 'Description (optional)')], { itemLabel: 'label' })],
     defaults: { style: 'bar', items: [{ value: '100', suffix: '+', label: 'Happy clients' }] },
   },
   testimonials: {
-    name: 'Testimonials', icon: '💬', category: 'Dynamic',
+    name: 'Testimonials', icon: 'comments', category: 'Dynamic',
     description: 'Client testimonials managed under Testimonials.',
     fields: [...heading, f.select('show', 'Which testimonials', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(4),
       f.select('length', 'Text length', [['short', 'Short quote'], ['full', 'Full story']], { default: 'short' }), columnsOpt('2'), ...button('button', 'Button under list')],
@@ -127,25 +129,25 @@ const SECTION_TYPES = {
     },
   },
   gallery: {
-    name: 'Image gallery', icon: '🖼', category: 'Media',
+    name: 'Image gallery', icon: 'image', category: 'Media',
     description: 'A responsive grid of images from the media library, with lightbox.',
     fields: [...heading, columnsOpt('3'), f.list('images', 'Images', [f.image('image', 'Image'), f.text('caption', 'Caption')], { itemLabel: 'caption' })],
     defaults: { columns: '3', images: [] },
   },
   video: {
-    name: 'Video', icon: '🎬', category: 'Media',
+    name: 'Video', icon: 'film', category: 'Media',
     description: 'Embed a YouTube/Vimeo video or a video uploaded to the media library.',
     fields: [...heading, f.url('video_url', 'YouTube or Vimeo URL'), f.image('video_file', 'Or uploaded video file', { accept: 'video' }), f.image('poster', 'Poster image')],
     defaults: { video_url: '' },
   },
   cta: {
-    name: 'Call to action', icon: '📣', category: 'Content',
+    name: 'Call to action', icon: 'bullhorn', category: 'Content',
     description: 'A bold banner encouraging visitors to take the next step.',
     fields: [...heading, ...button('button', 'Primary button'), ...button('button2', 'Secondary button'), f.toggle('button2_new_tab', 'Open secondary button in new tab')],
     defaults: { eyebrow: 'Ready to begin?', heading: 'Your journey starts with one step', button_label: 'Contact Us', button_url: '/contact', button_style: 'gold' },
   },
   faq: {
-    name: 'FAQ accordion', icon: '❓', category: 'Content',
+    name: 'FAQ accordion', icon: 'circle-question', category: 'Content',
     description: 'Questions & answers. Use your own items or pull from the FAQ library.',
     fields: [...heading, f.select('source', 'Source', [['inline', 'Items below'], ['library', 'FAQ library']], { default: 'inline' }), f.text('category', 'FAQ library category (optional)'),
       f.list('items', 'Questions', [f.text('question', 'Question'), f.rich('answer', 'Answer')], { itemLabel: 'question' })],
@@ -159,7 +161,7 @@ const SECTION_TYPES = {
     },
   },
   blog_posts: {
-    name: 'Blog posts', icon: '📰', category: 'Dynamic',
+    name: 'Blog posts', icon: 'newspaper', category: 'Dynamic',
     description: 'Latest or featured articles from the blog.',
     fields: [...heading, f.select('show', 'Which posts', [['latest', 'Latest'], ['featured', 'Featured']], { default: 'latest' }), limit(3), columnsOpt('3'), ...button('button', 'Button under posts')],
     defaults: { heading: 'From the blog', show: 'latest', limit: 3, columns: '3' },
@@ -169,7 +171,7 @@ const SECTION_TYPES = {
     },
   },
   destinations: {
-    name: 'Destination cards', icon: '🌍', category: 'Dynamic',
+    name: 'Destination cards', icon: 'earth-africa', category: 'Dynamic',
     description: 'Country / destination cards managed under Destinations.',
     fields: [...heading, f.select('show', 'Which destinations', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(8), columnsOpt('4')],
     defaults: { heading: 'Popular destinations', show: 'all', limit: 8, columns: '4' },
@@ -180,7 +182,7 @@ const SECTION_TYPES = {
     },
   },
   institutions: {
-    name: 'Universities / partners', icon: '🏛️', category: 'Dynamic',
+    name: 'Universities / partners', icon: 'building-columns', category: 'Dynamic',
     description: 'Partner institutions managed under Institutions.',
     fields: [...heading, f.select('show', 'Which institutions', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(8), columnsOpt('4')],
     defaults: { heading: 'Partner institutions', show: 'all', limit: 8, columns: '4' },
@@ -191,31 +193,31 @@ const SECTION_TYPES = {
     },
   },
   contact_info: {
-    name: 'Contact information', icon: '📇', category: 'Contact',
+    name: 'Contact information', icon: 'address-card', category: 'Contact',
     description: 'Shows the contact details from Website Settings, plus extra items.',
     fields: [...heading, f.toggle('use_settings', 'Show email, phone, WhatsApp & address from settings', { default: true }),
-      f.list('items', 'Extra items', [f.text('icon', 'Icon (emoji)'), f.text('title', 'Title'), f.text('text', 'Text'), f.url('url', 'Link')], { itemLabel: 'title' }),
-      f.textarea('note_title', 'Note title'), f.textarea('note', 'Note text')],
+      f.list('items', 'Extra items', [f.icon('icon', 'Icon'), f.text('title', 'Title'), f.text('text', 'Text'), f.url('url', 'Link')], { itemLabel: 'title' }),
+      f.icon('note_icon', 'Note icon (optional)'), f.textarea('note_title', 'Note title'), f.textarea('note', 'Note text')],
     defaults: { heading: 'Get in touch', use_settings: true, items: [] },
   },
   contact_form: {
-    name: 'Contact / enquiry form', icon: '✉️', category: 'Contact',
+    name: 'Contact / enquiry form', icon: 'envelope', category: 'Contact',
     description: 'Embed one of the forms built in the Form Builder. Submissions go to the CRM.',
     fields: [...heading, f.source('form_slug', 'Form', 'forms'), f.select('layout', 'Layout', [['wide', 'Form only'], ['with_info', 'Form + contact details']], { default: 'with_info' }),
-      f.text('side_title', 'Side panel title'), f.textarea('side_text', 'Side panel text'), f.text('side_button_label', 'Side panel button label'), f.url('side_button_url', 'Side panel button link')],
+      f.icon('side_icon', 'Side panel icon (optional)'), f.text('side_title', 'Side panel title'), f.textarea('side_text', 'Side panel text'), f.text('side_button_label', 'Side panel button label'), f.icon('side_button_icon', 'Side panel button icon (optional)'), f.url('side_button_url', 'Side panel button link')],
     defaults: { heading: 'Send us a message', form_slug: 'general-enquiry', layout: 'with_info' },
     async resolve(data, { forms }) {
       return { form: data.form_slug ? await forms.getPublicForm(data.form_slug) : null };
     },
   },
   newsletter: {
-    name: 'Blog subscription box', icon: '📬', category: 'Contact',
+    name: 'Blog subscription box', icon: 'envelope-open-text', category: 'Contact',
     description: 'Lets visitors subscribe to receive new blog articles by email. Subscribers appear under Blog Subscribers.',
     fields: [...heading, f.text('button_label', 'Button label', { default: 'Subscribe' }), f.text('success_message', 'Success message')],
     defaults: { heading: 'Get study & travel tips in your inbox', button_label: 'Subscribe', success_message: 'Thanks for subscribing!' },
   },
   team: {
-    name: 'Team members', icon: '👥', category: 'Dynamic',
+    name: 'Team members', icon: 'users', category: 'Dynamic',
     description: 'Team profiles managed under Team.',
     fields: [...heading, columnsOpt('4')],
     defaults: { heading: 'Meet our team', columns: '4' },
@@ -224,19 +226,19 @@ const SECTION_TYPES = {
     },
   },
   logos: {
-    name: 'Logo / partner carousel', icon: '🏷', category: 'Media',
+    name: 'Logo / partner carousel', icon: 'tag', category: 'Media',
     description: 'A scrolling strip of partner or accreditation logos.',
     fields: [...heading, f.toggle('scroll', 'Auto-scroll', { default: true }), f.list('logos', 'Logos', [f.image('image', 'Logo'), f.text('name', 'Name'), f.url('url', 'Link')], { itemLabel: 'name' })],
     defaults: { scroll: true, logos: [] },
   },
   html: {
-    name: 'Custom HTML / embed', icon: '🧩', category: 'Advanced', permission: 'sections.html',
+    name: 'Custom HTML / embed', icon: 'puzzle-piece', category: 'Advanced', permission: 'sections.html',
     description: 'Raw HTML or embed code. Restricted to authorised administrators.',
     fields: [f.textarea('html', 'HTML / embed code', { code: true, rows: 10 })],
     defaults: { html: '' },
   },
   spacer: {
-    name: 'Spacer / divider', icon: '➖', category: 'Advanced',
+    name: 'Spacer / divider', icon: 'minus', category: 'Advanced',
     description: 'Vertical space with an optional divider line.',
     fields: [f.select('size', 'Height', [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large'], ['xl', 'Extra large']], { default: 'md' }), f.toggle('line', 'Show divider line', { default: false })],
     defaults: { size: 'md', line: false },

@@ -1,7 +1,7 @@
 <%- include('../partials/admin/top') %>
 <div x-data="{ create: <%= query.new ? 'true' : 'false' %> }">
 <%- include('../partials/admin/pagehead', { heading: 'Pages', sub: 'Every page on the website. Click a page to open the visual page builder.',
-  actions: user.can('pages.create') ? '<button class="btn-primary" @click="create=true">＋ New page</button>' : '' }) %>
+  actions: user.can('pages.create') ? '<button class="btn-primary" @click="create=true"><i class="fa-solid fa-plus" aria-hidden="true"></i> New page</button>' : '' }) %>
 <div class="mb-4 flex flex-wrap gap-2 text-sm">
   <% for (const [k, l] of [['', 'All'], ['published', 'Published'], ['draft', 'Drafts'], ['scheduled', 'Scheduled']]) { %>
     <a href="?status=<%= k %>" class="rounded-full px-3 py-1 <%= (query.status || '') === k ? 'bg-slate-900 text-white' : 'bg-white ring-1 ring-slate-200 text-slate-600' %>"><%= l %><% if (k) { %> <span class="opacity-60"><%= counts[k] || 0 %></span><% } %></a>
@@ -15,17 +15,17 @@
     <% for (const p of pages) { const url = p.is_homepage ? '/' : '/' + p.slug; %>
       <tr>
         <td><a href="/admin/pages/<%= p.id %>/builder" class="font-semibold text-slate-900 hover:text-blue-600"><%= p.title %></a>
-          <div class="mt-0.5 flex gap-1"><% if (p.is_homepage) { %><span class="badge-purple">🏠 Homepage</span><% } %><% if (p.visibility !== 'public') { %><span class="badge-gray">🔒 <%= p.visibility %></span><% } %><% if (p.show_in_nav) { %><span class="badge-gray">In menu</span><% } %><% if (p.has_unpublished_changes && p.status !== 'draft') { %><span class="badge-yellow">Unpublished changes</span><% } %></div></td>
+          <div class="mt-0.5 flex gap-1"><% if (p.is_homepage) { %><span class="badge-purple"><i class="fa-solid fa-house" aria-hidden="true"></i> Homepage</span><% } %><% if (p.visibility !== 'public') { %><span class="badge-gray"><i class="fa-solid fa-lock" aria-hidden="true"></i> <%= p.visibility %></span><% } %><% if (p.show_in_nav) { %><span class="badge-gray">In menu</span><% } %><% if (p.has_unpublished_changes && p.status !== 'draft') { %><span class="badge-yellow">Unpublished changes</span><% } %></div></td>
         <td class="text-slate-500 font-mono text-xs"><%= url %></td>
         <td><% if (p.status === 'published') { %><span class="badge-green">Published</span><% } else if (p.status === 'scheduled') { %><span class="badge-blue">Scheduled · <%= h.formatDateTime(p.published_at) %></span><% } else { %><span class="badge-gray">Draft</span><% } %></td>
         <td class="text-slate-500 text-xs"><%= h.timeAgo(p.updated_at) %><%= p.editor ? ' by ' + p.editor.name : '' %></td>
         <td class="text-right whitespace-nowrap">
-          <% if (p.status !== 'draft') { %><a href="<%= url %>" target="_blank" class="btn-ghost btn-xs" title="View live">↗</a><% } %>
-          <a href="/admin/pages/<%= p.id %>/preview" target="_blank" class="btn-ghost btn-xs" title="Preview draft">👁</a>
+          <% if (p.status !== 'draft') { %><a href="<%= url %>" target="_blank" class="btn-ghost btn-xs" title="View live"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><% } %>
+          <a href="/admin/pages/<%= p.id %>/preview" target="_blank" class="btn-ghost btn-xs" title="Preview draft"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
           <% if (user.can('pages.create')) { %><a href="/admin/pages/<%= p.id %>/builder" class="btn-secondary btn-xs">Edit</a>
-          <form method="post" action="/admin/pages/<%= p.id %>/duplicate" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs" title="Duplicate">⧉</button></form><% } %>
-          <% if (user.can('pages.publish') && !p.is_homepage && p.status === 'published') { %><form method="post" action="/admin/pages/<%= p.id %>/homepage" class="inline" data-confirm="Make this page the homepage?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs" title="Set as homepage">🏠</button></form><% } %>
-          <% if (user.can('pages.delete') && !p.is_homepage) { %><form method="post" action="/admin/pages/<%= p.id %>/delete" class="inline" data-confirm="Delete the page &quot;<%= p.title %>&quot;? It will disappear from the website."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600" title="Delete">🗑</button></form><% } %>
+          <form method="post" action="/admin/pages/<%= p.id %>/duplicate" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs" title="Duplicate"><i class="fa-solid fa-clone" aria-hidden="true"></i></button></form><% } %>
+          <% if (user.can('pages.publish') && !p.is_homepage && p.status === 'published') { %><form method="post" action="/admin/pages/<%= p.id %>/homepage" class="inline" data-confirm="Make this page the homepage?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs" title="Set as homepage"><i class="fa-solid fa-house" aria-hidden="true"></i></button></form><% } %>
+          <% if (user.can('pages.delete') && !p.is_homepage) { %><form method="post" action="/admin/pages/<%= p.id %>/delete" class="inline" data-confirm="Delete the page &quot;<%= p.title %>&quot;? It will disappear from the website."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600" title="Delete"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></form><% } %>
         </td>
       </tr>
     <% } %>
@@ -38,7 +38,7 @@
 <div x-show="create" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4" @keydown.escape.window="create=false">
   <form method="post" action="/admin/pages" class="card w-full max-w-lg" @click.outside="create=false" x-data="{ starter: 'standard', title: '' }">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <div class="card-head"><h2>Create a new page</h2><button type="button" @click="create=false" aria-label="Close">✕</button></div>
+    <div class="card-head"><h2>Create a new page</h2><button type="button" @click="create=false" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <div class="card-body space-y-5">
       <div><label class="label" for="np-title">Page title</label><input id="np-title" name="title" x-model="title" required class="input" placeholder="e.g. Our Destinations" x-init="$watch('create', v => v && setTimeout(() => $el.focus(), 50))"></div>
       <div><label class="label" for="np-slug">URL</label><div class="flex items-center rounded-lg ring-1 ring-slate-300"><span class="pl-3 text-sm text-slate-400"><%= appUrl.replace(/^https?:\/\//, '') %>/</span><input id="np-slug" name="slug" class="flex-1 border-0 bg-transparent py-2 pr-3 text-sm focus:ring-0" :placeholder="title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')"></div><p class="help">Leave blank to generate from the title.</p></div>
@@ -51,7 +51,7 @@
       </div>
       <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="show_in_nav" value="1" class="rounded border-slate-300"> Add to the main navigation menu</label>
     </div>
-    <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-3"><button type="button" class="btn-secondary" @click="create=false">Cancel</button><button class="btn-primary">Create & open builder →</button></div>
+    <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-3"><button type="button" class="btn-secondary" @click="create=false">Cancel</button><button class="btn-primary">Create & open builder <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
   </form>
 </div>
 </div>

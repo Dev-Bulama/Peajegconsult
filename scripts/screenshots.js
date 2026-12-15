@@ -27,7 +27,7 @@ async function shot(page, name, { full = true, scroll = true } = {}) {
   n += 1;
   const file = path.join(OUT, `${String(n).padStart(2, '0')}-${name}.jpg`);
   await page.screenshot({ path: file, fullPage: full, type: 'jpeg', quality: 78 });
-  console.log('📸', path.basename(file));
+  console.log('shot:', path.basename(file));
 }
 async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'networkidle' }).catch(() => page.waitForLoadState('domcontentloaded')); }
 
@@ -62,17 +62,17 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
   await f.locator('[name=purpose]').selectOption('Study Abroad');
   await f.locator('[name=message]').fill('Hello, I would like to study in Prague next September. What are the requirements?');
   await f.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-filled.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 contact filled');
+  await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-filled.jpg`), type: 'jpeg', quality: 78 }); console.log('shot: contact filled');
   await f.locator('[name=consent]').check();
   await f.locator('button[type=submit]').click();
   await page.waitForSelector('.form-msg.ok', { timeout: 8000 }).catch(() => {});
   await page.evaluate(() => { const m = document.querySelector('.form-msg.ok'); if (m) window.scrollBy(0, m.getBoundingClientRect().top - 220); });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-success.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 contact success');
+  await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-success.jpg`), type: 'jpeg', quality: 78 }); console.log('shot: contact success');
   await go(page, '/contact');
   await page.locator('form button[type=submit]').first().click(); // empty submit → validation
   await page.waitForTimeout(400);
-  await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-validation.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 validation');
+  await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-validation.jpg`), type: 'jpeg', quality: 78 }); console.log('shot: validation');
 
   /* ---------- Admin ---------- */
   await go(page, '/admin/login'); await shot(page, 'admin-login', { full: false });
@@ -131,7 +131,7 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
     const p = await ctx.newPage();
     await p.setViewportSize({ width: 760, height: 900 });
     await p.setContent(`<div style="font:13px Arial;padding:10px 16px;background:#eef1f5;color:#334"><b>To:</b> ${row.recipient}<br><b>Subject:</b> ${row.subject}</div>${await mail.layout(row.body)}`, { waitUntil: 'networkidle' }).catch(() => {});
-    n += 1; await p.screenshot({ path: path.join(OUT, `${String(n).padStart(2, '0')}-${name}.jpg`), fullPage: true, type: 'jpeg', quality: 80 }); console.log('📸', name);
+    n += 1; await p.screenshot({ path: path.join(OUT, `${String(n).padStart(2, '0')}-${name}.jpg`), fullPage: true, type: 'jpeg', quality: 80 }); console.log('shot:', name);
     await p.close();
   };
   const reader = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
@@ -145,7 +145,7 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
   await rp.waitForSelector('.subscribe-box .form-msg.ok', { timeout: 8000 }).catch(() => {});
   await rp.evaluate(() => { const m = document.querySelector('.subscribe-box .form-msg.ok'); if (m) window.scrollBy(0, m.getBoundingClientRect().top - 520); });
   await rp.waitForTimeout(400);
-  await rp.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-subscribe-check-inbox.jpg`), type: 'jpeg', quality: 78 }); console.log('📸 subscribe');
+  await rp.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-subscribe-check-inbox.jpg`), type: 'jpeg', quality: 78 }); console.log('shot: subscribe');
   await emailShot({ type: 'newsletter.confirm', recipient: 'chioma.reader@example.com' }, 'process-subscribe-confirmation-email');
   const pending = await models.NewsletterSubscriber.findOne({ where: { email: 'chioma.reader@example.com' } });
   await go(rp, `/newsletter/confirm/${pending.confirm_token}`); await shot(rp, 'process-subscribe-confirmed', { full: false, scroll: false });

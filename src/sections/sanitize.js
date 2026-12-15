@@ -9,6 +9,7 @@ function cleanValue(field, value) {
     case 'richtext': return sanitizeRich(value);
     case 'textarea': return field.code ? String(value || '') : plain(value);
     case 'text': return plain(value).slice(0, 500);
+    case 'icon': return plain(value).replace(/[^a-z0-9 -]/gi, '').slice(0, 80);
     case 'url': return value ? safeUrl(plain(value), '') : '';
     case 'image': { const n = parseInt(value, 10); return Number.isInteger(n) && n > 0 ? n : null; }
     case 'number': {

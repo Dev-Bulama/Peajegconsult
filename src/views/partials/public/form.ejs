@@ -28,7 +28,7 @@
   </div>
   <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <input type="hidden" name="_page" value="<%= currentPath %>">
-  <button type="submit" class="btn btn-primary btn-lg"><%= form.submit_label || 'Submit' %></button>
+  <button type="submit" class="btn btn-primary btn-lg"><%= h.stripEmoji(form.submit_label || 'Submit') %> <i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
   <div class="form-msg" data-form-msg role="status"></div>
 </form>
 <% } %>

@@ -65,10 +65,10 @@
       b.dataset.id = m.id;
       b.innerHTML = m.kind === 'image'
         ? `<img src="${m.thumb}" alt="" class="h-full w-full object-cover" loading="lazy">`
-        : `<div class="flex h-full flex-col items-center justify-center p-2 text-center"><span class="text-3xl">${m.kind === 'video' ? '🎬' : '📄'}</span><span class="mt-1 text-[11px] text-slate-600 break-all line-clamp-2"></span></div>`;
+        : `<div class="flex h-full flex-col items-center justify-center p-2 text-center"><span class="text-3xl">${m.kind === 'video' ? '<i class="fa-solid fa-film" aria-hidden="true"></i>' : '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>'}</span><span class="mt-1 text-[11px] text-slate-600 break-all line-clamp-2"></span></div>`;
       if (m.kind !== 'image') b.querySelector('span:last-child').textContent = m.name;
       const tick = document.createElement('span');
-      tick.className = 'absolute right-1.5 top-1.5 hidden h-6 w-6 place-items-center rounded-full bg-blue-600 text-xs text-white'; tick.textContent = '✓';
+      tick.className = 'absolute right-1.5 top-1.5 hidden h-6 w-6 place-items-center rounded-full bg-blue-600 text-xs text-white'; tick.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
       b.appendChild(tick);
       b.title = `${m.name} (${m.sizeLabel})`;
       b.addEventListener('click', () => this.toggle(m, b, tick));
@@ -123,6 +123,8 @@
       toolbar: 'blocks | bold italic underline | bullist numlist | link image media table | blockquote callout | alignleft aligncenter alignright | removeformat code fullscreen',
       block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
       content_style: 'body{font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.7;color:#1c2b3a} .callout,.callout-info{background:#eef5fc;border-left:4px solid #1A6FB5;padding:12px 16px;border-radius:8px} .callout-success{background:#ecf7f0;border-left:4px solid #2A9D5C;padding:12px 16px;border-radius:8px} .callout-warning{background:#fbf5e4;border-left:4px solid #C8A84B;padding:12px 16px;border-radius:8px} img{max-width:100%;height:auto}',
+      content_css: '/vendor/fontawesome/css/all.min.css',
+      extended_valid_elements: 'i[class|aria-hidden]', // keep Font Awesome icons (<i class="fa-solid fa-...">)
       convert_urls: false, relative_urls: false, image_caption: false, media_live_embeds: true,
       link_default_target: '_self', link_assume_external_targets: 'https',
       setup(ed) {

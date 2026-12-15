@@ -25,6 +25,11 @@ Roles and their permissions can be adjusted under **Users & roles**.
 
 Images are chosen from the **Media library**. Upload there or directly from the picker. Images are resized and compressed automatically. Always fill in the *alt text*.
 
+### Icons and flags
+Icons come from Font Awesome (free set). Wherever you see an **Icon** field, type an icon name such as `graduation-cap`, `passport`, `plane-departure` or `shield-halved`. A preview appears beside the field, and suggestions drop down as you type. Browse every free icon at fontawesome.com/search (choose "Free"). Buttons, hero labels, badges and side panels have an optional icon field too.
+
+Destination flags are shown automatically from the two-letter **ISO country code** (for example `CA` for Canada).
+
 ## Blog
 
 **Blog → New post**. Fill in the title, the content (the editor supports headings, lists, tables, quotes, images, video embeds and callouts), excerpt, featured image, category, tags, SEO fields and status (*Draft*, *Published* or *Scheduled* with a date). The six imported posts are drafts, because they were placeholders on the old site. Review and complete each one before publishing.

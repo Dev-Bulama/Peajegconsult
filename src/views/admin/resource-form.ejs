@@ -1,6 +1,6 @@
 <%- include('../partials/admin/top') %>
 <%- include('../partials/admin/pagehead', { heading: title, back: '/admin/r/' + r.key, backLabel: r.label,
-  actions: record && r.publicUrl ? `<a href="${r.publicUrl(record)}" target="_blank" class="btn-secondary">View on website ↗</a>` : '' }) %>
+  actions: record && r.publicUrl ? `<a href="${r.publicUrl(record)}" target="_blank" class="btn-secondary">View on website <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : '' }) %>
 <form method="post" action="<%= record ? '/admin/r/' + r.key + '/' + record.id : '/admin/r/' + r.key %>" class="grid gap-6 lg:grid-cols-3">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <div class="lg:col-span-2 space-y-6">
@@ -11,7 +11,7 @@
   </div>
   <div class="space-y-6">
     <div class="card card-body space-y-4 lg:sticky lg:top-20">
-      <div class="flex gap-2"><button class="btn-primary flex-1">💾 Save</button><button class="btn-secondary" name="_continue" value="1" title="Save and keep editing">Save & stay</button></div>
+      <div class="flex gap-2"><button class="btn-primary flex-1"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save</button><button class="btn-secondary" name="_continue" value="1" title="Save and keep editing">Save & stay</button></div>
       <% for (const f of r.fields.filter(f => f.group === 'side')) { %><%- include('../partials/admin/field', { f, values, options, mediaMap }) %><% } %>
       <% if (record) { %><p class="text-xs text-slate-400">Last updated <%= h.formatDateTime(record.updated_at) %></p><% } %>
     </div>

@@ -5,10 +5,10 @@
     <div class="footer-brand">
       <img src="<%= footerLogoUrl %>" alt="<%= s['site.name'] %>" class="footer-logo" loading="lazy" width="180" height="41">
       <% if (s['theme.footer_about']) { %><p><%= s['theme.footer_about'] %></p><% } %>
-      <% if ((s['theme.footer_badges'] || []).length) { %><div class="footer-badges"><% for (const b of s['theme.footer_badges']) { %><span class="reg-badge"><%= b %></span><% } %></div><% } %>
+      <% if ((s['theme.footer_badges'] || []).length) { %><div class="footer-badges"><% for (const b of s['theme.footer_badges']) { %><span class="reg-badge"><%- h.iconText(b, 'circle-check') %></span><% } %></div><% } %>
       <div class="social-links">
-        <% const socials = [['facebook','Facebook','f'],['instagram','Instagram','ig'],['linkedin','LinkedIn','in'],['twitter','X / Twitter','𝕏'],['youtube','YouTube','▶'],['tiktok','TikTok','♪']]; %>
-        <% for (const [k, label, icon] of socials) { if (s['social.' + k]) { %><a href="<%= h.safeUrl(s['social.' + k]) %>" target="_blank" rel="noopener" aria-label="<%= label %>" class="social-btn"><%= icon %></a><% } } %>
+        <% const socials = [['facebook','Facebook','facebook-f'],['instagram','Instagram','instagram'],['linkedin','LinkedIn','linkedin-in'],['twitter','X / Twitter','x-twitter'],['youtube','YouTube','youtube'],['tiktok','TikTok','tiktok']]; %>
+        <% for (const [k, label, icon] of socials) { if (s['social.' + k]) { %><a href="<%= h.safeUrl(s['social.' + k]) %>" target="_blank" rel="noopener" aria-label="<%= label %>" class="social-btn"><i class="fa-brands fa-<%= icon %>" aria-hidden="true"></i></a><% } } %>
       </div>
     </div>
     <% for (const col of cols) { const m = menus[col.menu]; if (!m) continue; %>
@@ -19,13 +19,13 @@
     <div class="footer-col">
       <h4><%= s['theme.footer_contact_title'] || 'Contact Us' %></h4>
       <ul class="footer-contact">
-        <% if (s['contact.email']) { %><li>📧 <a href="mailto:<%= s['contact.email'] %>"><%= s['contact.email'] %></a></li><% } %>
-        <% if (s['contact.phone']) { %><li>📞 <a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><%= s['contact.phone'] %></a></li><% } %>
-        <% if (s['contact.whatsapp']) { %><li>💬 <a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp <%= s['contact.whatsapp'] %></a></li><% } %>
-        <% if (s['contact.address']) { %><li>📍 <%= s['contact.address'] %></li><% } %>
-        <% if (s['contact.hours']) { %><li>🕘 <%= s['contact.hours'] %></li><% } %>
-        <% if (s['contact.booking_url']) { %><li>📅 <a href="<%= h.safeUrl(s['contact.booking_url']) %>" target="_blank" rel="noopener">Book a Consultation</a></li><% } %>
-        <% if (s['contact.scuml_url']) { %><li>🛡️ <a href="<%= h.safeUrl(s['contact.scuml_url']) %>" target="_blank" rel="noopener">Verify SCUML Status</a></li><% } %>
+        <% if (s['contact.email']) { %><li><i class="fa-solid fa-envelope" aria-hidden="true"></i> <a href="mailto:<%= s['contact.email'] %>"><%= s['contact.email'] %></a></li><% } %>
+        <% if (s['contact.phone']) { %><li><i class="fa-solid fa-phone" aria-hidden="true"></i> <a href="tel:<%= s['contact.phone'].replace(/\s/g,'') %>"><%= s['contact.phone'] %></a></li><% } %>
+        <% if (s['contact.whatsapp']) { %><li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp <%= s['contact.whatsapp'] %></a></li><% } %>
+        <% if (s['contact.address']) { %><li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= s['contact.address'] %></li><% } %>
+        <% if (s['contact.hours']) { %><li><i class="fa-solid fa-clock" aria-hidden="true"></i> <%= s['contact.hours'] %></li><% } %>
+        <% if (s['contact.booking_url']) { %><li><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <a href="<%= h.safeUrl(s['contact.booking_url']) %>" target="_blank" rel="noopener">Book a Consultation</a></li><% } %>
+        <% if (s['contact.scuml_url']) { %><li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <a href="<%= h.safeUrl(s['contact.scuml_url']) %>" target="_blank" rel="noopener">Verify SCUML Status</a></li><% } %>
       </ul>
       <% if (s['theme.footer_newsletter']) { %>
       <form class="footer-newsletter" data-ajax-form action="/newsletter/subscribe" method="post"><input type="hidden" name="_page" value="footer">

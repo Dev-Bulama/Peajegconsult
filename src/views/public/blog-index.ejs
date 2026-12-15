@@ -7,7 +7,7 @@
       <div class="grid cols-2">
         <% for (const post of posts) { %><%- include('../partials/public/post-card', { post }) %><% } %>
       </div>
-      <% if (!posts.length) { %><div class="empty-state"><p>No articles found<%= q ? ' for “' + q + '”' : '' %>.</p><a class="btn btn-primary" href="/blog">View all articles</a></div><% } %>
+      <% if (!posts.length) { const filtered = q || base !== '/blog'; %><div class="empty-state"><% if (filtered) { %><p>No articles found<%= q ? ' for “' + q + '”' : '' %>.</p><a class="btn btn-primary" href="/blog">View all articles</a><% } else { %><p>New study and travel guides are on the way. Check back soon.</p><a class="btn btn-primary" href="/contact">Ask us a question</a><% } %></div><% } %>
       <% if (pg.pages > 1) { const qs = (n) => base + '?page=' + n + (q ? '&q=' + encodeURIComponent(q) : ''); %>
       <nav class="pagination" aria-label="Pagination">
         <% if (pg.hasPrev) { %><a href="<%= qs(pg.current - 1) %>" rel="prev">← Newer</a><% } %>

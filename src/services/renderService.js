@@ -48,7 +48,7 @@ function wrapper(section, media) {
   if (st.hide_mobile) cls.push('hide-mobile');
   if (st.animate !== false) cls.push('reveal-on');
   if (st.css_class) cls.push(String(st.css_class).replace(/[^a-z0-9 _-]/gi, ''));
-  if (!['hero', 'spacer'].includes(section.type)) {
+  if (!['hero', 'spacer', 'page_header'].includes(section.type)) {
     style.push(`padding-top:${PAD[st.padding_top || 'lg']}`, `padding-bottom:${PAD[st.padding_bottom || 'lg']}`);
   }
   return { cls: cls.join(' '), style: style.join(';'), id: st.anchor ? String(st.anchor).replace(/[^a-z0-9_-]/gi, '') : '', width: st.width || 'normal', dark };

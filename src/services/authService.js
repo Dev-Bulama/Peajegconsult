@@ -1,6 +1,6 @@
 'use strict';
 const bcrypt = require('bcryptjs');
-const otplib = require('otplib');
+const totp = require('../utils/totp');
 const models = require('../models');
 const mail = require('./mailService');
 const config = require('../config');
@@ -61,10 +61,10 @@ async function recordLogin(user, ip) {
 
 function verifyTotp(secret, token) {
   if (!secret || !/^\d{6}$/.test(String(token || '').trim())) return false;
-  try { return otplib.verifySync({ secret, token: String(token).trim(), epochTolerance: 30 }).valid; } catch { return false; }
+  return totp.verify(secret, token);
 }
-function newTotpSecret() { return otplib.generateSecret(); }
-function totpUri(secret, email, issuer) { return otplib.generateURI({ secret, label: email, issuer }); }
+function newTotpSecret() { return totp.generateSecret(); }
+function totpUri(secret, email, issuer) { return totp.keyUri(secret, email, issuer); }
 
 async function requestReset(email) {
   const user = await User.findOne({ where: { email: String(email || '').trim().toLowerCase(), status: 'active' } });

@@ -13,6 +13,18 @@
   <% } else if (f.type === 'select') { %><select id="<%= id %>" name="<%= f.name %>" class="input"><% for (const [ov, ol] of f.options) { %><option value="<%= ov %>" <%= String(v === undefined || v === null ? f.default : v) === String(ov) ? 'selected' : '' %>><%= ol %></option><% } %></select>
   <% } else if (f.type === 'relation') { %><select id="<%= id %>" name="<%= f.name %>" class="input"><option value="">— None —</option><% for (const [ov, ol] of (options[f.name] || [])) { %><option value="<%= ov %>" <%= String(v) === String(ov) ? 'selected' : '' %>><%= ol %></option><% } %></select>
   <% } else if (f.type === 'multirelation') { %><div class="max-h-48 overflow-y-auto rounded-lg ring-1 ring-slate-200 p-2 space-y-1"><% for (const [ov, ol] of (options[f.name] || [])) { %><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="<%= f.name %>" value="<%= ov %>" <%= (v || []).map(String).includes(String(ov)) ? 'checked' : '' %> class="rounded border-slate-300"> <%= ol %></label><% } %></div>
+  <% } else if (f.type === 'privatefile') { const m = mediaMap[v]; %>
+    <div x-data="{ id: <%= JSON.stringify(v || '') %>, name: <%= JSON.stringify(m ? m.name : '') %>, busy: false, err: '',
+        async up(e) { const file = e.target.files[0]; if (!file) return; this.busy = true; this.err = '';
+          const fd = new FormData(); fd.append('file', file);
+          try { const r = await fetch(<%= JSON.stringify('/admin/r/' + r.key + '/upload-file') %>, { method: 'POST', body: fd, headers: { 'X-CSRF-Token': <%= JSON.stringify(csrfToken) %>, Accept: 'application/json' } });
+            const j = await r.json(); if (j.ok) { this.id = j.id; this.name = j.name; } else this.err = j.error || 'Upload failed'; } catch (x) { this.err = 'Upload failed'; }
+          this.busy = false; e.target.value = ''; } }" class="space-y-2">
+      <input type="hidden" name="<%= f.name %>" :value="id">
+      <div class="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm ring-1 ring-slate-200"><i class="fa-solid fa-file-pdf text-red-500" aria-hidden="true"></i><span class="flex-1" x-text="name || 'No file uploaded yet'"></span><span x-show="id" class="badge-gray"><i class="fa-solid fa-lock" aria-hidden="true"></i> private</span></div>
+      <label class="btn-secondary btn-xs cursor-pointer"><i class="fa-solid fa-upload" aria-hidden="true"></i> <span x-text="busy ? 'Uploading…' : (id ? 'Replace file' : 'Upload PDF')"></span><input type="file" class="sr-only" accept=".pdf,.doc,.docx" @change="up($event)"></label>
+      <p class="text-xs text-red-600" x-show="err" x-text="err"></p>
+    </div>
   <% } else if (f.type === 'image') { const m = mediaMap[v]; %>
     <div x-data="imageField(<%= JSON.stringify(v || '') %>, <%= JSON.stringify(m ? m.url : '') %>, 'image', <%= JSON.stringify(m ? m.name : '') %>)" class="space-y-2">
       <input type="hidden" name="<%= f.name %>" :value="id">
@@ -24,9 +36,9 @@
     <div x-data="repeater(<%= JSON.stringify(v || []) %>, { question: '', answer: '' })" class="space-y-3">
       <input type="hidden" name="<%= f.name %>" :value="json">
       <template x-for="(it, i) in items" :key="i"><div class="rounded-lg ring-1 ring-slate-200 p-3 space-y-2 bg-slate-50">
-        <div class="flex gap-2"><input class="input" x-model="it.question" placeholder="Question"><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
-        <textarea class="input" rows="3" x-model="it.answer" placeholder="Answer"></textarea></div></template>
-      <button type="button" class="btn-secondary btn-xs" @click="add()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button>
+        <div class="flex gap-2"><input class="input" x-model="it.question" placeholder="<%= f.titlePlaceholder || 'Question' %>"><button type="button" class="btn-ghost btn-xs" @click="move(i,-1)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs" @click="move(i,1)"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button><button type="button" class="btn-ghost btn-xs text-red-600" @click="remove(i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+        <textarea class="input" rows="3" x-model="it.answer" placeholder="<%= f.bodyPlaceholder || 'Answer' %>"></textarea></div></template>
+      <button type="button" class="btn-secondary btn-xs" @click="add()"><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= f.addLabel || 'Add question' %></button>
     </div>
   <% } else if (f.type === 'icon') { %>
     <div class="flex items-center gap-2" x-data="{ v: <%= JSON.stringify(h.stripEmoji(v) ? v : '') %> }">

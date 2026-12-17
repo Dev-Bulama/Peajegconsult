@@ -48,6 +48,10 @@ router.use(async (req, res, next) => {
   const counts = {};
   const jobs = [];
   if (u.can('enquiries.view')) jobs.push(models.Enquiry.count({ where: { status: 'new' } }).then((n) => { counts.newEnquiries = n; }));
+  if (u.can('appointments.view')) {
+    const now = new Date();
+    jobs.push(models.Appointment.count({ where: { status: { [Op.in]: ['confirmed', 'pending_payment'] }, starts_at: { [Op.gte]: now, [Op.lt]: new Date(now.getTime() + 7 * 86400000) } } }).then((n) => { counts.upcomingBookings = n; }));
+  }
   const mine = { channel: 'in_app', [Op.or]: [{ user_id: u.id }, { user_id: null }] };
   jobs.push(models.Notification.count({ where: { ...mine, status: 'unread' } }).then((n) => { counts.notifications = n; }));
   jobs.push(models.Notification.findAll({ where: mine, order: [['created_at', 'DESC']], limit: 8 }).then((r) => { res.locals.adminNotifications = r; }));
@@ -100,6 +104,7 @@ router.post('/blog/tags/:id/delete', can('blog.manage'), blog.deleteTag);
 /* Generic content resources (services, destinations, testimonials, plans, email templates …) — permission checked per resource */
 router.get('/r/:resource', resources.list);
 router.get('/r/:resource/new', resources.form);
+router.post('/r/:resource/upload-file', upload.single('file'), resources.uploadPrivate);
 router.post('/r/:resource', resources.save);
 router.get('/r/:resource/:id/edit', resources.form);
 router.post('/r/:resource/:id', resources.save);
@@ -123,6 +128,11 @@ router.post('/enquiries/:id/notes', can('enquiries.manage'), enquiries.addNote);
 router.post('/enquiries/:id/delete', can('enquiries.delete'), enquiries.destroy);
 
 /* Online payments (Paystack). Fees are the "fees" resource under /admin/r/fees. */
+const growth = require('../controllers/admin/growthController');
+router.get('/appointments', can('appointments.view'), growth.appointments);
+router.get('/appointments/:id', can('appointments.view'), growth.appointment);
+router.post('/appointments/:id/status', can('appointments.manage'), growth.appointmentStatus);
+router.get('/downloads', can('resources.manage'), growth.downloads);
 router.get('/payments', can('payments.view'), paymentsAdmin.index);
 router.get('/payments/links', can('payments.request', 'payments.view'), paymentsAdmin.requests);
 router.post('/payments/links', can('payments.request'), paymentsAdmin.createRequest);

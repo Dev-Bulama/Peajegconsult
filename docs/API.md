@@ -28,6 +28,14 @@ require a same-origin `Origin`/`Referer`.
 | GET/POST | `/pay/r/:token` | Private payment link sent by staff (48-hex token; refused when paid, cancelled or expired) |
 | GET | `/payments/callback?reference=` | Paystack returns the client here; the payment is verified server-side, then redirect to the receipt |
 | GET | `/payments/receipt/:reference` | Receipt (`noindex`; the random reference is the credential) |
+| GET/POST | `/book` | Consultation booking (302 to the external booking link, or 503, when off). POST redirects 303 to the payment page (fee) or the manage page |
+| GET | `/book/manage/:token` | Booking details for the client (48-hex token) |
+| POST | `/book/manage/:token/cancel` | Client cancels; the slot is freed |
+| GET | `/book/manage/:token/calendar.ics` | iCalendar file |
+| GET | `/resources`, `/resources/:slug` | Free downloads list and one guide |
+| POST | `/resources/:slug` | Lead form for a gated guide (JSON `{ok, message, downloadUrl}` with `Accept: application/json`) |
+| GET | `/resources/:slug/file` | Open (not gated) download; gated guides redirect to their page |
+| GET | `/resources/download/:token` | Emailed download link (410 when expired) |
 | GET | `/sitemap.xml`, `/robots.txt` | Generated from published content and SEO settings |
 | GET | `/healthz` | `{"ok":true}` liveness check |
 

@@ -19,10 +19,11 @@ async function runAll() {
     const newsletterSent = await newsletter.sendQueued();
     const retried = await mail.retryFailed();
     const paymentsChecked = await payments.reconcilePending(); // pending Paystack payments with no callback/webhook
+    const bookings = await require('./bookingService').housekeeping(); // release unpaid holds, send reminders
     // Housekeeping: drop expired password reset tokens and analytics older than 2 years.
     await models.PasswordReset.destroy({ where: { expires_at: { [models.Op.lt]: new Date(Date.now() - 7 * 86400000) } } });
     await models.AnalyticsEvent.destroy({ where: { created_at: { [models.Op.lt]: new Date(Date.now() - 730 * 86400000) } } });
-    return { queuedPosts, newsletterSent, retried, paymentsChecked };
+    return { queuedPosts, newsletterSent, retried, paymentsChecked, bookings };
   } finally { running = false; }
 }
 

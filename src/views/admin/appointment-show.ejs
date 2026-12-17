@@ -1,0 +1,39 @@
+<%- include('../partials/admin/top') %>
+<% const badge = { confirmed: 'badge-green', pending_payment: 'badge-yellow', completed: 'badge-blue', cancelled: 'badge-gray', no_show: 'badge-red' }; %>
+<%- include('../partials/admin/pagehead', { heading: a.name, sub: 'Booking ' + a.reference, back: '/admin/appointments', backLabel: 'Bookings' }) %>
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="card lg:col-span-2">
+    <div class="card-head"><h2><i class="fa-solid fa-calendar-check text-slate-400" aria-hidden="true"></i> Consultation</h2><span class="<%= badge[a.status] %>"><%= a.status.replace('_', ' ') %></span></div>
+    <dl class="grid gap-4 p-5 text-sm sm:grid-cols-2">
+      <div><dt class="text-slate-500">When</dt><dd class="font-medium"><%= when %> <span class="text-slate-500">(<%= o.tz %>)</span></dd></div>
+      <div><dt class="text-slate-500">How</dt><dd class="font-medium"><%= a.mode %></dd></div>
+      <div><dt class="text-slate-500">Topic</dt><dd><%= a.topic %></dd></div>
+      <div><dt class="text-slate-500">Enquiry</dt><dd><% if (a.enquiry) { %><a class="text-blue-600" href="/admin/enquiries/<%= a.enquiry.id %>"><%= a.enquiry.reference %></a><% } else { %>—<% } %></dd></div>
+      <div><dt class="text-slate-500">Email</dt><dd><a class="text-blue-600" href="mailto:<%= a.email %>"><%= a.email %></a></dd></div>
+      <div><dt class="text-slate-500">Phone / WhatsApp</dt><dd><a class="text-blue-600" href="tel:<%= a.phone %>"><%= a.phone %></a><% const wa = String(a.phone || '').replace(/[^\d]/g, ''); if (wa.length > 7) { %> · <a class="text-green-700" href="https://wa.me/<%= wa %>" target="_blank" rel="noopener">WhatsApp</a><% } %></dd></div>
+      <% if (a.paymentRequest) { %><div><dt class="text-slate-500">Consultation fee</dt><dd><%= h.formatMoney(a.paymentRequest.amount, a.paymentRequest.currency) %> · <%= a.paymentRequest.status %></dd></div><% } %>
+      <% if (a.hold_expires_at && a.status === 'pending_payment') { %><div><dt class="text-slate-500">Held until</dt><dd><%= h.formatDateTime(a.hold_expires_at) %></dd></div><% } %>
+      <div class="sm:col-span-2"><dt class="text-slate-500">Client notes</dt><dd class="whitespace-pre-line"><%= a.notes || '—' %></dd></div>
+      <% if (a.cancel_reason) { %><div class="sm:col-span-2"><dt class="text-slate-500">Cancellation reason</dt><dd><%= a.cancel_reason %></dd></div><% } %>
+      <div><dt class="text-slate-500">Booked</dt><dd><%= h.formatDateTime(a.created_at) %></dd></div>
+      <div><dt class="text-slate-500">Reminder</dt><dd><%= a.reminder_sent_at ? 'sent ' + h.formatDateTime(a.reminder_sent_at) : 'not sent yet' %></dd></div>
+    </dl>
+  </div>
+  <div class="space-y-6">
+    <% if (user.can('appointments.manage') && a.status !== 'cancelled') { %>
+    <div class="card card-body space-y-3">
+      <h2 class="font-semibold">Update</h2>
+      <% for (const [act, lbl, icon] of [['completed', 'Mark as completed', 'circle-check'], ['no_show', 'Mark as no-show', 'user-slash'], ['confirmed', 'Mark as confirmed', 'calendar-check']].filter(x => x[0] !== a.status && !(x[0] === 'confirmed' && a.status === 'pending_payment'))) { %>
+      <form method="post" action="/admin/appointments/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="<%= act %>"><button class="btn-secondary w-full justify-center"><i class="fa-solid fa-<%= icon %>" aria-hidden="true"></i> <%= lbl %></button></form>
+      <% } %>
+      <form method="post" action="/admin/appointments/<%= a.id %>/status" class="space-y-2 border-t border-slate-100 pt-3" data-confirm="Cancel this booking and email the client?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="cancel">
+        <label class="label" for="cx">Cancel with a message to the client</label><input id="cx" name="reason" class="input" maxlength="255" placeholder="e.g. Our consultant is unavailable; please pick another time.">
+        <button class="btn-danger w-full justify-center"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i> Cancel booking</button>
+      </form>
+    </div>
+    <% } %>
+    <div class="card card-body text-sm text-slate-600"><p><i class="fa-solid fa-envelope text-slate-400" aria-hidden="true"></i> The client received a confirmation email with a calendar invite and a link to cancel. A reminder goes out <%= o.reminderHours %> hours before.</p></div>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

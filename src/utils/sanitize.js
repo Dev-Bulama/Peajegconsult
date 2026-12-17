@@ -29,6 +29,9 @@ const RICH = {
 };
 
 const sanitizeRich = (html) => sanitizeHtml(String(html || ''), RICH);
-const plain = (s) => sanitizeHtml(String(s === undefined || s === null ? '' : s), { allowedTags: [], allowedAttributes: {} }).trim();
+// Strip all tags. sanitize-html re-encodes & and quotes; views escape on output, so turn those back
+// (never < or >) to avoid double-escaped text such as "Study &amp;amp; Visa". Output stays tag-free.
+const plain = (s) => sanitizeHtml(String(s === undefined || s === null ? '' : s), { allowedTags: [], allowedAttributes: {} })
+  .replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&amp;/g, '&').trim();
 
 module.exports = { sanitizeRich, plain };

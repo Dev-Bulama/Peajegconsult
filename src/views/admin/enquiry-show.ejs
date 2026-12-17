@@ -12,7 +12,7 @@
       </div></div>
     <% if (e.submission && e.submission.form) { %>
     <div class="card"><div class="card-head"><h2>Submitted form: <%= e.submission.form.name %></h2></div><div class="card-body"><dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[200px_1fr]">
-      <% for (const f of e.submission.form.fields.sort((a,b)=>a.sort_order-b.sort_order).filter(f => f.type !== 'heading')) { const v = (e.submission.data || {})[f.name]; %><dt class="font-medium text-slate-500"><%= f.label %></dt><dd><%= Array.isArray(v) ? v.join(', ') : (v === true ? 'Yes' : v === false ? 'No' : (v || '—')) %></dd><% } %>
+      <% for (const f of e.submission.form.fields.sort((a,b)=>a.sort_order-b.sort_order).filter(f => !['heading','step'].includes(f.type))) { const v = (e.submission.data || {})[f.name]; %><dt class="font-medium text-slate-500"><%= f.label %></dt><dd><%= Array.isArray(v) ? v.join(', ') : (v === true ? 'Yes' : v === false ? 'No' : (v || '—')) %></dd><% } %>
       <% if ((e.submission.files || []).length) { %><dt class="font-medium text-slate-500">Documents</dt><dd><% for (const f of e.submission.files) { %><a class="mr-3 text-blue-600 underline" href="/admin/media/<%= f.media_id %>/download"><i class="fa-solid fa-lock" aria-hidden="true"></i> <%= f.name %></a><% } %><p class="help">Private files — only staff with CRM access can download them.</p></dd><% } %>
     </dl></div></div>
     <% } %>
@@ -41,6 +41,11 @@
       <% if (e.last_contacted_at) { %><p class="text-xs text-slate-500">Last contacted <%= h.formatDateTime(e.last_contacted_at) %></p><% } %>
     </form><% } %>
     <% if (history.length) { %><div class="card"><div class="card-head"><h2>Other enquiries from this customer</h2></div><ul class="divide-y divide-slate-100 text-sm"><% for (const o of history) { %><li class="flex justify-between px-5 py-2.5"><a class="font-mono text-xs text-blue-700" href="/admin/enquiries/<%= o.id %>"><%= o.reference %></a><span class="text-xs text-slate-500"><%= h.formatDate(o.created_at) %></span></li><% } %></ul></div><% } %>
+    <% if (appointments.length) { %>
+    <div class="card"><div class="card-head"><h2><i class="fa-solid fa-calendar-check text-slate-400" aria-hidden="true"></i> Consultations</h2></div>
+      <ul class="divide-y divide-slate-100 text-sm"><% for (const ap of appointments) { %><li class="px-4 py-3"><a class="font-medium hover:text-blue-600" href="/admin/appointments/<%= ap.id %>"><%= h.formatDateTime(ap.starts_at) %></a> <span class="<%= { confirmed: 'badge-green', pending_payment: 'badge-yellow', completed: 'badge-blue', cancelled: 'badge-gray', no_show: 'badge-red' }[ap.status] %>"><%= ap.status.replace('_', ' ') %></span><div class="text-xs text-slate-500"><%= ap.mode %> · <%= ap.reference %></div></li><% } %></ul>
+    </div>
+    <% } %>
     <% if (canPay) { const pb = { success: 'badge-green', pending: 'badge-yellow', failed: 'badge-red', abandoned: 'badge-gray', refunded: 'badge-blue', open: 'badge-yellow', paid: 'badge-green', cancelled: 'badge-gray' }; %>
     <div class="card" x-data="{ open: false }"><div class="card-head"><h2><i class="fa-solid fa-credit-card text-slate-400" aria-hidden="true"></i> Payments</h2><% if (user.can('payments.request') && e.customer && e.customer.email) { %><button type="button" class="btn-secondary btn-xs" @click="open = !open"><i class="fa-solid fa-link" aria-hidden="true"></i> Request payment</button><% } %></div>
       <div x-show="open" x-cloak class="border-b border-slate-100 p-4"><%- include('../partials/admin/payment-link-form', { enquiry: e, items: payItems, expiryDays }) %></div>

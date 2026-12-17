@@ -1,0 +1,49 @@
+<% const lines = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+   const L = media[d.image_left], R = media[d.image_right];
+   const t = h.escapeHtml(d.heading || ''); const hl = d.heading_highlight ? h.escapeHtml(d.heading_highlight) : ''; %>
+<div class="pathway-hero">
+  <div class="pathway-bg" aria-hidden="true">
+    <div class="pathway-half left grad-1"><% if (L) { %><%- h.img(L, { size: 'large', alt: '', eager: true }) %><% } %></div>
+    <div class="pathway-half right grad-3"><% if (R) { %><%- h.img(R, { size: 'large', alt: '', eager: true }) %><% } %></div>
+  </div>
+  <div class="pathway-overlay" aria-hidden="true"></div>
+  <div class="container pathway-content">
+    <% if (d.eyebrow) { %><div class="slide-label"><%= d.eyebrow %></div><% } %>
+    <% if (t) { %><h1 class="pathway-title"><%- hl && t.includes(hl) ? t.replace(hl, '<em>' + hl + '</em>') : t %></h1><% } %>
+    <% if (d.subheading) { %><p class="pathway-sub"><%= d.subheading %></p><% } %>
+
+    <div class="pathway-choices">
+      <% for (const side of ['left', 'right']) { if (!d[side + '_title']) continue; %>
+      <a class="pathway-choice" href="<%= h.safeUrl(d[side + '_url'] || '#') %>">
+        <span class="pathway-choice-icon"><%- h.icon(d[side + '_icon'] || 'arrow-right') %></span>
+        <span><strong><%= d[side + '_title'] %></strong><% if (d[side + '_text']) { %><small><%= d[side + '_text'] %></small><% } %></span>
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+      <% } %>
+    </div>
+
+    <% if (d.show_finder !== false) { const fid = 'finder-' + (locals.section && section.id || 'x'); %>
+    <div class="finder" data-tabs>
+      <div class="finder-tabs" role="tablist">
+        <button type="button" role="tab" class="is-active" aria-selected="true" aria-controls="<%= fid %>-1" id="<%= fid %>-t1" data-tab="<%= fid %>-1"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> <%= d.tab1_label || 'Study & Visa' %></button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="<%= fid %>-2" id="<%= fid %>-t2" data-tab="<%= fid %>-2" tabindex="-1"><i class="fa-solid fa-plane" aria-hidden="true"></i> <%= d.tab2_label || 'Travel' %></button>
+      </div>
+      <form id="<%= fid %>-1" role="tabpanel" aria-labelledby="<%= fid %>-t1" class="finder-panel" method="get" action="<%= h.safeUrl(d.tab1_action || '/assessment') %>">
+        <label><span>Destination</span><select name="destination"><option value="">Any destination</option><% for (const dn of (locals.x && x.destinations) || []) { %><option><%= dn.name %></option><% } %><option>Other / not sure yet</option></select></label>
+        <label><span>Study level</span><select name="study_level"><option value="">Choose level</option><% for (const o of lines(d.tab1_levels)) { %><option><%= o %></option><% } %></select></label>
+        <label><span>Start date</span><select name="start_timeline"><option value="">When?</option><% for (const o of lines(d.tab1_starts)) { %><option><%= o %></option><% } %></select></label>
+        <button type="submit" class="btn btn-gold"><%= d.tab1_button || 'Check eligibility' %> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </form>
+      <form id="<%= fid %>-2" role="tabpanel" aria-labelledby="<%= fid %>-t2" class="finder-panel" method="get" action="<%= h.safeUrl(d.tab2_action || '/plan-your-trip') %>" hidden>
+        <label><span>Service</span><select name="travel_service"><option value="">What do you need?</option><% for (const o of lines(d.tab2_services)) { %><option><%= o %></option><% } %></select></label>
+        <label><span>Destination</span><input name="travel_destination" placeholder="City or country" maxlength="100"></label>
+        <label><span>Travel month</span><input type="month" name="travel_month"></label>
+        <button type="submit" class="btn btn-gold"><%= d.tab2_button || 'Request a quote' %> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </form>
+    </div>
+    <% } %>
+    <% if ((d.badges || []).length) { %>
+    <div class="pathway-badges"><% for (const b of d.badges) { const inner = h.iconText(b.text, b.icon || 'circle-check'); %><% if (b.url) { %><a href="<%= h.safeUrl(b.url) %>" <%- h.isExternal(b.url) ? 'target="_blank" rel="noopener"' : '' %>><%- inner %></a><% } else { %><span><%- inner %></span><% } %><% } %></div>
+    <% } %>
+  </div>
+</div>

@@ -65,6 +65,7 @@ async function builder(req, res) {
   const media = await mediaService.byIds(ids.filter(Boolean));
   const mediaMap = Object.fromEntries(Object.values(media).map((m) => [m.id, { id: m.id, url: mediaService.url(m, m.kind === 'image' ? 'thumb' : null), name: m.original_name, kind: m.kind }]));
   const forms = await models.Form.findAll({ attributes: ['slug', 'name'], order: [['name', 'ASC']] });
+  const downloads = await models.Resource.findAll({ attributes: ['slug', 'title'], order: [['title', 'ASC']] });
   const versions = await PageVersion.findAll({ where: { page_id: page.id }, order: [['version_number', 'DESC']], limit: 20, include: [{ model: User, as: 'creator', attributes: ['name'] }] });
   const restrictedTypes = Object.entries(SECTION_TYPES).filter(([, t]) => t.permission && !req.user.can(t.permission)).map(([k]) => k);
   res.render('admin/page-builder', {
@@ -77,6 +78,7 @@ async function builder(req, res) {
       sections: sections.filter((s) => !restrictedTypes.includes(s.type)).map((s) => ({ id: s.id, type: s.type, label: s.label, is_hidden: s.is_hidden, data: s.data || {}, settings: s.settings || {} })),
       hiddenRestricted: sections.filter((s) => restrictedTypes.includes(s.type)).length,
       types: listTypes(req.user.can), styleFields: STYLE_FIELDS, mediaMap, forms: forms.map((f) => [f.slug, f.name]),
+      sources: { forms: forms.map((f) => [f.slug, f.name]), resources: downloads.map((r) => [r.slug, r.title]) },
       versions: versions.map((v) => ({ id: v.id, n: v.version_number, at: v.created_at, by: v.creator ? v.creator.name : null, note: v.note })),
       can: { publish: req.user.can('pages.publish'), delete: req.user.can('pages.delete') },
     },

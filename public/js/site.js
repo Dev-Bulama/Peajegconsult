@@ -38,10 +38,11 @@
   });
 
   // Reveal on scroll + counters
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver;
   const countUp = (el) => {
-    const target = parseFloat(el.dataset.count); if (!Number.isFinite(target)) return;
+    const target = parseFloat(el.dataset.count); if (!Number.isFinite(target) || calm) return; // the final figure is already in the HTML
     const suffix = el.dataset.suffix || ''; const start = performance.now(); const dur = 1600;
-    const step = (t) => { const p = Math.min(1, (t - start) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix; if (p < 1) requestAnimationFrame(step); };
+    const step = (t) => { const p = Math.min(1, (t - start) / dur); const dec = (String(el.dataset.count).split('.')[1] || '').length; el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(dec) + suffix; if (p >= 1) el.textContent = el.dataset.count + suffix; if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
   if ('IntersectionObserver' in window) {
@@ -71,6 +72,50 @@
     form.addEventListener('change', update); update();
   });
 
+  // Multi-step forms (form builder "step" fields): one step at a time, validated before moving on.
+  $$('form.is-multistep').forEach((form) => {
+    const steps = $$('fieldset[data-step]', form);
+    const dots = $$('[data-step-dot]', form);
+    const bar = $('[data-progress]', form);
+    let cur = 0;
+    form.classList.add('js-steps');
+    const show = (i, scroll = true) => {
+      cur = Math.max(0, Math.min(i, steps.length - 1));
+      steps.forEach((st, k) => { st.hidden = k !== cur; });
+      dots.forEach((d, k) => { d.classList.toggle('is-current', k === cur); d.classList.toggle('is-done', k < cur); });
+      if (bar) bar.style.width = `${Math.round(((cur + 1) / steps.length) * 100)}%`;
+      if (scroll && form.getBoundingClientRect().top < 0) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const fieldsOf = (i) => $$('input,select,textarea', steps[i]).filter((el) => !el.disabled && el.type !== 'hidden' && !el.closest('[hidden]'));
+    const stepValid = (i, report = true) => {
+      for (const el of fieldsOf(i)) if (!el.checkValidity()) { if (report) el.reportValidity(); return false; }
+      return true;
+    };
+    form.addEventListener('click', (e) => {
+      if (e.target.closest('[data-next]')) { if (stepValid(cur)) show(cur + 1); } else if (e.target.closest('[data-prev]')) show(cur - 1);
+    });
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && cur < steps.length - 1) { e.preventDefault(); if (stepValid(cur)) show(cur + 1); }
+    });
+    form.showStep = show;
+    form.firstIncompleteStep = () => { for (let k = 0; k < steps.length; k++) if (!stepValid(k, false)) return k; return steps.length - 1; };
+    form.stepOf = (el) => steps.indexOf(el.closest('fieldset[data-step]'));
+    show(0, false);
+  });
+
+  // Pre-fill forms from the address (e.g. /assessment?destination=Malta from the homepage finder).
+  const params = new URLSearchParams(location.search);
+  if ([...params.keys()].length) $$('form.cms-form').forEach((form) => {
+    let filled = false;
+    params.forEach((value, key) => {
+      if (key.startsWith('_') || key.startsWith('utm_')) return;
+      form.querySelectorAll(`[name="${CSS.escape(key)}"]`).forEach((el) => {
+        if (el.type === 'radio' || el.type === 'checkbox') { if (el.value === value) { el.checked = true; filled = true; } } else if (el.tagName === 'SELECT') { if ([...el.options].some((o) => o.value === value)) { el.value = value; filled = true; } } else if (!['file', 'hidden', 'password'].includes(el.type)) { el.value = value.slice(0, 200); filled = true; }
+      });
+    });
+    if (filled) { form.dispatchEvent(new Event('change')); if (form.showStep) form.showStep(form.firstIncompleteStep(), false); }
+  });
+
   // AJAX forms (enquiries, newsletter)
   $$('[data-ajax-form]').forEach((form) => {
     form.addEventListener('submit', async (e) => {
@@ -79,7 +124,7 @@
       $$('.field-error', form).forEach((el) => { el.textContent = ''; });
       $$('.has-error', form).forEach((el) => el.classList.remove('has-error'));
       if (msg) { msg.textContent = ''; msg.className = 'form-msg'; }
-      if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (!form.checkValidity()) { const bad = form.querySelector(':invalid:not(fieldset)'); if (bad && form.showStep) form.showStep(form.stepOf(bad), false); form.reportValidity(); return; }
       const label = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.innerHTML = 'Sending…'; }
       try {
@@ -87,7 +132,11 @@
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
           form.reset();
-          if (msg) { msg.textContent = data.message + (data.reference ? ` (Reference: ${data.reference})` : ''); msg.className = 'form-msg ok'; }
+          if (form.classList.contains('is-multistep')) { form.classList.add('is-done'); $$('fieldset[data-step], .form-progress', form).forEach((el) => { el.hidden = true; }); }
+          if (msg) {
+            msg.textContent = data.message + (data.reference ? ` (Reference: ${data.reference})` : ''); msg.className = 'form-msg ok';
+            if (data.downloadUrl && /^\/resources\/download\/[a-f0-9]{48}$/.test(data.downloadUrl)) { const a = document.createElement('a'); a.href = data.downloadUrl; a.className = 'btn btn-primary'; a.textContent = 'Download now'; msg.append(document.createElement('br'), a); }
+          }
           form.dispatchEvent(new Event('change'));
         } else {
           if (data.details) Object.entries(data.details).forEach(([k, v]) => {
@@ -95,12 +144,50 @@
             if (el) { el.textContent = v; el.closest('.form-group') && el.closest('.form-group').classList.add('has-error'); }
           });
           if (msg) { msg.textContent = data.error || 'Something went wrong. Please try again.'; msg.className = 'form-msg err'; }
+          const bad = form.querySelector('.has-error');
+          if (bad && form.showStep) form.showStep(form.stepOf(bad));
         }
       } catch (err) {
         if (msg) { msg.textContent = 'Network error. Please check your connection and try again.'; msg.className = 'form-msg err'; }
       } finally { if (btn) { btn.disabled = false; btn.innerHTML = label; } }
     });
   });
+
+  // Confirm before destructive public actions (e.g. cancelling a booking)
+  document.addEventListener('submit', (e) => { const f = e.target.closest('form[data-confirm]'); if (f && !window.confirm(f.dataset.confirm)) e.preventDefault(); });
+
+  // Tabs (homepage finder)
+  $$('[data-tabs]').forEach((box) => {
+    const tabs = $$('[data-tab]', box);
+    const select = (t, focus) => {
+      tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; const p = document.getElementById(x.dataset.tab); if (p) p.hidden = !on; });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true); } });
+    });
+  });
+
+  // Booking day picker: show the chosen day's times only
+  $$('[data-day-picker]').forEach((box) => {
+    const panels = $$('[data-day]', box);
+    const update = () => {
+      const day = ($('input[name=_day]:checked', box) || {}).value;
+      panels.forEach((p) => { const on = p.dataset.day === day; p.hidden = !on; if (!on) $$('input', p).forEach((i) => { i.checked = false; }); });
+    };
+    const chosen = $('input[name=slot]:checked', box);
+    if (chosen) { const d = chosen.value.split('T')[0]; const r = $(`input[name=_day][value="${d}"]`, box); if (r) r.checked = true; }
+    box.classList.add('js-days');
+    box.addEventListener('change', (e) => { if (e.target.name === '_day') update(); });
+    const keep = chosen && chosen.value; update(); if (keep) { const c = $(`input[name=slot][value="${keep}"]`, box); if (c) c.checked = true; }
+  });
+
+  // Destination spotlight carousel arrows
+  $$('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
+    const track = b.closest('.container').querySelector('.dest-carousel');
+    if (track) track.scrollBy({ left: Number(b.dataset.scroll) * track.clientWidth * 0.8, behavior: 'smooth' });
+  }));
 
   // Lightbox
   document.addEventListener('click', (e) => {

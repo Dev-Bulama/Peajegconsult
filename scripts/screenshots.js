@@ -11,6 +11,8 @@
  *   PAYSTACK_SECRET_KEY=sk_test_local_mock PAYSTACK_BASE_URL=http://127.0.0.1:3999 node server.js
  * The stand-in only answers initialize/verify on this machine; no real Paystack account is used.
  * ONLY=payments captures just the payment screens, numbered after the existing files.
+ * ONLY=growth captures the website growth features (pathway homepage, finder, multi-step forms,
+ * visa refusal page, booking, free downloads and their admin screens), numbered after the existing files.
  */
 const path = require('path');
 const fs = require('fs');
@@ -21,8 +23,11 @@ const OUT = path.join(__dirname, '..', 'docs', 'screenshots');
 const EMAIL = process.env.ADMIN_EMAIL; const PASSWORD = process.env.ADMIN_PASSWORD;
 fs.mkdirSync(OUT, { recursive: true });
 
-const ONLY_PAYMENTS = process.env.ONLY === 'payments';
-let n = ONLY_PAYMENTS ? fs.readdirSync(OUT).filter((f) => /^\d+-/.test(f) && !/-pay|payment|fees/.test(f)).length : 0;
+const ONLY_GROWTH = process.env.ONLY === 'growth';
+const ONLY_PAYMENTS = process.env.ONLY === 'payments' || ONLY_GROWTH;
+const GROWTH_RE = /growth|booking|book-|download|assessment|trip|appeal|pathway|finder|pillars|builder-steps/;
+if (ONLY_GROWTH) for (const f of fs.readdirSync(OUT)) if (/^\d+-/.test(f) && GROWTH_RE.test(f)) fs.unlinkSync(path.join(OUT, f));
+let n = ONLY_PAYMENTS ? fs.readdirSync(OUT).filter((f) => /^\d+-/.test(f) && (ONLY_GROWTH || !/-pay|payment|fees/.test(f))).length : 0;
 async function settle(page) {
   for (let y = 0; y < 12000; y += 500) { await page.mouse.wheel(0, 500); await page.waitForTimeout(40); }
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -187,7 +192,7 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
   await shot(page, 'process-2fa-setup-qr');
   }
 
-  await paymentShots(browser, ctx, page);
+  if (ONLY_GROWTH) await growthShots(browser, ctx, page); else await paymentShots(browser, ctx, page);
 
   await browser.close();
   await require('../src/models').sequelize.close();
@@ -277,4 +282,104 @@ async function paymentShots(browser, ctx, page) {
   await go(page, '/admin/payments/links'); await shot(page, 'admin-payment-links');
   await go(page, '/admin'); await shot(page, 'admin-dashboard-with-payments', { full: false });
   mock.close();
+}
+
+/* ---------- Website growth features ---------- */
+async function growthShots(browser, ctx, page) {
+  const models = require('../src/models');
+  const settings = require('../src/services/settingsService');
+  const client = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await client.route(/skillychat|tawk\.to|googletagmanager/, (r) => r.abort());
+  const cp = await client.newPage();
+  const view = async (p, sel, name) => { const el = p.locator(sel).first(); await el.scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(500); await shot(p, name, { full: false, scroll: false }); };
+
+  // Homepage: split pathways, finder, trust bar, pillars, destinations, process
+  await go(cp, '/'); await shot(cp, 'public-home-growth');
+  await shot(cp, 'public-home-pathway-hero', { full: false, scroll: false });
+  await cp.click('[data-tab$="-2"]'); await cp.waitForTimeout(300);
+  await shot(cp, 'public-home-finder-travel-tab', { full: false, scroll: false });
+  await cp.click('[data-tab$="-1"]');
+  await cp.locator('.finder-panel select[name=destination]').first().selectOption('Malta');
+  await cp.locator('.finder-panel select[name=study_level]').first().selectOption({ index: 2 });
+  await cp.locator('.finder-panel select[name=start_timeline]').first().selectOption({ index: 3 });
+  await shot(cp, 'process-finder-check-eligibility', { full: false, scroll: false });
+  await cp.locator('.pillar').first().hover(); await view(cp, '.pillars', 'public-home-pillars-hover');
+
+  // Multi-step assessment, started from the finder (answers carried over)
+  await Promise.all([cp.waitForURL(/\/assessment/), cp.locator('.finder-panel button[type=submit]').first().click()]);
+  await cp.waitForLoadState('networkidle');
+  await view(cp, '.cms-form', 'process-assessment-step-1-prefilled');
+  const form = cp.locator('form.is-multistep').first();
+  await form.locator('label.choice:has-text("Study abroad")').click();
+  await form.locator('[data-next]:visible').click(); await cp.waitForTimeout(300);
+  await form.locator('[name=course]').fill('MSc Data Science');
+  await form.locator('[name=qualification]').selectOption({ index: 3 });
+  await form.locator('[name=funding]').selectOption({ index: 1 });
+  await view(cp, '.cms-form', 'process-assessment-step-2');
+  await form.locator('[data-next]:visible').click(); await cp.waitForTimeout(300);
+  await form.locator('label.choice:has-text("Yes") input[name=passport]').check();
+  await form.locator('input[name=previous_refusal][value=Yes]').check();
+  await form.locator('[name=refusal_details]').fill('Czech Republic, 2025: proof of funds was not accepted.');
+  await view(cp, '.cms-form', 'process-assessment-step-3-conditional');
+  await form.locator('[data-next]:visible').click(); await cp.waitForTimeout(300);
+  await form.locator('[name=full_name]').fill('Amaka Test'); await form.locator('[name=mobile]').fill('+234 801 000 0000');
+  await form.locator('[name=email]').fill('amaka.test@example.com'); await form.locator('[name=consent]').check();
+  await view(cp, '.cms-form', 'process-assessment-step-4-details');
+  await form.locator('button[type=submit]').click();
+  await cp.waitForSelector('.form-msg.ok', { timeout: 8000 }).catch(() => {});
+  await view(cp, '.form-msg', 'process-assessment-submitted');
+
+  await go(cp, '/plan-your-trip?travel_service=Family+trip+%2F+graduation+visit'); await shot(cp, 'public-plan-your-trip');
+  await go(cp, '/visa-refusal-appeal'); await shot(cp, 'public-visa-refusal-appeal');
+
+  // Booking: turn it on through the admin, then a client books
+  await go(page, '/admin/settings/booking');
+  const on = page.locator('input[name="booking.enabled"]');
+  if ((await on.inputValue().catch(() => '1')) !== '1') await page.locator('label:has-text("Take consultation bookings")').first().click().catch(() => {});
+  await shot(page, 'admin-settings-consultation-booking');
+  await Promise.all([page.waitForNavigation(), page.locator('form button.btn-primary').first().click()]);
+  await settings.setMany({ 'booking.enabled': true });
+  await go(cp, '/book'); await shot(cp, 'public-book-consultation');
+  await cp.locator('.day-pill').nth(1).click(); await cp.locator('.slot-panel:not([hidden]) .slot').nth(2).click();
+  await cp.fill('#bk-name', 'Amaka Test'); await cp.fill('#bk-email', 'amaka.test@example.com'); await cp.fill('#bk-phone', '+234 801 000 0000');
+  await cp.fill('#bk-notes', 'Master\'s in Malta, September intake.');
+  await shot(cp, 'process-book-filled');
+  await Promise.all([cp.waitForURL(/\/book\/manage\//), cp.click('button:has-text("Confirm my booking")')]);
+  await cp.waitForLoadState('networkidle'); await shot(cp, 'process-book-confirmed');
+
+  // Free downloads: an example guide (placeholder PDF, for screenshots only)
+  const mediaService = require('../src/services/mediaService');
+  const config = require('../src/config');
+  let guide = await models.Resource.findOne({ where: { slug: 'example-visa-document-checklist' } });
+  if (!guide) {
+    const name = `example-checklist-${Date.now()}.pdf`;
+    fs.mkdirSync(config.uploads.privateDir, { recursive: true });
+    fs.writeFileSync(path.join(config.uploads.privateDir, name), '%PDF-1.4\n% placeholder for screenshots\n');
+    const file = await models.Media.create({ filename: name, original_name: 'example-checklist.pdf', title: 'Example checklist', mime_type: 'application/pdf', extension: 'pdf', kind: 'document', size: 40, path: name, visibility: 'private' });
+    const cz = await models.Destination.findOne({ where: { slug: 'czech-republic' } });
+    guide = await models.Resource.create({ title: 'Example: student visa document checklist', slug: 'example-visa-document-checklist', summary: 'Placeholder guide for screenshots. Upload your own checklist before launch.', file_id: file.id, destination_id: cz ? cz.id : null, is_gated: true, button_label: 'Email me the checklist', status: 'published' });
+  }
+  void mediaService;
+  await go(cp, '/resources'); await shot(cp, 'public-free-downloads');
+  await go(cp, `/resources/${guide.slug}`);
+  await cp.fill('.resource-form [name=name]', 'Amaka Test'); await cp.fill('.resource-form [name=email]', 'amaka.test@example.com'); await cp.fill('.resource-form [name=phone]', '+234 801 000 0000');
+  await shot(cp, 'process-download-lead-form');
+  await cp.click('.resource-form button[type=submit]');
+  await cp.waitForSelector('.form-msg.ok', { timeout: 8000 }).catch(() => {});
+  await view(cp, '.resource-form', 'process-download-link-sent');
+  await go(cp, '/destinations/czech-republic'); await shot(cp, 'public-destination-guide-growth');
+  await client.close();
+
+  // Admin
+  await go(page, '/admin/appointments'); await shot(page, 'admin-bookings');
+  const appt = await models.Appointment.findOne({ order: [['id', 'DESC']] });
+  if (appt) { await go(page, `/admin/appointments/${appt.id}`); await shot(page, 'admin-booking-detail'); }
+  await go(page, '/admin/downloads'); await shot(page, 'admin-download-leads');
+  await go(page, '/admin/r/resources'); await shot(page, 'admin-free-downloads');
+  await go(page, `/admin/r/resources/${guide.id}/edit`); await shot(page, 'admin-free-download-edit');
+  const form2 = await models.Form.findOne({ where: { slug: 'study-visa-assessment' } });
+  if (form2) { await go(page, `/admin/forms/${form2.id}/edit`); await shot(page, 'admin-form-builder-steps'); }
+  const home = await models.Page.findOne({ where: { is_homepage: true } });
+  await go(page, `/admin/pages/${home.id}/builder`); await shot(page, 'admin-builder-pathway-hero', { full: false });
+  await go(page, '/admin/settings/resources'); await shot(page, 'admin-settings-free-downloads');
 }

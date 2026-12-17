@@ -4,7 +4,7 @@
 <% for (const r of rows) { %>
   <details class="card"><summary class="card-head cursor-pointer"><span class="font-medium"><%= r.customer ? (r.customer.name || r.customer.email) : 'Visitor' %></span><span class="text-xs text-slate-500"><%= h.formatDateTime(r.created_at) %></span></summary>
   <div class="card-body"><dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[200px_1fr]">
-    <% for (const f of form.fields.filter(f => f.type !== 'heading')) { const v = (r.data || {})[f.name]; %><dt class="font-medium text-slate-500"><%= f.label %></dt><dd><%= Array.isArray(v) ? v.join(', ') : (v === true ? 'Yes' : v === false ? 'No' : (v || '—')) %></dd><% } %>
+    <% for (const f of form.fields.filter(f => !['heading','step'].includes(f.type))) { const v = (r.data || {})[f.name]; %><dt class="font-medium text-slate-500"><%= f.label %></dt><dd><%= Array.isArray(v) ? v.join(', ') : (v === true ? 'Yes' : v === false ? 'No' : (v || '—')) %></dd><% } %>
     <% if ((r.files || []).length) { %><dt class="font-medium text-slate-500">Files</dt><dd><% for (const f of r.files) { %><a class="text-blue-600 underline mr-2" href="/admin/media/<%= f.media_id %>/download"><i class="fa-solid fa-lock" aria-hidden="true"></i> <%= f.name %></a><% } %></dd><% } %>
     <dt class="font-medium text-slate-500">Page</dt><dd class="text-slate-500"><%= r.page_url || '—' %></dd>
   </dl></div></details>

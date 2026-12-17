@@ -43,6 +43,19 @@ async function mediaMapFor(fields, values) {
   return Object.fromEntries(Object.entries(map).map(([id, m]) => [id, { id: m.id, url: mediaService.url(m, 'thumb'), name: m.original_name }]));
 }
 
+/** Fills select options that come from the database (e.g. the consultation fee list). */
+async function resolveOptions(tab) {
+  if (!tab.fields.some((f) => f.optionsSource)) return tab;
+  const fields = [];
+  for (const f of tab.fields) {
+    if (f.optionsSource === 'fees') {
+      const fees = await models.PaymentItem.findAll({ where: { amount_type: 'fixed' }, order: [['sort_order', 'ASC'], ['name', 'ASC']] });
+      fields.push({ ...f, options: [['', 'Free (no fee)'], ...fees.map((x) => [String(x.id), `${x.name} (${require('../../utils/helpers').formatMoney(x.amount, x.currency)})${x.is_active ? '' : ' (inactive)'}`])] });
+    } else fields.push(f);
+  }
+  return { ...tab, fields };
+}
+
 function settingsTab(req) {
   const tabs = Object.entries(SETTINGS_TABS).filter(([, t]) => req.user.can(t.permission));
   if (!tabs.length) throw new ForbiddenError();
@@ -54,7 +67,8 @@ function settingsTab(req) {
 }
 
 async function settingsPage(req, res) {
-  const { key, tab, tabs } = settingsTab(req);
+  const { key, tabs } = settingsTab(req);
+  const tab = await resolveOptions(settingsTab(req).tab);
   const values = { ...(await settings.all()), ...(res.locals.old || {}) };
   const menus = await Menu.findAll({ order: [['name', 'ASC']] });
   res.render('admin/settings', { title: `Settings · ${tab.label}`, tabs, key, tab, values, mediaMap: await mediaMapFor(tab.fields, values), options: {}, menus, base: '/admin/settings', WEEKDAYS, env: envStatus() });
@@ -64,12 +78,14 @@ function envStatus() {
   return {
     mailTransport: config.mail.transport, mailHost: config.mail.host || null, mailFrom: config.mail.from, mailReady: mail.isConfigured(),
     paystackReady: require('../../services/payments/paystack').isConfigured(), paystackMode: require('../../services/payments/paystack').mode(),
+    bookingUrl: `${config.appUrl}/book`,
     webhookUrl: `${config.appUrl}/webhooks/paystack`, callbackUrl: `${config.appUrl}/payments/callback`,
   };
 }
 
 async function saveSettings(req, res) {
-  const { key, tab } = settingsTab(req);
+  const { key } = settingsTab(req);
+  const tab = await resolveOptions(settingsTab(req).tab);
   const values = {};
   for (const f of tab.fields) values[f.name] = parseField(f, req.body[f.name]);
   await settings.setMany(values);

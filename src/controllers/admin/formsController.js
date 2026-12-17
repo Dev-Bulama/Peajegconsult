@@ -76,7 +76,7 @@ async function submissions(req, res) {
   const rows = await FormSubmission.findAll({ where: { form_id: form.id }, order: [['created_at', 'DESC']], limit: pg.perPage, offset: pg.offset, include: [{ model: Customer, as: 'customer' }] });
   if (req.query.format === 'csv' && req.user.can('enquiries.export')) {
     const all = await FormSubmission.findAll({ where: { form_id: form.id }, order: [['created_at', 'DESC']] });
-    const cols = [{ label: 'Submitted', value: (r) => r.created_at }, ...form.fields.filter((f) => f.type !== 'heading').map((f) => ({ label: f.label, value: (r) => { const v = (r.data || {})[f.name]; return Array.isArray(v) ? v.join('; ') : v; } }))];
+    const cols = [{ label: 'Submitted', value: (r) => r.created_at }, ...form.fields.filter((f) => !['heading', 'step'].includes(f.type)).map((f) => ({ label: f.label, value: (r) => { const v = (r.data || {})[f.name]; return Array.isArray(v) ? v.join('; ') : v; } }))];
     await audit.log(req, 'export', 'Form', form.id, `Exported submissions of "${form.name}"`);
     res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', `attachment; filename="${form.slug}-submissions.csv"`);
     return res.send(csv(all, cols));

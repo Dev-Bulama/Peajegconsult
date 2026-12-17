@@ -3,6 +3,7 @@ const { DataTypes, Model, Op } = require('sequelize');
 const sequelize = require('../config/database');
 const schema = require('../db/schema-v1');
 const paymentsSchema = require('../db/schema-003-payments');
+const growthSchema = require('../db/schema-004-growth');
 
 // table name -> model name
 const MODEL_NAMES = {
@@ -17,11 +18,15 @@ const MODEL_NAMES = {
   notifications: 'Notification', script_integrations: 'ScriptIntegration', audit_logs: 'AuditLog',
   analytics_events: 'AnalyticsEvent',
   payment_items: 'PaymentItem', payment_requests: 'PaymentRequest', payments: 'Payment', payment_webhooks: 'PaymentWebhook',
+  resources: 'Resource', resource_downloads: 'ResourceDownload', appointments: 'Appointment',
 };
 
 const db = { sequelize, Op };
 
-for (const [table, attrs] of [...schema(DataTypes), ...paymentsSchema(DataTypes)]) {
+const growth = growthSchema(DataTypes);
+const allTables = [...schema(DataTypes), ...paymentsSchema(DataTypes), ...growth.tables]
+  .map(([table, attrs, opts]) => [table, growth.columns[table] ? { ...attrs, ...growth.columns[table] } : attrs, opts]);
+for (const [table, attrs] of allTables) {
   const modelName = MODEL_NAMES[table];
   const hasUpdated = !!attrs.updated_at;
   const hasCreated = !!attrs.created_at;
@@ -53,7 +58,7 @@ const {
   Role, Permission, RolePermission, User, UserRole, PasswordReset, Media, Menu, MenuItem, Page, PageVersion, PageSection,
   BlogCategory, BlogTag, BlogPost, BlogPostTag, Form, FormField, Service, Destination, DestinationService, Institution,
   Testimonial, TeamMember, Customer, FormSubmission, Enquiry, EnquiryNote, Notification, ScriptIntegration, AuditLog,
-  PaymentItem, PaymentRequest, Payment,
+  PaymentItem, PaymentRequest, Payment, Resource, ResourceDownload, Appointment,
 } = db;
 
 // ── RBAC
@@ -126,6 +131,22 @@ Enquiry.belongsTo(FormSubmission, { foreignKey: 'form_submission_id', as: 'submi
 Enquiry.hasMany(EnquiryNote, { foreignKey: 'enquiry_id', as: 'notes' });
 EnquiryNote.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
 EnquiryNote.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+// ── Growth: downloads and bookings
+Resource.belongsTo(Media, { foreignKey: 'file_id', as: 'file', constraints: false });
+Resource.belongsTo(Media, { foreignKey: 'image_id', as: 'image', constraints: false });
+Resource.belongsTo(Destination, { foreignKey: 'destination_id', as: 'destination' });
+Destination.hasMany(Resource, { foreignKey: 'destination_id', as: 'resources' });
+ResourceDownload.belongsTo(Resource, { foreignKey: 'resource_id', as: 'resource' });
+ResourceDownload.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
+ResourceDownload.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
+Resource.hasMany(ResourceDownload, { foreignKey: 'resource_id', as: 'downloads' });
+Appointment.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
+Appointment.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
+Appointment.belongsTo(Service, { foreignKey: 'service_id', as: 'service' });
+Appointment.belongsTo(PaymentRequest, { foreignKey: 'payment_request_id', as: 'paymentRequest' });
+Enquiry.hasMany(Appointment, { foreignKey: 'enquiry_id', as: 'appointments' });
+Testimonial.belongsTo(Media, { foreignKey: 'proof_image_id', as: 'proofImage', constraints: false });
 
 // ── Payments
 PaymentItem.belongsTo(Service, { foreignKey: 'service_id', as: 'service' });

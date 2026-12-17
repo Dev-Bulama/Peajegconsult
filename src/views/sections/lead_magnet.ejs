@@ -1,0 +1,17 @@
+<% const r = locals.x && x.resource; %>
+<div class="container w-<%= w.width %>">
+<% if (!r) { %>
+  <% if (locals.isPreview) { %><p class="muted">Choose a Free Download for this box (Admin → Free Downloads).</p><% } %>
+<% } else { const img = r.image; %>
+  <div class="lead-magnet">
+    <div class="lead-magnet-cover"><% if (img) { %><%- h.img(img, { size: 'medium', alt: r.title }) %><% } else { %><div class="lead-magnet-doc"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span><%= r.title %></span></div><% } %></div>
+    <div class="lead-magnet-body">
+      <div class="section-label"><%= d.eyebrow || 'Free download' %></div>
+      <h2 class="section-title"><%= d.heading || r.title %></h2>
+      <p class="section-sub"><%= d.subheading || r.summary %></p>
+      <% if ((d.points || []).length) { %><ul class="pillar-points dark"><% for (const p of d.points) { %><li><i class="fa-solid fa-check" aria-hidden="true"></i> <%= p.text %></li><% } %></ul><% } %>
+      <%- include('../partials/public/resource-form', { r, compact: true }) %>
+    </div>
+  </div>
+<% } %>
+</div>

@@ -1,0 +1,13 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <ol class="process-steps n-<%= Math.min((d.steps || []).length || 1, 6) %>">
+  <% (d.steps || []).forEach((st, i) => { %>
+    <li class="process-step">
+      <div class="process-marker"><span class="process-icon"><%- h.icon(st.icon || 'circle') %></span><span class="process-num"><%= i + 1 %></span></div>
+      <h3><%= st.title %></h3>
+      <% if (st.text) { %><p><%= st.text %></p><% } %>
+    </li>
+  <% }) %>
+  </ol>
+  <% if (d.button_label) { %><div class="text-center mt-cta"><%- include('_buttons', { d }) %></div><% } %>
+</div>

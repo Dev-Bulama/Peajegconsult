@@ -144,7 +144,7 @@ Never put the secret key in the admin, in a page or in Git. If it leaks, roll it
 
 ## 9. Scheduled jobs (cron)
 
-The app runs its scheduled jobs every 5 minutes while it is running: emailing scheduled blog posts to subscribers when they go live, sending queued newsletter batches and retrying failed emails. Because a hosting platform may restart or idle an app, also add a cron job as a backup:
+The app runs its scheduled jobs every 5 minutes while it is running: emailing scheduled blog posts to subscribers when they go live, sending queued newsletter batches, retrying failed emails, sending consultation reminders and releasing unpaid booking holds. Because a hosting platform may restart or idle an app, also add a cron job as a backup:
 
 hPanel → **Advanced → Cron Jobs** → *Custom*, every 15 minutes:
 

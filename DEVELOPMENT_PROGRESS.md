@@ -34,6 +34,11 @@
 - [ ] Review the wording of the three blog subscription emails under Email templates
 - [ ] Create the SMTP mailbox in Hostinger and set the SMTP_* variables
 - [ ] Paystack: add the keys to the environment, set the webhook URL, create the fees (amounts are the owner's decision; none were invented), then switch payments on
+- [ ] Booking: decide between website booking (Settings → Consultation booking) and the existing Zcal link; set hours and an optional fee
+- [ ] Upload real PDF checklists under Free Downloads (none were invented) and delete the screenshot example if it was copied over
+- [ ] Fill in destination taglines, visa timelines, costs and appeal information (left empty rather than invented)
+- [ ] Review the copy of /visa-refusal-appeal, /assessment and /plan-your-trip, and the trust-bar figures
+- [ ] Video testimonials and visa photos: only with the client's written consent; add a Google reviews link or widget
 - [ ] Review the service page wording "your first consultation is free" (copied from the live site) if consultation fees will be charged
 
 ### Recommended next steps
@@ -55,3 +60,16 @@
 - [x] Admin payments list (filters, totals, CSV), detail with webhook log, refunds, dashboard stat from real data
 - [x] Permissions payments.view / payments.request / payments.manage; Customer Support can send links but not manage fees
 - [x] 10 automated tests with a fake Paystack (70 total)
+
+## Website growth features (from the Google AI blueprint)
+- [x] Split pathway hero with a tabbed finder (Study & Visa assessment / Flights, Hotels & Tours quote) that pre-fills the next form
+- [x] Verified trust bar (CAC RC 7380488, SCUML verification link, existing figures), expanding service pillars, 4-step process timeline, destination spotlight carousel
+- [x] Multi-step forms (Step field, progress bar, per-step validation, URL pre-fill): study & visa assessment, trip planner, visa refusal case review
+- [x] Pages /assessment, /plan-your-trip and /visa-refusal-appeal (copy built from the existing site's wording and a real testimonial)
+- [x] Country & visa guides: tagline, timeline, costs, appeals, downloads, eligibility check and booking on destination pages
+- [x] Consultation booking with time zones, holds for paid consultations, reminders, client cancel, calendar file and a Bookings screen
+- [x] Free downloads (private PDFs, gated lead capture, expiring links, Download Leads with CSV)
+- [x] Video and proof testimonials, Google reviews link, page-aware WhatsApp message, Study + Travel bundle on the homepage
+- [x] Fixed double-escaped "&" in builder text fields
+- [x] 13 automated tests (83 total); screenshots 89–116
+- The blueprint suggested WordPress/Elementor/Amelia; the same features were built into this CMS instead.

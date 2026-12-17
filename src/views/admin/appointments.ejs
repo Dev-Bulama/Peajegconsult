@@ -1,0 +1,34 @@
+<%- include('../partials/admin/top') %>
+<% const badge = { confirmed: 'badge-green', pending_payment: 'badge-yellow', completed: 'badge-blue', cancelled: 'badge-gray', no_show: 'badge-red' };
+   const label = { confirmed: 'confirmed', pending_payment: 'awaiting payment', completed: 'completed', cancelled: 'cancelled', no_show: 'no-show' }; %>
+<%- include('../partials/admin/pagehead', { heading: 'Consultation bookings', sub: 'Consultations clients booked on the website. Times are shown in ' + o.tz.replace('_', ' ') + ' time.',
+  actions: '<a class="btn-secondary" href="/book" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Booking page</a>' + (user.can('appointments.manage') ? '<a class="btn-secondary" href="/admin/settings/booking"><i class="fa-solid fa-gear" aria-hidden="true"></i> Booking settings</a>' : '') }) %>
+<% if (!o.enabled) { %><div class="mb-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Website booking is switched off<%= o.externalUrl ? ', so "Book a consultation" buttons go to your external booking link' : '' %>. Turn it on in <a class="underline" href="/admin/settings/booking">Settings → Consultation booking</a>.</div><% } %>
+<div class="mb-6 grid gap-4 sm:grid-cols-3">
+  <div class="card card-body"><p class="text-sm text-slate-500">Next 24 hours</p><p class="text-3xl font-bold"><%= counts.today %></p></div>
+  <div class="card card-body"><p class="text-sm text-slate-500">Next 7 days</p><p class="text-3xl font-bold"><%= counts.week %></p></div>
+  <div class="card card-body"><p class="text-sm text-slate-500">Awaiting payment</p><p class="text-3xl font-bold"><%= counts.pending %></p><p class="text-xs text-slate-400">released automatically if unpaid</p></div>
+</div>
+<div class="card">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-3">
+    <nav class="flex gap-1 text-sm"><% for (const [k, l] of [['upcoming', 'Upcoming'], ['past', 'Past'], ['cancelled', 'Cancelled'], ['all', 'All']]) { %><a href="?view=<%= k %>" class="rounded-md px-3 py-1.5 <%= view === k ? 'bg-slate-900 text-white' : 'hover:bg-slate-100' %>"><%= l %></a><% } %></nav>
+    <form class="flex gap-2"><input type="hidden" name="view" value="<%= view %>"><input name="q" value="<%= q %>" class="input max-w-xs" placeholder="Name, email, phone, reference…"><button class="btn-secondary">Search</button></form>
+  </div>
+  <% if (!groups.length) { %><p class="p-10 text-center text-slate-500"><%= view === 'upcoming' ? 'No upcoming consultations.' : 'Nothing here yet.' %></p><% } %>
+  <% for (const g of groups) { %>
+    <h2 class="bg-slate-50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-500"><%= g.day %></h2>
+    <ul class="divide-y divide-slate-100">
+      <% for (const { a, time } of g.items) { %>
+      <li class="flex flex-wrap items-center gap-4 px-4 py-3 text-sm">
+        <div class="w-20 font-semibold text-slate-900"><%= time %></div>
+        <div class="min-w-0 flex-1"><a href="/admin/appointments/<%= a.id %>" class="font-medium hover:text-blue-600"><%= a.name %></a> <span class="<%= badge[a.status] %>"><%= label[a.status] %></span>
+          <div class="text-xs text-slate-500"><i class="fa-solid fa-<%= /whatsapp/i.test(a.mode) ? 'comment' : /video/i.test(a.mode) ? 'video' : /office|visit/i.test(a.mode) ? 'building' : 'phone' %>" aria-hidden="true"></i> <%= a.mode %> · <%= a.topic %> · <%= a.phone %></div></div>
+        <% if (a.enquiry) { %><a class="text-xs text-blue-600" href="/admin/enquiries/<%= a.enquiry.id %>"><%= a.enquiry.reference %></a><% } %>
+        <a class="btn-secondary btn-xs" href="/admin/appointments/<%= a.id %>">Open</a>
+      </li>
+      <% } %>
+    </ul>
+  <% } %>
+  <%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

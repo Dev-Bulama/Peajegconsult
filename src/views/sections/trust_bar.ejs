@@ -1,0 +1,22 @@
+<div class="container w-<%= w.width %>">
+  <div class="trust-bar">
+    <% if ((d.badges || []).length) { %>
+    <div class="trust-badges">
+      <% for (const b of d.badges) { const tag = b.url ? 'a' : 'div'; %>
+      <<%= tag %> class="trust-badge"<% if (b.url) { %> href="<%= h.safeUrl(b.url) %>"<%- h.isExternal(b.url) ? ' target="_blank" rel="noopener"' : '' %><% } %>>
+        <span class="trust-badge-icon"><%- h.icon(b.icon || 'shield-halved') %></span>
+        <span><strong><%= b.title %></strong><% if (b.text) { %><small><%= b.text %><% if (b.url) { %> <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><% } %></small><% } %></span>
+      </<%= tag %>>
+      <% } %>
+    </div>
+    <% } %>
+    <% if ((d.items || []).length) { %>
+    <div class="trust-stats">
+      <% for (const it of d.items) { %>
+      <div class="trust-stat"><strong class="stat-number" data-count="<%= String(it.value).replace(/[^\d.]/g, '') %>" data-suffix="<%= it.suffix %>"><%= it.value %><%= it.suffix %></strong><span><%= it.label %></span></div>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+  <% if (d.note) { %><p class="trust-note"><%= d.note %></p><% } %>
+</div>

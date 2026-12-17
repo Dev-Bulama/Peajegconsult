@@ -1,0 +1,20 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<%- include('_hero', { title: s['resources.page_title'], intro: s['resources.page_intro'], eyebrow: 'Free downloads' }) %>
+<section class="cms-section theme-light" style="padding:4.5rem 0">
+  <div class="container">
+    <% if (!items.length) { %>
+      <div class="pay-empty"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><h2>New guides are on the way</h2><p class="muted">Subscribe to the blog to hear when we publish them, or ask us your question directly.</p><a class="btn btn-primary" href="/contact">Contact us</a></div>
+    <% } else { %>
+    <div class="resource-grid">
+      <% for (const r of items) { %>
+      <a class="resource-card" href="/resources/<%= r.slug %>">
+        <div class="resource-cover"><% if (r.image) { %><%- h.img(r.image, { size: 'medium', alt: '' }) %><% } else { %><div class="lead-magnet-doc small"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></div><% } %>
+          <% if (r.destination && r.destination.country_code) { %><span class="resource-flag"><%- h.flag(r.destination.country_code) %></span><% } %></div>
+        <div class="resource-body"><h3><%= r.title %></h3><% if (r.summary) { %><p><%= h.truncate(r.summary, 140) %></p><% } %><span class="link-arrow"><%= r.is_gated ? 'Get it free' : 'Download' %> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></div>
+      </a>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

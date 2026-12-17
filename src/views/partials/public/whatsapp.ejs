@@ -1,7 +1,13 @@
-<%# Floating WhatsApp button (Settings → Contact). Chat widgets such as Tawk.to are added under Scripts & integrations. %>
+<%# Floating WhatsApp button (Settings → Contact). The message mentions what the visitor is looking at (e.g. "Study in Malta"). %>
 <% const waNumber = String(s['contact.whatsapp'] || '').replace(/[^\d]/g, ''); %>
-<% if (s['contact.whatsapp_button'] && waNumber) { %>
-<a class="wa-float pos-<%= s['contact.whatsapp_position'] === 'left' ? 'left' : 'right' %>" href="https://wa.me/<%= waNumber %>?text=<%= encodeURIComponent(s['contact.whatsapp_message'] || '') %>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+<% if (s['contact.whatsapp_button'] && waNumber) {
+  const suffix = s['seo.title_suffix'] || '';
+  let topic = locals.waTopic || '';
+  if (!topic && typeof currentPath !== 'undefined' && currentPath !== '/' && locals.seo && seo.title && !/^(404|Page not found)/i.test(seo.title)) topic = suffix && seo.title.endsWith(suffix) ? seo.title.slice(0, -suffix.length) : seo.title;
+  topic = String(topic).replace(/\s+[|–-]\s+.*$/, '').trim().slice(0, 120);
+  const tpl = String(s['contact.whatsapp_page_message'] || '');
+  const msg = topic && tpl.includes('{page}') ? tpl.replace('{page}', topic) : (s['contact.whatsapp_message'] || ''); %>
+<a class="wa-float pos-<%= s['contact.whatsapp_position'] === 'left' ? 'left' : 'right' %>" href="https://wa.me/<%= waNumber %>?text=<%= encodeURIComponent(msg) %>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
   <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
 </a>
 <% } %>

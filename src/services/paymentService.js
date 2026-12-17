@@ -136,6 +136,7 @@ async function startCheckout({ item, request, payer: rawPayer, amount, note, enq
 async function afterPaid(payment) {
   const full = await m.Payment.findByPk(payment.id, { include: [{ model: m.Enquiry, as: 'enquiry' }, { model: m.PaymentRequest, as: 'request' }] });
   if (full.request && full.request.status === 'open') await full.request.update({ status: 'paid', paid_at: full.paid_at });
+  if (full.request) await require('./bookingService').onRequestPaid(full.request.id).catch((e) => console.error('[payments] booking update', e.message));
   const amount = formatMoney(full.amount, full.currency);
   if (full.enquiry) {
     await m.EnquiryNote.create({ enquiry_id: full.enquiry.id, type: 'note', body: `Online payment received: ${amount} for "${full.description}" (Paystack reference ${full.reference}).` });

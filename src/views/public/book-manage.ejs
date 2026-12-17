@@ -1,0 +1,44 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<section class="cms-section theme-light" style="padding:5rem 0">
+  <div class="container w-narrow">
+    <div class="pay-status-card book-card">
+      <% if (a.status === 'confirmed') { %>
+        <i class="fa-solid fa-calendar-check ok" aria-hidden="true"></i>
+        <h1><%= booked ? 'You are booked in!' : 'Your consultation is confirmed' %></h1>
+        <p class="lead">We have emailed the details to <strong><%= a.email %></strong>.</p>
+      <% } else if (a.status === 'pending_payment') { %>
+        <i class="fa-solid fa-hourglass-half wait" aria-hidden="true"></i>
+        <h1>Almost done: pay to confirm</h1>
+        <p class="lead">Your time is held until <strong><%= a.hold_expires_at ? new Intl.DateTimeFormat('en-GB', { timeZone: o.tz, hour: 'numeric', minute: '2-digit' }).format(new Date(a.hold_expires_at)) : '' %></strong>.</p>
+      <% } else if (a.status === 'cancelled') { %>
+        <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>
+        <h1><%= cancelled ? 'Your booking has been cancelled' : 'This booking was cancelled' %></h1>
+        <% if (a.cancel_reason) { %><p class="lead"><%= a.cancel_reason %></p><% } %>
+      <% } else { %>
+        <i class="fa-solid fa-circle-check ok" aria-hidden="true"></i>
+        <h1>Thank you for meeting with us</h1>
+      <% } %>
+      <dl class="pay-receipt">
+        <div><dt>When</dt><dd><%= when %> <small>(<%= o.tz.replace('_', ' ') %>)</small></dd></div>
+        <div><dt>How</dt><dd><%= a.mode %></dd></div>
+        <div><dt>Topic</dt><dd><%= a.topic %></dd></div>
+        <div><dt>Reference</dt><dd><code><%= a.reference %></code></dd></div>
+      </dl>
+      <div class="btn-row center">
+        <% if (payUrl) { %><a class="btn btn-primary" href="<%= payUrl %>"><i class="fa-solid fa-lock" aria-hidden="true"></i> Pay and confirm</a><% } %>
+        <% if (a.status === 'confirmed') { %><a class="btn btn-outline-dark" href="/book/manage/<%= a.manage_token %>/calendar.ics"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Add to calendar</a><% } %>
+        <% if (a.status === 'cancelled') { %><a class="btn btn-primary" href="/book">Book another time</a><% } %>
+      </div>
+      <% if (canCancel) { %>
+      <details class="book-cancel">
+        <summary>Need to cancel?</summary>
+        <form method="post" action="/book/manage/<%= a.manage_token %>/cancel" data-confirm="Cancel this consultation?">
+          <label for="cx-reason">Reason (optional)</label><input id="cx-reason" name="reason" maxlength="255">
+          <button type="submit" class="btn btn-outline-dark btn-sm">Cancel my booking</button>
+        </form>
+      </details>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

@@ -1,0 +1,19 @@
+<div class="container w-<%= w.width %>">
+  <%- include('_heading', { d }) %>
+  <div class="pillars cols-<%= Math.min((d.cards || []).length || 1, 3) %>">
+  <% for (const c of (d.cards || [])) { const img = media[c.image]; const pts = String(c.points || '').split('\n').map((x) => x.trim()).filter(Boolean); %>
+    <article class="pillar grad-<%= c.gradient || '1' %>">
+      <% if (img) { %><%- h.img(img, { size: 'large', alt: '', cls: 'pillar-img' }) %><% } %>
+      <div class="pillar-shade" aria-hidden="true"></div>
+      <div class="pillar-body">
+        <span class="pillar-icon"><%- h.icon(c.icon || 'star') %></span>
+        <% if (c.label) { %><div class="pillar-label"><%= c.label %></div><% } %>
+        <h3><%= c.title %></h3>
+        <% if (c.text) { %><p><%= c.text %></p><% } %>
+        <% if (pts.length) { %><ul class="pillar-points"><% for (const p of pts) { %><li><i class="fa-solid fa-check" aria-hidden="true"></i> <%= p %></li><% } %></ul><% } %>
+        <% if (c.button_label) { %><a class="btn btn-gold" href="<%= h.safeUrl(c.button_url || '#') %>"><%= c.button_label %> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><% } %>
+      </div>
+    </article>
+  <% } %>
+  </div>
+</div>

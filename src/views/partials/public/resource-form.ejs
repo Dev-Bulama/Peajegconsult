@@ -1,0 +1,17 @@
+<%# Lead form for a gated Free Download. Locals: r (Resource), compact %>
+<% if (!r.is_gated) { %>
+  <a class="btn btn-primary btn-lg" href="/resources/<%= r.slug %>/file"><i class="fa-solid fa-download" aria-hidden="true"></i> <%= r.button_label || 'Download free' %></a>
+<% } else { %>
+<form class="cms-form resource-form<%= locals.compact ? ' compact' : '' %>" action="/resources/<%= r.slug %>" method="post" data-ajax-form novalidate>
+  <div class="form-grid">
+    <div class="form-group half"><label for="rf-name-<%= r.id %>">Your name <span class="req">*</span></label><input id="rf-name-<%= r.id %>" name="name" required autocomplete="name" maxlength="150"><small class="field-error" data-error-for="name"></small></div>
+    <div class="form-group half"><label for="rf-email-<%= r.id %>">Email address <span class="req">*</span></label><input id="rf-email-<%= r.id %>" type="email" name="email" required autocomplete="email" maxlength="191"><small class="field-error" data-error-for="email"></small></div>
+    <div class="form-group full"><label for="rf-phone-<%= r.id %>">WhatsApp number</label><input id="rf-phone-<%= r.id %>" type="tel" name="phone" autocomplete="tel" placeholder="+234 …" maxlength="40"><small class="field-error" data-error-for="phone"></small></div>
+    <div class="form-group full"><label class="choice consent"><input type="checkbox" name="newsletter" value="1"> <span>Also send me new articles from the blog (you can unsubscribe at any time).</span></label></div>
+  </div>
+  <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" class="btn btn-gold btn-lg"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> <%= r.button_label || 'Email me the free download' %></button>
+  <p class="form-fine">We will email you the download link. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
+  <div class="form-msg" data-form-msg role="status"></div>
+</form>
+<% } %>

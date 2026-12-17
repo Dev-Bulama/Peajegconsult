@@ -54,6 +54,72 @@ const SECTION_TYPES = {
     ],
     defaults: { height: 'lg', autoplay_seconds: 6, show_arrows: true, slides: [{ active: true, label: '', title: 'Your heading here', subtitle: 'Describe your offer in a sentence.', gradient: '1', button_label: 'Contact Us', button_url: '/contact', button_style: 'gold' }] },
   },
+  pathway_hero: {
+    name: 'Split pathway hero + finder', icon: 'signs-post', category: 'Headers',
+    description: 'Full-width hero with two pathways (e.g. Study & Visa / Flights, Hotels & Tours) and a tabbed quick finder that opens the matching multi-step form, already filled in.',
+    fields: [
+      f.text('eyebrow', 'Small label above heading'), f.text('heading', 'Heading'), f.text('heading_highlight', 'Highlighted word(s) in heading (gold)'), f.textarea('subheading', 'Intro text'),
+      f.image('image_left', 'Left background image (e.g. a campus)'), f.image('image_right', 'Right background image (e.g. a destination)'),
+      f.icon('left_icon', 'Left pathway icon'), f.text('left_title', 'Left pathway title'), f.text('left_text', 'Left pathway text'), f.url('left_url', 'Left pathway link'),
+      f.icon('right_icon', 'Right pathway icon'), f.text('right_title', 'Right pathway title'), f.text('right_text', 'Right pathway text'), f.url('right_url', 'Right pathway link'),
+      f.toggle('show_finder', 'Show the quick finder', { default: true }),
+      f.text('tab1_label', 'Tab 1 label'), f.url('tab1_action', 'Tab 1 opens (page with the assessment form)'), f.textarea('tab1_levels', 'Tab 1 study levels (one per line)'), f.textarea('tab1_starts', 'Tab 1 start dates (one per line)'), f.text('tab1_button', 'Tab 1 button'),
+      f.text('tab2_label', 'Tab 2 label'), f.url('tab2_action', 'Tab 2 opens (page with the trip planner form)'), f.textarea('tab2_services', 'Tab 2 service types (one per line)'), f.text('tab2_button', 'Tab 2 button'),
+      f.list('badges', 'Trust badges under the finder', [f.icon('icon', 'Icon'), f.text('text', 'Text'), f.url('url', 'Link (optional)')], { itemLabel: 'text' }),
+    ],
+    defaults: {
+      heading: 'Your trusted gateway to global education & seamless travel', heading_highlight: 'global education', subheading: '',
+      left_icon: 'graduation-cap', left_title: 'Study & Visa Advisory', left_text: 'Admissions, student and work visas, refusal appeals', left_url: '/assessment',
+      right_icon: 'plane-departure', right_title: 'Flights, Hotels & Tours', right_text: 'Flights, hotels, curated packages and airport transfers', right_url: '/plan-your-trip',
+      show_finder: true, tab1_label: 'Study & Visa Assessment', tab1_action: '/assessment', tab1_button: 'Check eligibility',
+      tab1_levels: 'Undergraduate (Bachelor’s)\nPostgraduate (Master’s)\nDoctorate (PhD)\nFoundation / Language course\nNot sure yet',
+      tab1_starts: 'As soon as possible\nWithin 3 months\nIn 3–6 months\nIn 6–12 months\nNot sure yet',
+      tab2_label: 'Flights, Hotels & Tours', tab2_action: '/plan-your-trip', tab2_button: 'Request a quote',
+      tab2_services: 'Flight booking\nHotel reservation\nTour or holiday package\nHoneymoon package\nFamily trip / graduation visit\nAirport pickup\nVisit visa', badges: [],
+    },
+    async resolve(data, { models }) {
+      const destinations = await models.Destination.findAll({ where: { status: 'published' }, attributes: ['name', 'slug', 'country_code'], order: [['sort_order', 'ASC'], ['name', 'ASC']] });
+      return { destinations };
+    },
+  },
+  trust_bar: {
+    name: 'Verified trust bar', icon: 'shield-halved', category: 'Content',
+    description: 'A slim strip with registration/certification badges and key figures, placed right under the hero.',
+    fields: [
+      f.list('badges', 'Badges', [f.icon('icon', 'Icon'), f.text('title', 'Title'), f.text('text', 'Small text'), f.url('url', 'Verification link (optional)')], { itemLabel: 'title' }),
+      f.list('items', 'Figures', [f.text('value', 'Number'), f.text('suffix', 'Suffix (+, %, …)'), f.text('label', 'Label')], { itemLabel: 'label' }),
+      f.text('note', 'Small print under the figures (optional)'),
+    ],
+    defaults: { badges: [], items: [] },
+  },
+  pillars: {
+    name: 'Service pillars (large cards)', icon: 'table-columns', category: 'Content',
+    description: 'Two or three large visual cards that expand on hover, e.g. Education & Migration and Bespoke Travel.',
+    fields: [...heading,
+      f.list('cards', 'Cards', [f.icon('icon', 'Icon'), f.text('label', 'Small label'), f.text('title', 'Title'), f.textarea('text', 'Text'),
+        f.textarea('points', 'Highlights (one per line)'), f.image('image', 'Background image'),
+        f.select('gradient', 'Fallback gradient', [['1', 'Blue → Green'], ['2', 'Navy → Gold'], ['3', 'Green → Blue'], ['4', 'Navy subtle']], { default: '1' }),
+        f.text('button_label', 'Button label'), f.url('button_url', 'Button link')], { itemLabel: 'title' })],
+    defaults: { cards: [{ icon: 'graduation-cap', title: 'Education & Migration', text: '', points: '', gradient: '1' }, { icon: 'plane', title: 'Bespoke Travel', text: '', points: '', gradient: '2' }] },
+  },
+  process_steps: {
+    name: 'Process timeline', icon: 'list-ol', category: 'Content',
+    description: 'Numbered steps showing how working with you goes, as a horizontal timeline (stacked on phones).',
+    fields: [...heading, f.list('steps', 'Steps', [f.icon('icon', 'Icon'), f.text('title', 'Title'), f.textarea('text', 'Description')], { itemLabel: 'title' }), ...button('button', 'Button under steps')],
+    defaults: { heading: 'How it works', steps: [{ icon: 'user-check', title: 'Step one', text: '' }, { icon: 'file-signature', title: 'Step two', text: '' }, { icon: 'plane-departure', title: 'Step three', text: '' }] },
+  },
+  lead_magnet: {
+    name: 'Free download (checklist) box', icon: 'file-arrow-down', category: 'Dynamic',
+    description: 'Offers one of your Free Downloads: visitors leave their name, email and WhatsApp number and get the file by email.',
+    fields: [f.source('resource_slug', 'Download', 'resources'), f.text('eyebrow', 'Small label'), f.text('heading', 'Heading (defaults to the download title)'), f.textarea('subheading', 'Text (defaults to the download summary)'),
+      f.list('points', 'Bullet points (optional)', [f.text('text', 'Text')], { itemLabel: 'text' })],
+    defaults: { eyebrow: 'Free checklist', points: [] },
+    async resolve(data, { models }) {
+      if (!data.resource_slug) return { resource: null };
+      const resource = await models.Resource.findOne({ where: { slug: data.resource_slug, status: 'published' }, include: [{ model: models.Media, as: 'image' }] });
+      return { resource };
+    },
+  },
   page_header: {
     name: 'Page title banner', icon: 'tag', category: 'Headers',
     description: 'Compact banner with page title, intro text and breadcrumbs.',
@@ -119,12 +185,15 @@ const SECTION_TYPES = {
     name: 'Testimonials', icon: 'comments', category: 'Dynamic',
     description: 'Client testimonials managed under Testimonials.',
     fields: [...heading, f.select('show', 'Which testimonials', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(4),
-      f.select('length', 'Text length', [['short', 'Short quote'], ['full', 'Full story']], { default: 'short' }), columnsOpt('2'), ...button('button', 'Button under list')],
+      f.select('length', 'Text length', [['short', 'Short quote'], ['full', 'Full story']], { default: 'short' }), columnsOpt('2'),
+      f.select('style', 'Style', [['cards', 'Quote cards'], ['video', 'Video stories first (testimonials with a video link)']], { default: 'cards' }),
+      f.toggle('google_reviews', 'Show "Read our Google reviews" button (when the link is set in Settings → Social media)', { default: true }), ...button('button', 'Button under list')],
     defaults: { heading: 'What our clients say', show: 'all', limit: 4, length: 'short', columns: '2' },
     async resolve(data, { models }) {
       const where = { status: 'published' };
       if (data.show === 'featured') where.is_featured = true;
-      const testimonials = await models.Testimonial.findAll({ where, order: [['sort_order', 'ASC'], ['id', 'ASC']], limit: Number(data.limit) || 4, include: [{ model: models.Media, as: 'avatar' }] });
+      const order = data.style === 'video' ? [[models.sequelize.literal('video_url IS NULL'), 'ASC'], ['sort_order', 'ASC'], ['id', 'ASC']] : [['sort_order', 'ASC'], ['id', 'ASC']];
+      const testimonials = await models.Testimonial.findAll({ where, order, limit: Number(data.limit) || 4, include: [{ model: models.Media, as: 'avatar' }, { model: models.Media, as: 'proofImage' }] });
       return { testimonials };
     },
   },
@@ -173,7 +242,8 @@ const SECTION_TYPES = {
   destinations: {
     name: 'Destination cards', icon: 'earth-africa', category: 'Dynamic',
     description: 'Country / destination cards managed under Destinations.',
-    fields: [...heading, f.select('show', 'Which destinations', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(8), columnsOpt('4')],
+    fields: [...heading, f.select('show', 'Which destinations', [['all', 'All published'], ['featured', 'Featured only']], { default: 'all' }), limit(8), columnsOpt('4'),
+      f.select('layout', 'Layout', [['grid', 'Grid'], ['carousel', 'Spotlight carousel (swipe/scroll)']], { default: 'grid' }), ...button('button', 'Button under cards')],
     defaults: { heading: 'Popular destinations', show: 'all', limit: 8, columns: '4' },
     async resolve(data, { models }) {
       const where = { status: 'published' };

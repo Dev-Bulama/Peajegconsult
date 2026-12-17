@@ -10,7 +10,7 @@ const config = require('../config');
 
 const { Form, FormField, FormSubmission, Customer, Enquiry, Service, sequelize } = models;
 
-const FIELD_TYPES = ['text', 'email', 'phone', 'textarea', 'select', 'radio', 'checkbox', 'checkboxes', 'date', 'number', 'file', 'country', 'hidden', 'consent', 'heading'];
+const FIELD_TYPES = ['text', 'email', 'phone', 'textarea', 'select', 'radio', 'checkbox', 'checkboxes', 'date', 'number', 'file', 'country', 'hidden', 'consent', 'heading', 'step'];
 const MAPS = ['name', 'email', 'phone', 'country', 'message', 'service', 'destination', 'subject'];
 
 async function getPublicForm(slug) {
@@ -31,7 +31,7 @@ function validate(form, body, files) {
   const values = {};
   const fileFields = [];
   for (const field of form.fields) {
-    if (field.type === 'heading') continue;
+    if (field.type === 'heading' || field.type === 'step') continue;
     if (!conditionMet(field, body)) continue;
     let v = body[field.name];
     const opts = (field.options || []).map(String);
@@ -113,7 +113,7 @@ async function submit(slug, req) {
   });
 
   // Notifications (outside the transaction; failures are recorded in notification history, never lost).
-  const summary = form.fields.filter((f) => f.type !== 'heading' && f.type !== 'hidden').map((f) => {
+  const summary = form.fields.filter((f) => !['heading', 'step', 'hidden'].includes(f.type)).map((f) => {
     const v = values[f.name];
     return `<tr><td style="padding:4px 12px 4px 0;color:#4a5568;vertical-align:top"><strong>${escape(f.label)}</strong></td><td style="padding:4px 0">${escape(Array.isArray(v) ? v.join(', ') : (v === true ? 'Yes' : v === false ? 'No' : v))}</td></tr>`;
   }).join('');
@@ -133,4 +133,4 @@ async function submit(slug, req) {
 
 function escape(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-module.exports = { getPublicForm, validate, submit, FIELD_TYPES, MAPS, conditionMet };
+module.exports = { getPublicForm, validate, submit, FIELD_TYPES, MAPS, conditionMet, nextReference };

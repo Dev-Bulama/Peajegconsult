@@ -63,7 +63,8 @@ async function show(req, res) {
   const paymentLinks = canPay ? await models.PaymentRequest.findAll({ where: { enquiry_id: e.id }, order: [['created_at', 'DESC']], limit: 20 }) : [];
   const payItems = req.user.can('payments.request') ? await models.PaymentItem.findAll({ where: { is_active: true }, order: [['sort_order', 'ASC']] }) : [];
   const expiryDays = await require('../../services/settingsService').get('payments.link_expiry_days', 14);
-  res.render('admin/enquiry-show', { title: `Enquiry ${e.reference}`, e, history, staff, services, STATUS_LABELS, canPay, payments, paymentLinks, payItems, expiryDays });
+  const appointments = req.user.can('appointments.view') ? await models.Appointment.findAll({ where: { enquiry_id: e.id }, order: [['starts_at', 'DESC']], limit: 10 }) : [];
+  res.render('admin/enquiry-show', { title: `Enquiry ${e.reference}`, e, history, staff, services, STATUS_LABELS, canPay, payments, paymentLinks, payItems, expiryDays, appointments });
 }
 
 async function update(req, res) {

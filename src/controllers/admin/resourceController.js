@@ -53,7 +53,7 @@ async function list(req, res) {
 
 async function loadMediaFor(r, record) {
   const ids = [];
-  for (const f of r.fields) if (f.type === 'image' && record && record[f.name]) ids.push(record[f.name]);
+  for (const f of r.fields) if (['image', 'privatefile'].includes(f.type) && record && record[f.name]) ids.push(record[f.name]);
   if (record && record.og_image_id) ids.push(record.og_image_id);
   const map = await mediaService.byIds(ids);
   return Object.fromEntries(Object.entries(map).map(([id, m]) => [id, { id: m.id, url: mediaService.url(m, 'thumb'), name: m.original_name }]));
@@ -97,6 +97,7 @@ async function parse(r, body, record) {
       case 'toggle': v = raw === 'on' || raw === '1' || raw === 'true' || raw === true; break;
       case 'select': { const allowed = f.options.map((o) => String(o[0])); v = allowed.includes(String(raw)) ? String(raw) : (record ? record[f.name] : (f.default !== undefined ? f.default : allowed[0])); if (f.name === 'rating') v = parseInt(v, 10); break; }
       case 'image': case 'relation': v = parseInt(raw, 10) || null; break;
+      case 'privatefile': { v = parseInt(raw, 10) || null; if (v && !(await models.Media.findOne({ where: { id: v, visibility: 'private' } }))) { errors[f.name] = 'Upload the file again.'; v = null; } break; }
       case 'multirelation': relations[f.assoc] = (Array.isArray(raw) ? raw : (raw ? [raw] : [])).map((x) => parseInt(x, 10)).filter(Boolean); continue;
       case 'lines': v = String(raw || '').split('\n').map((x) => plain(x)).filter(Boolean).slice(0, 100); break;
       case 'faqs': {
@@ -167,4 +168,18 @@ async function destroy(req, res) {
   res.redirect(`/admin/r/${r.key}`);
 }
 
-module.exports = { list, form, save, duplicate, destroy };
+/** POST /admin/r/:resource/upload-file: stores a document in PRIVATE storage for a `privatefile` field. */
+async function uploadPrivate(req, res) {
+  const r = resource(req);
+  if (!r.fields.some((f) => f.type === 'privatefile')) throw new NotFoundError();
+  if (!req.file) return res.status(422).json({ ok: false, error: 'No file received.' });
+  try {
+    const m = await mediaService.store(req.file, { userId: req.user.id, visibility: 'private', allowedKinds: ['document'] });
+    await audit.log(req, 'upload', 'Media', m.id, `Uploaded private file ${m.original_name} for ${r.label}`);
+    return res.json({ ok: true, id: m.id, name: m.original_name, size: m.size });
+  } catch (e) {
+    return res.status(422).json({ ok: false, error: e.message || 'This file type is not allowed.' });
+  }
+}
+
+module.exports = { list, form, save, duplicate, destroy, uploadPrivate };

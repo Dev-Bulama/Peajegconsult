@@ -1,0 +1,16 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<%- include('_hero', { title: r.title, intro: r.summary, eyebrow: r.destination ? r.destination.name : 'Free download' }) %>
+<section class="cms-section theme-light" style="padding:4rem 0">
+  <div class="container lead-magnet-page">
+    <div class="lead-magnet">
+      <div class="lead-magnet-cover"><% if (r.image) { %><%- h.img(r.image, { size: 'medium', alt: r.title }) %><% } else { %><div class="lead-magnet-doc"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span><%= r.title %></span></div><% } %></div>
+      <div class="lead-magnet-body">
+        <% if (r.description) { %><div class="prose"><%- r.description %></div><% } %>
+        <% if (!r.file) { %><p class="muted">This guide is being prepared. <a href="/contact">Contact us</a> and we will send it as soon as it is ready.</p>
+        <% } else { %><%- include('../partials/public/resource-form', { r }) %><% } %>
+        <% if (r.destination) { %><p class="muted small"><i class="fa-solid fa-earth-africa" aria-hidden="true"></i> Read our full <a href="/destinations/<%= r.destination.slug %>"><%= r.destination.name %> guide</a>.</p><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

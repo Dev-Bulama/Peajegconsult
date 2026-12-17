@@ -24,13 +24,16 @@ npm test            # = jest --runInBand
 | `newsletter.test.js` | double opt-in (confirm email → confirmed), browser multipart form, invalid/bot/cross-site refused, no duplicates, publishing emails confirmed subscribers once (not pending ones, not again on edit), List-Unsubscribe headers, per-post opt-out, drafts never emailed, scheduled posts emailed by the scheduler, GET-safe unsubscribe + one-click + queued emails cancelled, double opt-in off, admin list/add/CSV/unsubscribe, author has no access |
 | `icons.test.js` | icon helper (Font Awesome names, old emoji mapped, unsafe input rejected), flags from country codes, stored-content conversion, no emoji on any public page, admin screen or the page builder, icon/flag assets served locally |
 | `payments.test.js` | payments off → 503; fixed fee amount set by the server (sent to Paystack in kobo); custom minimum and email checks; callback verifies with Paystack and marks paid once with one receipt email; amount mismatch → failed; webhook bad signature 401, payload alone never marks paid, re-verified event marks paid, duplicates ignored; payment link from an enquiry (emailed, enquiry → Awaiting Payment → In Progress on payment, cannot be paid twice); expired/cancelled links refused, unknown tokens 404; Customer Support sees payments and sends links but cannot manage fees or settings; admin list, detail, fees, settings and CSV |
+| `growth.test.js` | booking slots in the business time zone; free booking → confirmed, CRM enquiry, slot taken, second booking refused, manage page, calendar file, client cancel frees the slot; validation and unknown tokens; paid booking holds the slot, confirmed on payment, unpaid hold released by the scheduler (payment link cancelled); booking off → external link; gated download creates one lead per person, emailed token link, file served `noindex`, expired link 410; open downloads; homepage pathway hero, finder, trust bar, pillars, process (no double-escaped text); 4-step assessment form renders and submits; trip planner and refusal page; WhatsApp page message; Bookings/Downloads permissions; private upload needs CSRF |
 | `seo.test.js` | title/description/canonical/OG/JSON-LD, sitemap lists only published items, robots.txt, friendly 404 without stack traces, security headers, healthz |
 
-Current result: **70 tests, all passing.** The payment tests replace the Paystack HTTP call with a fake, so no keys or network are needed.
+Current result: **83 tests, all passing.** The payment tests replace the Paystack HTTP call with a fake, so no keys or network are needed.
 
 ## Visual / process screenshots
 
 Payment screens: start the app with `PAYSTACK_SECRET_KEY=sk_test_local_mock PAYSTACK_BASE_URL=http://127.0.0.1:3999` (a local stand-in started by the script; no real Paystack account is used) and run `ONLY=payments node scripts/screenshots.js` to capture only them.
+
+Growth features (homepage pathways, finder, multi-step assessment, trip planner, refusal page, booking, free downloads and their admin screens): `ONLY=growth node scripts/screenshots.js` (screenshots 89–116). It creates an example placeholder download, clearly labelled, for the images.
 
 `node scripts/screenshots.js` (requires the app running on `BASE_URL`, default
 `http://localhost:3000`, and an admin login in `ADMIN_EMAIL` / `ADMIN_PASSWORD`)

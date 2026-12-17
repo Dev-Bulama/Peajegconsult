@@ -1,0 +1,22 @@
+<%- include('../partials/admin/top') %>
+<%- include('../partials/admin/pagehead', { heading: 'Download leads', sub: 'Visitors who asked for a free checklist or guide. Each gets an emailed download link; follow up from the CRM.',
+  actions: '<a class="btn-secondary" href="/admin/r/resources"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Manage downloads</a><a class="btn-secondary" href="?' + new URLSearchParams({ q: q || '', resource: query.resource || '', format: 'csv' }).toString() + '"><i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV</a>' }) %>
+<div class="card">
+  <form class="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
+    <input name="q" value="<%= q %>" class="input max-w-xs" placeholder="Name, email, phone…">
+    <select name="resource" class="input w-auto"><option value="">All downloads</option><% for (const r of resources) { %><option value="<%= r.id %>" <%= String(query.resource) === String(r.id) ? 'selected' : '' %>><%= r.title %> (<%= r.download_count %>)</option><% } %></select>
+    <button class="btn-secondary">Filter</button>
+  </form>
+  <table class="table"><thead><tr><th>Visitor</th><th>Download</th><th>Opened</th><th>Blog</th><th>CRM</th><th>Date</th></tr></thead><tbody class="divide-y divide-slate-100">
+  <% for (const d of rows) { const wa = String(d.phone || '').replace(/[^\d]/g, ''); %><tr>
+    <td><div class="font-medium"><%= d.name %></div><div class="text-xs text-slate-500"><%= d.email %><% if (d.phone) { %> · <% if (wa.length > 7) { %><a class="text-green-700" href="https://wa.me/<%= wa %>" target="_blank" rel="noopener"><%= d.phone %></a><% } else { %><%= d.phone %><% } %><% } %></div></td>
+    <td><%= d.resource ? d.resource.title : '—' %></td>
+    <td><%= d.downloads ? d.downloads + '×' : 'not yet' %></td>
+    <td><%- d.newsletter ? '<i class="fa-solid fa-circle-check text-green-600" aria-label="Opted in"></i>' : '—' %></td>
+    <td><% if (d.enquiry) { %><a class="text-blue-600" href="/admin/enquiries/<%= d.enquiry.id %>"><%= d.enquiry.reference %></a><% } else { %>—<% } %></td>
+    <td class="whitespace-nowrap text-xs text-slate-500"><%= h.formatDateTime(d.created_at) %></td></tr><% } %>
+  </tbody></table>
+  <% if (!rows.length) { %><p class="p-10 text-center text-slate-500">No download requests yet. Add a checklist under Free Downloads and place a "Free download" box on a page.</p><% } %>
+  <%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

@@ -118,7 +118,7 @@ async function serviceDetail(req, res) {
   analytics.track(req, 'pageview', { entity_type: 'service', entity_id: service.id });
   const payItems = ctx.s['payments.show_on_services'] && ctx.s['payments.enabled'] && require('../services/payments/paystack').isConfigured()
     ? await models.PaymentItem.findAll({ where: { service_id: service.id, is_active: true }, order: [['sort_order', 'ASC']] }) : [];
-  res.render('public/service', { ...ctx, service, form: fullForm, others, testimonials, crumbs, seo, payItems });
+  res.render('public/service', { ...ctx, service, form: fullForm, others, testimonials, crumbs, seo, payItems, waTopic: service.title });
 }
 
 async function destinationDetail(req, res) {
@@ -129,8 +129,10 @@ async function destinationDetail(req, res) {
   const jsonLd = [breadcrumbLd(crumbs), { '@context': 'https://schema.org', '@type': 'TouristDestination', name: d.name, description: truncate(d.summary || d.description, 300) }];
   const seo = seoFor(ctx, d, { title: `Study & Travel in ${d.name}`, description: truncate(d.summary || d.description, 160), path: `/destinations/${d.slug}`, image: d.ogImage ? mediaService.url(d.ogImage, 'large') : (d.image ? mediaService.url(d.image, 'large') : null), jsonLd });
   const form = await forms.getPublicForm('general-enquiry');
+  const downloads = await models.Resource.findAll({ where: { destination_id: d.id, status: 'published' }, include: [{ model: Media, as: 'image' }, { model: Media, as: 'file' }], order: [['sort_order', 'ASC']], limit: 3 });
+  const hasAssessment = !!(await pageService.findLive({ slug: 'assessment' }));
   analytics.track(req, 'pageview', { entity_type: 'destination', entity_id: d.id });
-  res.render('public/destination', { ...ctx, d, crumbs, seo, form });
+  res.render('public/destination', { ...ctx, d, crumbs, seo, form, downloads, hasAssessment, waTopic: `${d.name}` });
 }
 
 async function destinationIndexFallback(req, res, next) {

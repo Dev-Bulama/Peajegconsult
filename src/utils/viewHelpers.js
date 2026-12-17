@@ -12,6 +12,13 @@ module.exports = {
   flag: icons.flag,
   iconPicker: icons.PICKER,
   mediaUrl: (m, size) => mediaService.url(m, size),
+  /** YouTube (incl. Shorts) / Vimeo link → privacy-friendly embed URL, or null. */
+  videoEmbed(url) {
+    const u = String(url || ''); let m;
+    if ((m = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/))) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}`, vertical: /shorts\//.test(u) };
+    if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return { src: `https://player.vimeo.com/video/${m[1]}`, vertical: false };
+    return null;
+  },
   srcset: (m) => mediaService.srcset(m),
   /** <img> tag for a Media record (or id resolved via a map), lazy + responsive. */
   img(m, { size = 'large', alt = '', cls = '', eager = false, sizes = '100vw', attrs = '' } = {}) {

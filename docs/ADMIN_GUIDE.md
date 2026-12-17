@@ -46,6 +46,29 @@ Each item in these lists has a status, a sort order and a featured flag. Builder
 * **Export CSV** downloads the current filtered list.
 * The statuses are New → Contacted → In Progress → Awaiting Documents → Awaiting Payment → Completed / Cancelled.
 
+## Consultation booking
+
+* **Settings → Consultation booking**: switch on *Take consultation bookings on the website*, set the days and hours, time zone, slot length, how much notice you need, how far ahead people can book, the meeting options (phone, WhatsApp, video), the reminder time and who gets the staff email.
+* **Fee**: leave *Free (no fee)* or choose a fixed fee from Payments → Fees. With a fee, the slot is held (default 60 minutes) while the client pays; unpaid holds are released automatically and the client is told.
+* **Bookings** (CRM menu) lists bookings day by day (Upcoming, Past, Cancelled). Open one to mark it completed or no-show, or cancel it with a reason (the client is emailed). Each booking is also an enquiry with a meeting note.
+* While booking is off, "Book a consultation" buttons go to the external link in Settings → Contact details (e.g. your Zcal page).
+
+## Free downloads (checklists and guides)
+
+* **Content → Free Downloads → Add**: upload the PDF (stored privately, never public), add a title, summary, cover image and optionally a destination. *Ask for name & email first* makes it a lead magnet; switch it off for an open download.
+* Visitors who ask for a gated guide get an emailed link that expires after the days set in **Settings → Free downloads**. A CRM enquiry is created once per person per guide.
+* **CRM → Download Leads** shows who downloaded what, with CSV export.
+* Put a guide on any page with the *Free download box* section; destination pages list their guides automatically.
+
+## Homepage, assessment, trip planner and refusal page
+
+* The homepage starts with the *Split pathway hero*: two big choices (Study & Visa / Flights, Hotels & Tours) and a tabbed finder. The finder sends visitors to `/assessment` or `/plan-your-trip` with their answers filled in.
+* The *Verified trust bar* shows the CAC and SCUML badges and your figures. Only show numbers you can stand behind.
+* `/assessment`, `/plan-your-trip` and `/visa-refusal-appeal` are normal pages with multi-step forms. Edit the steps in **Forms**: a *Step* field starts a new step (its label is the step title, its placeholder the intro text).
+* Destination guides: under **Destinations**, fill in the tagline, *Visa timeline* steps, *Costs* and *Appeals & refusals* to turn a destination page into a full guide.
+* Testimonials can have a YouTube/Vimeo video (vertical Shorts work) or a proof photo; choose the *Video & proof* style on the Testimonials section. Add your Google reviews link under **Settings → Social** to show a "Read our Google reviews" button. A live Google reviews widget can be pasted under **Scripts**.
+* **Settings → Contact details → WhatsApp page message**: `{page}` is replaced with what the visitor is looking at (e.g. "Study Abroad").
+
 ## Online payments (Paystack)
 
 Clients can pay consultation fees, visa assistance fees and other service charges by card, bank transfer, USSD or bank app through Paystack. The money goes straight to your Paystack account; the CMS never sees card details.

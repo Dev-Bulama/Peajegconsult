@@ -1,11 +1,14 @@
 <div class="container w-<%= w.width %>">
   <%- include('_heading', { d }) %>
-  <div class="grid cols-<%= d.columns || 4 %>">
+  <% const carousel = d.layout === 'carousel'; %>
+  <div class="<%= carousel ? 'dest-carousel' : 'grid cols-' + (d.columns || 4) %>"<% if (carousel) { %> tabindex="0" aria-label="Destinations, scroll sideways for more"<% } %>>
   <% for (const dest of (x.destinations || [])) { %>
     <a class="dest-card" href="/destinations/<%= dest.slug %>">
-      <div class="dest-media"><% if (dest.image) { %><%- h.img(dest.image, { size: 'medium' }) %><% } else { %><span class="dest-flag"><%- h.flag(dest.country_code, 'fi-lg') || h.icon('earth-africa') %></span><% } %></div>
-      <div class="dest-body"><h3><% if (dest.image && dest.country_code) { %><%- h.flag(dest.country_code) %> <% } %><%= dest.name %></h3><p><%= h.truncate(dest.summary, 110) %></p><span class="link-arrow">Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></div>
+      <div class="dest-media"><% if (dest.image) { %><%- h.img(dest.image, { size: 'medium' }) %><% } else { %><span class="dest-flag"><%- h.flag(dest.country_code, 'fi-lg') || h.icon('earth-africa') %></span><% } %><% if (dest.tagline) { %><span class="dest-tag"><%= dest.tagline %></span><% } %></div>
+      <div class="dest-body"><h3><% if (dest.image && dest.country_code) { %><%- h.flag(dest.country_code) %> <% } %><%= dest.name %></h3><p><%= h.truncate(dest.summary, 110) %></p><span class="link-arrow">Read the guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></div>
     </a>
   <% } %>
   </div>
+  <% if (carousel && (x.destinations || []).length > 3) { %><div class="carousel-nav"><button type="button" class="carousel-btn" data-scroll="-1" aria-label="Previous destinations"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button type="button" class="carousel-btn" data-scroll="1" aria-label="Next destinations"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div><% } %>
+  <% if (d.button_label) { %><div class="text-center mt-cta"><%- include('_buttons', { d }) %></div><% } %>
 </div>

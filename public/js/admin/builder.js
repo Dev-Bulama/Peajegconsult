@@ -210,7 +210,7 @@
           case 'toggle': return wrap(`<label class="flex items-center justify-between gap-3 cursor-pointer"><span class="text-sm font-medium text-slate-700">${esc(f.label)}</span><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-blue-600" x-model="${model}" @change="changed()"></label>`);
           case 'color': return wrap(`${lbl}<div class="flex gap-2"><input type="color" class="h-9 w-12 rounded border border-slate-300" x-model="${model}" @input="changed()"><input class="input font-mono" x-model="${model}" @input="changed()" placeholder="#0D2B4E"></div>`);
           case 'select': {
-            const opts = f.source === 'forms' ? B.forms : f.options;
+            const opts = f.source ? ((B.sources && B.sources[f.source]) || (f.source === 'forms' ? B.forms : [])) : f.options;
             return wrap(`${lbl}<select class="input" x-model="${model}" @change="changed()">${f.source ? '<option value="">— Choose —</option>' : ''}${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`);
           }
           case 'image': return wrap(`${lbl}<div class="flex items-center gap-2"><template x-if="mediaUrl(${model})"><img :src="mediaUrl(${model})" class="h-14 w-24 rounded object-cover ring-1 ring-slate-200" alt=""></template><span class="text-xs text-slate-500 truncate max-w-[120px]" x-show="${model} && !mediaUrl(${model})" x-text="mediaName(${model}) || 'File #' + ${model}"></span><button type="button" class="btn-secondary btn-xs" @click="pickImage(${objExpr}, '${k}', '${f.accept || 'image'}')" x-text="${model} ? 'Change' : 'Choose'"></button><button type="button" class="btn-ghost btn-xs text-red-600" x-show="${model}" @click="clearImage(${objExpr}, '${k}')">Remove</button></div>`);

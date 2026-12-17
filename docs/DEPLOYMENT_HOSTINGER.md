@@ -45,7 +45,7 @@ Before replacing the live site, download a copy of the current files (hPanel →
 2. Choose **Import Git repository** and connect GitHub, then pick this repository and the branch to deploy. Alternatively, choose **Upload your website files** and upload a ZIP of the project. Leave `node_modules` out of the ZIP.
 3. On the build settings screen, enter:
    - Framework: **Express**
-   - Node version: **22.x** (or 20.x)
+   - Node version: **22.x** (required: some dependencies need Node 22; 18.x and 20.x will not start)
    - Entry file: **server.js**
    - Leave the build command empty (or `npm install`).
 4. Open **Environment variables** and add the values below, copied from `.env.example`. Do **not** upload a `.env` file containing real secrets.

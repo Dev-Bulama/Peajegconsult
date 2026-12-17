@@ -32,7 +32,7 @@ All content from the previous website was migrated: the pages, the six services,
 
 ## Tech stack
 
-- **Node.js 18.18+** (tested on 22), **Express 5**, **EJS**.
+- **Node.js 22+**, **Express 5**, **EJS**.
 - **MySQL 5.7+ / MariaDB 10.4+** through **Sequelize 6**. Versioned migrations and seeders use **Umzug**.
 - **Tailwind CSS** compiled ahead of time (the compiled CSS is committed, so no build step is needed on the server). Alpine.js, SortableJS, TinyMCE 6 and Chart.js are served from `node_modules`, so there are no CDN dependencies for the admin.
 - Supporting libraries: sharp (images), nodemailer (email), helmet, express-rate-limit, sanitize-html, bcryptjs, qrcode, and a built-in RFC 6238 TOTP implementation.

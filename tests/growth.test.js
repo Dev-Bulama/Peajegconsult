@@ -117,6 +117,20 @@ describe('Consultation booking', () => {
     }
   });
 
+  test('website booking offers the Zcal link as an alternative; site links go to /book', async () => {
+    await settings.setMany({ 'contact.booking_url': 'https://zcal.co/example/30min', 'booking.offer_external': true, 'booking.external_label': 'Prefer Zcal? Book there instead' });
+    const r = await request(getApp()).get('/book');
+    expect(r.status).toBe(200);
+    expect(r.text).toContain('href="https://zcal.co/example/30min"');
+    expect(r.text).toContain('Prefer Zcal? Book there instead');
+    const svc = await request(getApp()).get('/services/study-abroad');
+    expect(svc.text).toMatch(/href="\/book\?service=\d+"/);
+    expect(svc.text).toContain('<a href="/book">Book a Consultation</a>');
+    await settings.setMany({ 'booking.offer_external': false });
+    expect((await request(getApp()).get('/book')).text).not.toContain('zcal.co/example');
+    await settings.setMany({ 'booking.offer_external': true });
+  });
+
   test('booking switched off sends visitors to the external booking link', async () => {
     await settings.setMany({ 'booking.enabled': false, 'contact.booking_url': 'https://example.com/book' });
     const r = await request(getApp()).get('/book');

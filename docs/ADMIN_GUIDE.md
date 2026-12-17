@@ -51,7 +51,8 @@ Each item in these lists has a status, a sort order and a featured flag. Builder
 * **Settings → Consultation booking**: switch on *Take consultation bookings on the website*, set the days and hours, time zone, slot length, how much notice you need, how far ahead people can book, the meeting options (phone, WhatsApp, video), the reminder time and who gets the staff email.
 * **Fee**: leave *Free (no fee)* or choose a fixed fee from Payments → Fees. With a fee, the slot is held (default 60 minutes) while the client pays; unpaid holds are released automatically and the client is told.
 * **Bookings** (CRM menu) lists bookings day by day (Upcoming, Past, Cancelled). Open one to mark it completed or no-show, or cancel it with a reason (the client is emailed). Each booking is also an enquiry with a meeting note.
-* While booking is off, "Book a consultation" buttons go to the external link in Settings → Contact details (e.g. your Zcal page).
+* Website booking is **on** by default. Your Zcal link (Settings → Contact details → External booking link) is offered on the booking page as *Other ways to book*; switch that off or change its text in Settings → Consultation booking.
+* If you switch website booking off, every "Book a consultation" button goes straight to the Zcal link instead.
 
 ## Free downloads (checklists and guides)
 

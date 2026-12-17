@@ -75,6 +75,8 @@ async function options() {
     fee: fee && paymentsOn ? fee : null,
     title: s['booking.page_title'], intro: s['booking.page_intro'], notify: s['booking.notify_email'],
     externalUrl: s['contact.booking_url'] || '',
+    offerExternal: s['booking.offer_external'] !== false && !!s['contact.booking_url'],
+    externalLabel: s['booking.external_label'] || 'Book on our online calendar instead',
   };
 }
 

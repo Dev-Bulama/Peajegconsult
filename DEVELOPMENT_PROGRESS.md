@@ -34,7 +34,7 @@
 - [ ] Review the wording of the three blog subscription emails under Email templates
 - [ ] Create the SMTP mailbox in Hostinger and set the SMTP_* variables
 - [ ] Paystack: add the keys to the environment, set the webhook URL, create the fees (amounts are the owner's decision; none were invented), then switch payments on
-- [ ] Booking: decide between website booking (Settings → Consultation booking) and the existing Zcal link; set hours and an optional fee
+- [ ] Booking: website booking is on (Mon–Fri 09:00–17:00 Lagos time, 30 minutes, free) with Zcal offered as an alternative; adjust hours, notice and an optional fee in Settings → Consultation booking
 - [ ] Upload real PDF checklists under Free Downloads (none were invented) and delete the screenshot example if it was copied over
 - [ ] Fill in destination taglines, visa timelines, costs and appeal information (left empty rather than invented)
 - [ ] Review the copy of /visa-refusal-appeal, /assessment and /plan-your-trip, and the trust-bar figures
@@ -71,5 +71,6 @@
 - [x] Free downloads (private PDFs, gated lead capture, expiring links, Download Leads with CSV)
 - [x] Video and proof testimonials, Google reviews link, page-aware WhatsApp message, Study + Travel bundle on the homepage
 - [x] Fixed double-escaped "&" in builder text fields
-- [x] 13 automated tests (83 total); screenshots 89–116
+- [x] Website booking on by default, Zcal kept as an alternative on /book; footer and service pages link to /book
+- [x] 14 automated tests (84 total); screenshots 89–116
 - The blueprint suggested WordPress/Elementor/Amelia; the same features were built into this CMS instead.

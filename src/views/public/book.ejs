@@ -19,6 +19,7 @@
         <legend><span class="book-step">2</span> Choose a day and time <small>(<%= o.tz.replace('_', ' ') %> time)</small></legend>
         <% if (!days.length) { %>
           <p class="muted">There are no free times in the next <%= o.ahead %> days. Please <a href="/contact">contact us</a> and we will find a time.</p>
+          <% if (o.offerExternal) { %><a class="btn btn-outline-dark btn-sm" href="<%= h.safeUrl(o.externalUrl) %>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> <%= o.externalLabel %></a><% } %>
         <% } else { %>
         <div class="day-pills" role="radiogroup" aria-label="Day">
           <% days.forEach((dy, i) => { %><label class="day-pill"><input type="radio" name="_day" value="<%= dy.date %>" <%= i === 0 ? 'checked' : '' %>><span><%= dy.label %><small><%= dy.slots.length %> free</small></span></label><% }) %>
@@ -62,6 +63,9 @@
         <p class="pay-price"><%= h.formatMoney(o.fee.amount, o.fee.currency) %></p>
         <p class="muted small">Paid securely with Paystack. We hold your time for <%= o.hold %> minutes while you pay.</p>
       </div>
+      <% } %>
+      <% if (o.offerExternal) { %>
+      <div class="aside-card"><h3><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Other ways to book</h3><p class="muted small">You can also choose a time on our online calendar.</p><a class="btn btn-outline-dark btn-sm" href="<%= h.safeUrl(o.externalUrl) %>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> <%= o.externalLabel %></a></div>
       <% } %>
       <% const wa = String(s['contact.whatsapp'] || '').replace(/[^\d]/g, ''); if (wa) { %>
       <div class="aside-card"><h3><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Prefer WhatsApp?</h3><p class="muted small">Message us and we will arrange a time with you.</p><a class="btn btn-outline-dark btn-sm" href="https://wa.me/<%= wa %>?text=<%= encodeURIComponent('Hello PEAJEG Consults, I would like to book a consultation.') %>" target="_blank" rel="noopener">Chat on WhatsApp</a></div>

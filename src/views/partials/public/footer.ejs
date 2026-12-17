@@ -24,7 +24,7 @@
         <% if (s['contact.whatsapp']) { %><li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="https://wa.me/<%= s['contact.whatsapp'].replace(/[^\d]/g,'') %>" target="_blank" rel="noopener">WhatsApp <%= s['contact.whatsapp'] %></a></li><% } %>
         <% if (s['contact.address']) { %><li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= s['contact.address'] %></li><% } %>
         <% if (s['contact.hours']) { %><li><i class="fa-solid fa-clock" aria-hidden="true"></i> <%= s['contact.hours'] %></li><% } %>
-        <% if (s['contact.booking_url']) { %><li><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <a href="<%= h.safeUrl(s['contact.booking_url']) %>" target="_blank" rel="noopener">Book a Consultation</a></li><% } %>
+        <% if (s['booking.enabled']) { %><li><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <a href="/book">Book a Consultation</a></li><% } else if (s['contact.booking_url']) { %><li><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> <a href="<%= h.safeUrl(s['contact.booking_url']) %>" target="_blank" rel="noopener">Book a Consultation</a></li><% } %>
         <% if (s['contact.scuml_url']) { %><li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <a href="<%= h.safeUrl(s['contact.scuml_url']) %>" target="_blank" rel="noopener">Verify SCUML Status</a></li><% } %>
       </ul>
       <% if (s['theme.footer_newsletter']) { %>

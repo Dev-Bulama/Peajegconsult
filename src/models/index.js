@@ -2,6 +2,7 @@
 const { DataTypes, Model, Op } = require('sequelize');
 const sequelize = require('../config/database');
 const schema = require('../db/schema-v1');
+const paymentsSchema = require('../db/schema-003-payments');
 
 // table name -> model name
 const MODEL_NAMES = {
@@ -15,11 +16,12 @@ const MODEL_NAMES = {
   enquiry_notes: 'EnquiryNote', newsletter_subscribers: 'NewsletterSubscriber', email_templates: 'EmailTemplate',
   notifications: 'Notification', script_integrations: 'ScriptIntegration', audit_logs: 'AuditLog',
   analytics_events: 'AnalyticsEvent',
+  payment_items: 'PaymentItem', payment_requests: 'PaymentRequest', payments: 'Payment', payment_webhooks: 'PaymentWebhook',
 };
 
 const db = { sequelize, Op };
 
-for (const [table, attrs] of schema(DataTypes)) {
+for (const [table, attrs] of [...schema(DataTypes), ...paymentsSchema(DataTypes)]) {
   const modelName = MODEL_NAMES[table];
   const hasUpdated = !!attrs.updated_at;
   const hasCreated = !!attrs.created_at;
@@ -51,6 +53,7 @@ const {
   Role, Permission, RolePermission, User, UserRole, PasswordReset, Media, Menu, MenuItem, Page, PageVersion, PageSection,
   BlogCategory, BlogTag, BlogPost, BlogPostTag, Form, FormField, Service, Destination, DestinationService, Institution,
   Testimonial, TeamMember, Customer, FormSubmission, Enquiry, EnquiryNote, Notification, ScriptIntegration, AuditLog,
+  PaymentItem, PaymentRequest, Payment,
 } = db;
 
 // ── RBAC
@@ -123,6 +126,22 @@ Enquiry.belongsTo(FormSubmission, { foreignKey: 'form_submission_id', as: 'submi
 Enquiry.hasMany(EnquiryNote, { foreignKey: 'enquiry_id', as: 'notes' });
 EnquiryNote.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
 EnquiryNote.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+// ── Payments
+PaymentItem.belongsTo(Service, { foreignKey: 'service_id', as: 'service' });
+Service.hasMany(PaymentItem, { foreignKey: 'service_id', as: 'paymentItems' });
+PaymentRequest.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
+PaymentRequest.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
+PaymentRequest.belongsTo(PaymentItem, { foreignKey: 'payment_item_id', as: 'item' });
+PaymentRequest.belongsTo(User, { foreignKey: 'created_by', as: 'creator' });
+Enquiry.hasMany(PaymentRequest, { foreignKey: 'enquiry_id', as: 'paymentRequests' });
+Payment.belongsTo(PaymentItem, { foreignKey: 'payment_item_id', as: 'item' });
+Payment.belongsTo(PaymentRequest, { foreignKey: 'payment_request_id', as: 'request' });
+Payment.belongsTo(Enquiry, { foreignKey: 'enquiry_id', as: 'enquiry' });
+Payment.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
+Payment.belongsTo(Service, { foreignKey: 'service_id', as: 'service' });
+Enquiry.hasMany(Payment, { foreignKey: 'enquiry_id', as: 'payments' });
+Customer.hasMany(Payment, { foreignKey: 'customer_id', as: 'payments' });
 
 // ── System
 Notification.belongsTo(User, { foreignKey: 'user_id', as: 'user' });

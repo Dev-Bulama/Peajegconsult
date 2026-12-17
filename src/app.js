@@ -65,6 +65,9 @@ function buildApp() {
   app.use('/vendor/flags', express.static(nm('flag-icons'), staticOpts));
 
 
+  // Payment webhooks need the RAW body for signature checks: mounted before the body parsers and sessions.
+  app.use('/webhooks', require('./routes/webhooks'));
+
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 

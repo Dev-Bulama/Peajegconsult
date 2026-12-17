@@ -16,6 +16,7 @@ const resources = require('../controllers/admin/resourceController');
 const forms = require('../controllers/admin/formsController');
 const enquiries = require('../controllers/admin/enquiriesController');
 const subscribers = require('../controllers/admin/subscribersController');
+const paymentsAdmin = require('../controllers/admin/paymentsController');
 const settings = require('../controllers/admin/settingsController');
 const users = require('../controllers/admin/usersController');
 
@@ -120,6 +121,16 @@ router.get('/enquiries/:id', can('enquiries.view'), enquiries.show);
 router.post('/enquiries/:id', can('enquiries.manage'), enquiries.update);
 router.post('/enquiries/:id/notes', can('enquiries.manage'), enquiries.addNote);
 router.post('/enquiries/:id/delete', can('enquiries.delete'), enquiries.destroy);
+
+/* Online payments (Paystack). Fees are the "fees" resource under /admin/r/fees. */
+router.get('/payments', can('payments.view'), paymentsAdmin.index);
+router.get('/payments/links', can('payments.request', 'payments.view'), paymentsAdmin.requests);
+router.post('/payments/links', can('payments.request'), paymentsAdmin.createRequest);
+router.post('/payments/links/:id/resend', can('payments.request'), paymentsAdmin.resendRequest);
+router.post('/payments/links/:id/cancel', can('payments.request'), paymentsAdmin.cancelRequest);
+router.get('/payments/:id', can('payments.view'), paymentsAdmin.show);
+router.post('/payments/:id/verify', can('payments.view'), paymentsAdmin.verify);
+router.post('/payments/:id/refunded', can('payments.manage'), paymentsAdmin.markRefunded);
 
 /* Blog email subscribers */
 router.get('/subscribers', can('newsletter.manage'), subscribers.index);

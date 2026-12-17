@@ -23,6 +23,11 @@ require a same-origin `Origin`/`Referer`.
 | GET | `/newsletter/confirm/:token` | Double opt-in confirmation link from the email |
 | GET | `/newsletter/unsubscribe/:token` | Shows an "Unsubscribe?" button (opening the link alone changes nothing) |
 | POST | `/newsletter/unsubscribe/:token` | Unsubscribes. Also accepts RFC 8058 one-click (`List-Unsubscribe=One-Click`) from mail providers; the token is the credential |
+| GET | `/pay` | All active fees (503 page when payments are off or Paystack keys are missing) |
+| GET/POST | `/pay/:slug` | Checkout for one fee. POST validates the payer, creates a pending payment and redirects (303) to Paystack |
+| GET/POST | `/pay/r/:token` | Private payment link sent by staff (48-hex token; refused when paid, cancelled or expired) |
+| GET | `/payments/callback?reference=` | Paystack returns the client here; the payment is verified server-side, then redirect to the receipt |
+| GET | `/payments/receipt/:reference` | Receipt (`noindex`; the random reference is the credential) |
 | GET | `/sitemap.xml`, `/robots.txt` | Generated from published content and SEO settings |
 | GET | `/healthz` | `{"ok":true}` liveness check |
 
@@ -30,7 +35,8 @@ require a same-origin `Origin`/`Referer`.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/cron/run?token=CRON_TOKEN` | Runs scheduled jobs (email scheduled blog posts to subscribers once live, send queued newsletter batches, retry failed emails, housekeeping). Token compared in constant time |
+| POST | `/webhooks/paystack` | Paystack webhook. HMAC SHA-512 signature (`x-paystack-signature`) checked against the raw body; `charge.success` is re-verified with the Paystack API before anything is marked paid; `refund.processed` marks refunds; duplicates ignored; every call logged |
+| GET | `/cron/run?token=CRON_TOKEN` | Runs scheduled jobs (re-check pending payments, email scheduled blog posts to subscribers once live, send queued newsletter batches, retry failed emails, housekeeping). Token compared in constant time |
 
 ## Admin (`/admin`)
 
@@ -45,5 +51,6 @@ require a same-origin `Origin`/`Referer`.
 | Forms | `/forms` CRUD [forms.manage], `/forms/:id/submissions` [enquiries.view] |
 | CRM | `GET /enquiries` (filters: status, service, assigned, dates, follow-up, q), `GET /enquiries/export.csv` [enquiries.export], `GET/POST /enquiries/:id`, `POST /enquiries/:id/notes`, `POST /enquiries/:id/delete` [enquiries.delete], `/newsletter` |
 | Blog subscribers | `GET /subscribers` (filters: status, q; `?format=csv`), `POST /subscribers` (add), `POST /subscribers/send-now`, `POST /subscribers/:id/unsubscribe`, `/resend`, `/delete` [newsletter.manage] |
-| Settings | `/settings/:tab` (general, contact, social, seo, newsletter, email), `POST /settings/email/test`, `/appearance/:tab`, `/menus`, `/scripts` (chat widgets & other scripts; `?provider=tawk` pre-fills the form) [scripts.manage] |
+| Payments | `GET /payments` (filters: q, status, from, to; `?format=csv`) [payments.view], `GET /payments/:id`, `POST /payments/:id/verify` [payments.view], `POST /payments/:id/refunded` [payments.manage], `GET/POST /payments/links`, `POST /payments/links/:id/resend`, `/cancel` [payments.request], fees at `/r/fees` [payments.manage] |
+| Settings | `/settings/:tab` (general, contact, social, seo, newsletter, payments, email), `POST /settings/email/test`, `/appearance/:tab`, `/menus`, `/scripts` (chat widgets & other scripts; `?provider=tawk` pre-fills the form) [scripts.manage] |
 | Users | `/users` CRUD [users.manage], `/roles` CRUD [roles.manage], `/profile`, `/profile/password`, `/profile/2fa/{start,confirm,disable}` |

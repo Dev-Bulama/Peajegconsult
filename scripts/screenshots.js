@@ -6,6 +6,11 @@
  * with seeded data. Usage:
  *   BASE_URL=http://localhost:3000 ADMIN_EMAIL=… ADMIN_PASSWORD=… node scripts/screenshots.js
  * Output: docs/screenshots/*.jpg
+ *
+ * Payment screenshots: start the app with a dummy test key and the local Paystack stand-in below,
+ *   PAYSTACK_SECRET_KEY=sk_test_local_mock PAYSTACK_BASE_URL=http://127.0.0.1:3999 node server.js
+ * The stand-in only answers initialize/verify on this machine; no real Paystack account is used.
+ * ONLY=payments captures just the payment screens, numbered after the existing files.
  */
 const path = require('path');
 const fs = require('fs');
@@ -16,7 +21,8 @@ const OUT = path.join(__dirname, '..', 'docs', 'screenshots');
 const EMAIL = process.env.ADMIN_EMAIL; const PASSWORD = process.env.ADMIN_PASSWORD;
 fs.mkdirSync(OUT, { recursive: true });
 
-let n = 0;
+const ONLY_PAYMENTS = process.env.ONLY === 'payments';
+let n = ONLY_PAYMENTS ? fs.readdirSync(OUT).filter((f) => /^\d+-/.test(f) && !/-pay|payment|fees/.test(f)).length : 0;
 async function settle(page) {
   for (let y = 0; y < 12000; y += 500) { await page.mouse.wheel(0, 500); await page.waitForTimeout(40); }
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -38,6 +44,7 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
   await ctx.route(/skillychat|tawk\.to|googletagmanager/, (r) => r.abort());
   const page = await ctx.newPage();
 
+  if (!ONLY_PAYMENTS) {
   /* ---------- Public website ---------- */
   for (const [url, name] of [['/', 'public-home'], ['/about', 'public-about'], ['/services', 'public-services'], ['/services/visa-assistance', 'public-service-detail'],
     ['/testimonials', 'public-testimonials'], ['/contact', 'public-contact'], ['/blog', 'public-blog'], ['/destinations', 'public-destinations'],
@@ -74,12 +81,14 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(OUT, `${String(++n).padStart(2, '0')}-process-contact-form-validation.jpg`), type: 'jpeg', quality: 78 }); console.log('shot: validation');
 
+  }
   /* ---------- Admin ---------- */
-  await go(page, '/admin/login'); await shot(page, 'admin-login', { full: false });
+  await go(page, '/admin/login'); if (!ONLY_PAYMENTS) await shot(page, 'admin-login', { full: false });
   if (!EMAIL || !PASSWORD) { console.log('Set ADMIN_EMAIL / ADMIN_PASSWORD to capture the admin.'); await browser.close(); return; }
   await page.fill('[name=email]', EMAIL); await page.fill('[name=password]', PASSWORD);
   await Promise.all([page.waitForNavigation(), page.click('button:has-text("Sign in")')]);
 
+  if (!ONLY_PAYMENTS) {
   const admin = [
     ['/admin', 'admin-dashboard'], ['/admin/enquiries', 'admin-crm-enquiries'],
   ];
@@ -176,7 +185,96 @@ async function go(page, url) { await page.goto(BASE + url, { waitUntil: 'network
   await go(page, '/admin/profile'); await shot(page, 'admin-profile');
   await Promise.all([page.waitForNavigation(), page.click('form[action="/admin/profile/2fa/start"] button')]);
   await shot(page, 'process-2fa-setup-qr');
+  }
+
+  await paymentShots(browser, ctx, page);
 
   await browser.close();
   await require('../src/models').sequelize.close();
 })().catch((e) => { console.error(e); process.exit(1); });
+
+/* ---------- Process: online payments (Paystack) ---------- */
+async function paymentShots(browser, ctx, page) {
+  const http = require('http');
+  const models = require('../src/models');
+  const mail = require('../src/services/mailService');
+  // Local stand-in for the Paystack API: remembers amounts and approves every transaction.
+  const seen = {};
+  const mock = http.createServer((req, res) => {
+    let body = ''; req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      const send = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
+      if (req.url === '/transaction/initialize') {
+        const b = JSON.parse(body); seen[b.reference] = b;
+        return send({ status: true, data: { authorization_url: `${BASE}/payments/callback?reference=${b.reference}` /* real Paystack checkout page skipped; CSP allows only https or self */, access_code: 'local', reference: b.reference } });
+      }
+      let m = /^\/transaction\/verify\/(.+)$/.exec(req.url);
+      if (m && seen[m[1]]) return send({ status: true, data: { reference: m[1], status: 'success', amount: seen[m[1]].amount, currency: seen[m[1]].currency, channel: 'card', gateway_response: 'Approved', id: Date.now(), paid_at: new Date().toISOString() } });
+      m = /^\/checkout\/(.+)$/.exec(req.url); // the real Paystack page is not shown: go straight back
+      if (m) { res.statusCode = 302; res.setHeader('Location', `${BASE}/payments/callback?reference=${m[1]}`); return res.end(); }
+      return send({ status: false, message: 'not found' });
+    });
+  });
+  await new Promise((r) => mock.listen(3999, '127.0.0.1', r));
+
+  // Turn payments on through the admin, as an owner would.
+  await go(page, '/admin/settings/payments');
+  const on = page.locator('input[name="payments.enabled"]');
+  if ((await on.inputValue()) !== '1') await page.click('label:has-text("Accept online payments with Paystack")');
+  await shot(page, 'admin-settings-online-payments');
+  await Promise.all([page.waitForNavigation(), page.locator('form button.btn-primary').first().click()]);
+
+  // Example fees (amounts are placeholders for the screenshots; the owner sets real ones).
+  const visa = await models.Service.findOne({ where: { slug: 'visa-assistance' } });
+  const [consult] = await models.PaymentItem.findOrCreate({ where: { slug: 'example-consultation-fee' }, defaults: { name: 'Example: consultation fee', description: 'Placeholder fee for screenshots. Replace with your own before launch.', amount_type: 'fixed', amount: 10000, currency: 'NGN', service_id: visa ? visa.id : null, is_active: true, sort_order: 1 } });
+  await models.PaymentItem.findOrCreate({ where: { slug: 'example-visa-assistance-payment' }, defaults: { name: 'Example: visa assistance payment', description: 'Pay an amount agreed with your consultant. Placeholder for screenshots.', amount_type: 'custom', min_amount: 5000, currency: 'NGN', service_id: visa ? visa.id : null, is_active: true, sort_order: 2 } });
+  await go(page, '/admin/r/fees'); await shot(page, 'admin-fees');
+  await go(page, `/admin/r/fees/${consult.id}/edit`); await shot(page, 'admin-fee-edit');
+
+  const client = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await client.route(/skillychat|tawk\.to/, (r) => r.abort());
+  const cp = await client.newPage();
+  await go(cp, '/pay'); await shot(cp, 'public-pay-fees');
+  await go(cp, '/services/visa-assistance');
+  const card = cp.locator('.aside-card:has-text("Pay online")').first();
+  await card.scrollIntoViewIfNeeded().catch(() => {});
+  await cp.waitForTimeout(400); await shot(cp, 'public-service-pay-online', { full: false, scroll: false });
+  await go(cp, '/pay/example-visa-assistance-payment');
+  await cp.fill('[name=name]', 'Amaka Test'); await cp.fill('[name=email]', 'amaka.test@example.com'); await cp.fill('[name=phone]', '+234 801 000 0000');
+  await cp.fill('[name=amount]', '75000'); await cp.fill('[name=note]', 'Czech student visa, first instalment').catch(() => {});
+  await shot(cp, 'process-pay-checkout-filled');
+  await Promise.all([cp.waitForURL(/\/payments\/receipt\//, { timeout: 20000 }), cp.click('button:has-text("Continue to secure payment")')]);
+  await cp.waitForLoadState('networkidle'); await shot(cp, 'process-pay-receipt');
+
+  const emailShot = async (where, name) => {
+    const row = await models.Notification.findOne({ where, order: [['id', 'DESC']] });
+    if (!row) { console.log('no email for', name); return; }
+    const p = await ctx.newPage(); await p.setViewportSize({ width: 760, height: 900 });
+    await p.setContent(`<div style="font:13px Arial;padding:10px 16px;background:#eef1f5;color:#334"><b>To:</b> ${row.recipient}<br><b>Subject:</b> ${row.subject}</div>${await mail.layout(row.body)}`, { waitUntil: 'networkidle' }).catch(() => {});
+    n += 1; await p.screenshot({ path: path.join(OUT, `${String(n).padStart(2, '0')}-${name}.jpg`), fullPage: true, type: 'jpeg', quality: 80 }); console.log('shot:', name);
+    await p.close();
+  };
+  await emailShot({ type: 'payment.receipt' }, 'process-pay-receipt-email');
+
+  // Staff send a payment link from an enquiry; the client pays it.
+  const enq = await models.Enquiry.findOne({ include: [{ model: models.Customer, as: 'customer', required: true }], order: [['id', 'DESC']] });
+  await go(page, `/admin/enquiries/${enq.id}`);
+  await page.click('button:has-text("Request payment")');
+  await page.selectOption('#pl-item', String(consult.id)).catch(() => {});
+  await page.waitForTimeout(400); await shot(page, 'process-enquiry-request-payment');
+  await Promise.all([page.waitForNavigation(), page.click('button:has-text("Create payment link")')]);
+  await shot(page, 'process-enquiry-awaiting-payment');
+  await emailShot({ type: 'payment.request' }, 'process-payment-link-email');
+  const link = await models.PaymentRequest.findOne({ where: { enquiry_id: enq.id }, order: [['id', 'DESC']] });
+  await go(cp, `/pay/r/${link.token}`); await shot(cp, 'process-payment-link-checkout');
+  await Promise.all([cp.waitForURL(/\/payments\/receipt\//, { timeout: 20000 }), cp.click('button:has-text("Continue to secure payment")')]);
+  await go(page, `/admin/enquiries/${enq.id}`); await shot(page, 'process-enquiry-paid-in-progress');
+  await client.close();
+
+  await go(page, '/admin/payments'); await shot(page, 'admin-payments');
+  const paid = await models.Payment.findOne({ where: { status: 'success' }, order: [['id', 'DESC']] });
+  await go(page, `/admin/payments/${paid.id}`); await shot(page, 'admin-payment-detail');
+  await go(page, '/admin/payments/links'); await shot(page, 'admin-payment-links');
+  await go(page, '/admin'); await shot(page, 'admin-dashboard-with-payments', { full: false });
+  mock.close();
+}

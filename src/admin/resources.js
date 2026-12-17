@@ -96,6 +96,30 @@ module.exports = {
       STATUS, FEATURED, ORDER,
     ],
   },
+  fees: {
+    model: 'PaymentItem', label: 'Payment Fees', singular: 'Fee', permission: 'payments.manage', icon: 'tags',
+    description: 'Fees clients can pay online at /pay, e.g. a consultation fee or a visa assistance fee. Link a fee to a service to show "Pay online" on that service page.',
+    titleField: 'name', slugFrom: 'name', search: ['name', 'description'], order: [['sort_order', 'ASC'], ['name', 'ASC']],
+    publicUrl: (r) => `/pay/${r.slug}`,
+    columns: [['name', 'Fee'], ['amount', 'Amount'], ['is_active', 'Status'], ['sort_order', 'Order']],
+    fields: [
+      { name: 'name', label: 'Fee name', type: 'text', required: true, placeholder: 'Consultation fee' },
+      { name: 'slug', label: 'URL slug', type: 'slug', help: 'The payment page address: /pay/<slug>. Leave blank to generate from the name.' },
+      { name: 'description', label: 'What the client is paying for', type: 'textarea', rows: 3 },
+      { name: 'amount_type', label: 'Price', type: 'select', options: [['fixed', 'Fixed amount'], ['custom', 'Client enters the amount they were quoted']], default: 'fixed', group: 'side' },
+      { name: 'amount', label: 'Amount (₦)', type: 'money', group: 'side', help: 'Required for a fixed amount.' },
+      { name: 'min_amount', label: 'Minimum amount (₦)', type: 'money', group: 'side', help: 'Only used when the client enters the amount.' },
+      { name: 'service_id', label: 'Related service', type: 'relation', model: 'Service', labelField: 'title', group: 'side' },
+      { name: 'button_label', label: 'Button label', type: 'text', placeholder: 'Pay now', group: 'side' },
+      { name: 'is_active', label: 'Show on the website', type: 'toggle', default: true, group: 'side' },
+      ORDER,
+    ],
+    validate(data, errors) {
+      if (data.amount_type === 'fixed' && !(Number(data.amount) >= 100)) errors.amount = 'Enter the fee amount (at least ₦100).';
+      if (data.amount_type === 'custom') data.amount = null;
+      data.currency = 'NGN';
+    },
+  },
   faqs: {
     model: 'Faq', label: 'FAQs', singular: 'FAQ', permission: 'testimonials.manage', icon: 'circle-question',
     titleField: 'question', search: ['question', 'answer', 'category'], order: [['category', 'ASC'], ['sort_order', 'ASC']],

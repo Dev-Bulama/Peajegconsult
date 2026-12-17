@@ -4,6 +4,7 @@ const multer = require('multer');
 const { rateLimit } = require('express-rate-limit');
 const config = require('../config');
 const c = require('../controllers/publicController');
+const pay = require('../controllers/paymentsController');
 const sameOrigin = require('../middleware/sameOrigin');
 
 const router = express.Router();
@@ -33,6 +34,15 @@ router.get('/newsletter/confirm/:token', limiter(30), c.confirmSubscription);
 router.get('/newsletter/unsubscribe/:token', limiter(30), c.unsubscribePage);
 // No same-origin check: one-click unsubscribe is POSTed by the recipient's mail provider. The secret token authorises it.
 router.post('/newsletter/unsubscribe/:token', limiter(30), c.unsubscribe);
+
+// Online payments (Paystack). Checkout forms are same-origin POSTs; the amount is decided on the server.
+router.get('/pay', pay.index);
+router.get('/pay/r/:token', limiter(60), pay.requestCheckout);
+router.post('/pay/r/:token', limiter(15), sameOrigin, pay.startRequest);
+router.get('/pay/:slug', pay.itemCheckout);
+router.post('/pay/:slug', limiter(15), sameOrigin, pay.startItem);
+router.get('/payments/callback', limiter(60), pay.callback);
+router.get('/payments/receipt/:reference', limiter(60), pay.receipt);
 
 router.post('/page-unlock/:slug', limiter(20), sameOrigin, c.unlockPage);
 router.get('/:slug', c.page);

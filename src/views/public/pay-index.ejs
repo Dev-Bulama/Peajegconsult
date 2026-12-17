@@ -1,0 +1,25 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<%- include('_hero', { title: s['payments.page_title'], intro: s['payments.page_intro'], eyebrow: 'Secure online payment' }) %>
+<section class="cms-section theme-light" style="padding:4.5rem 0">
+  <div class="container">
+    <% if (!items.length) { %>
+      <div class="pay-empty"><i class="fa-solid fa-credit-card" aria-hidden="true"></i><h2>No online payments are listed yet</h2><p class="muted">If our team has sent you a payment link, please use that link. Otherwise, contact us and we will tell you how to pay.</p><a class="btn btn-primary" href="/contact">Contact us</a></div>
+    <% } else { %>
+    <div class="pay-grid">
+      <% for (const it of items) { %>
+      <article class="pay-card">
+        <div class="pay-card-icon"><%- h.icon((it.service && it.service.icon) || 'receipt') %></div>
+        <h3><%= it.name %></h3>
+        <% if (it.description) { %><p><%= it.description %></p><% } %>
+        <div class="pay-card-foot">
+          <div class="pay-price"><% if (it.amount_type === 'fixed') { %><%= h.formatMoney(it.amount, it.currency) %><% } else { %><span>Amount as quoted</span><% if (Number(it.min_amount) > 0) { %><small>Minimum <%= h.formatMoney(it.min_amount, it.currency) %></small><% } %><% } %></div>
+          <a class="btn btn-primary" href="/pay/<%= it.slug %>"><%= it.button_label || 'Pay now' %> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </article>
+      <% } %>
+    </div>
+    <% } %>
+    <%- include('_pay-trust') %>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

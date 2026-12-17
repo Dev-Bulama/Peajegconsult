@@ -116,6 +116,7 @@ async function parse(r, body, record) {
     const base = plain(body.slug) || data[r.slugFrom] || (record && record[r.slugFrom]) || 'item';
     data.slug = await uniqueSlug(r.Model, base, record ? record.id : null);
   }
+  if (r.validate) r.validate(data, errors);
   if (Object.keys(errors).length) throw new ValidationError('Please correct the highlighted fields.', errors);
   return { data, relations };
 }

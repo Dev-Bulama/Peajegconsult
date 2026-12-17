@@ -125,6 +125,17 @@ Check:
 - Hostinger mailboxes have a daily sending limit that depends on your plan. New-article emails are sent in batches (40 every 5 minutes by default) to stay within it. If your list grows large, lower the batch size or use a transactional email service (any SMTP provider works through the `SMTP_*` variables).
 - **Live chat**: create an account with a chat provider (Tawk.to, Tidio, Crisp …), copy its widget code and paste it in **Admin → Scripts & Chat Widgets**. The SkillyChat widget from the old website is already there and can be switched off.
 
+### Online payments (Paystack)
+
+1. Create or sign in to your Paystack account and finish business verification so you can take live payments.
+2. In hPanel → your Node.js app → **Environment variables**, add `PAYSTACK_SECRET_KEY` (starts with `sk_live_` or `sk_test_`) and `PAYSTACK_PUBLIC_KEY`, then restart the app. Start with the **test** keys, make a test payment with a Paystack test card, then switch to the live keys.
+3. In Paystack → *Settings → API Keys & Webhooks*, set the **Webhook URL** to `https://your-domain/webhooks/paystack` (also shown in **Admin → Settings → Online payments**). The callback URL is set automatically for each payment, so you do not need to enter it.
+4. `APP_URL` must be your real `https://` domain, because Paystack sends clients back to it.
+5. Add fees in **Admin → Fees** and switch payments on in **Admin → Settings → Online payments**.
+6. The cron job (step 9) also re-checks payments whose client never came back from Paystack.
+
+Never put the secret key in the admin, in a page or in Git. If it leaks, roll it in the Paystack dashboard and update the environment variable.
+
 ## 8. Email
 
 - **Admin → Settings → Email → Send a test email**. If it fails, re-check the SMTP_* variables. **Admin → Notifications → Email log** shows the exact error.

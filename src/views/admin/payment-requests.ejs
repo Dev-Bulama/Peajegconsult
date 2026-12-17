@@ -1,0 +1,30 @@
+<%- include('../partials/admin/top') %>
+<% const badge = { open: 'badge-yellow', paid: 'badge-green', cancelled: 'badge-gray' }; %>
+<%- include('../partials/admin/pagehead', { heading: 'Payment links', sub: 'Send a client a secure link to pay a specific amount, e.g. a visa assistance fee you quoted.', back: '/admin/payments', backLabel: 'Payments' }) %>
+<% if (!env.configured || !env.enabled) { %><div class="mb-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Clients cannot pay links until Paystack is connected and online payments are turned on in <a class="underline" href="/admin/settings/payments">Payment settings</a>.</div><% } %>
+<div class="grid gap-6 xl:grid-cols-[1fr_380px]">
+  <div class="card">
+    <div class="flex gap-2 border-b border-slate-100 p-3"><% for (const [st, label] of [['', 'All'], ['open', 'Open'], ['paid', 'Paid'], ['cancelled', 'Cancelled']]) { %><a class="tab <%= (query.status || '') === st ? 'active' : '' %>" href="?status=<%= st %>"><%= label %></a><% } %></div>
+    <table class="table"><thead><tr><th>Client</th><th>For</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">
+    <% for (const r of rows) { const expired = r.status === 'open' && r.expires_at && new Date(r.expires_at) < new Date(); %><tr>
+      <td><div class="font-medium"><%= r.name || r.email %></div><div class="text-xs text-slate-500"><%= r.email %><% if (r.enquiry) { %> · <a class="text-blue-600" href="/admin/enquiries/<%= r.enquiry.id %>"><%= r.enquiry.reference %></a><% } %></div></td>
+      <td><div><%= r.description %></div><div class="text-xs text-slate-500">Sent <%= h.formatDate(r.created_at) %><% if (r.creator) { %> by <%= r.creator.name %><% } %></div></td>
+      <td class="whitespace-nowrap font-semibold"><%= h.formatMoney(r.amount, r.currency) %></td>
+      <td><span class="<%= expired ? 'badge-red' : badge[r.status] %>"><%= expired ? 'expired' : r.status %></span><% if (r.status === 'open' && !expired) { %><div class="text-xs text-slate-400">until <%= h.formatDate(r.expires_at) %></div><% } %></td>
+      <td class="whitespace-nowrap text-right">
+        <% if (r.status === 'open') { %>
+          <button type="button" class="btn-ghost btn-xs" title="Copy link" onclick="navigator.clipboard.writeText('<%= linkUrl(r) %>'); this.innerHTML='<i class=&quot;fa-solid fa-check&quot;></i>'"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
+          <% if (user.can('payments.request')) { %><form class="inline" method="post" action="/admin/payments/links/<%= r.id %>/resend"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs"><%= expired ? 'Renew & resend' : 'Resend' %></button></form>
+          <form class="inline" method="post" action="/admin/payments/links/<%= r.id %>/cancel" data-confirm="Cancel this payment link? The client will no longer be able to pay it."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs text-red-600">Cancel</button></form><% } %>
+        <% } %></td></tr><% } %>
+    </tbody></table>
+    <% if (!rows.length) { %><p class="p-10 text-center text-slate-500">No payment links yet.</p><% } %>
+    <%- include('../partials/admin/pager', { pg }) %>
+  </div>
+  <% if (user.can('payments.request')) { %>
+  <div class="card card-body h-fit"><h2 class="mb-3">Send a payment link</h2>
+    <%- include('../partials/admin/payment-link-form', { enquiry, items, expiryDays }) %>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/admin/bottom') %>

@@ -46,6 +46,35 @@ Each item in these lists has a status, a sort order and a featured flag. Builder
 * **Export CSV** downloads the current filtered list.
 * The statuses are New → Contacted → In Progress → Awaiting Documents → Awaiting Payment → Completed / Cancelled.
 
+## Online payments (Paystack)
+
+Clients can pay consultation fees, visa assistance fees and other service charges by card, bank transfer, USSD or bank app through Paystack. The money goes straight to your Paystack account; the CMS never sees card details.
+
+**Set up (once)**
+1. Your developer or host adds `PAYSTACK_SECRET_KEY` and `PAYSTACK_PUBLIC_KEY` to the app's environment variables (see the deployment guide). Keys are never typed into the admin.
+2. In the Paystack dashboard (*Settings → API Keys & Webhooks*), set the **Webhook URL** shown under **Admin → Settings → Online payments**.
+3. **Admin → Fees**: add what clients can pay for. For each fee choose:
+   * **Fixed amount**: the client pays exactly this, for example a consultation fee.
+   * **Customer enters the amount**: for instalments or quoted amounts, with a minimum. Clients add a note (for example their enquiry reference).
+   * Optionally link the fee to a service, so a *Pay online* box appears on that service page.
+4. **Admin → Settings → Online payments**: switch payments on, set the page title and introduction, optional payment terms (clients must tick them), who receives payment alerts, and how long payment links stay valid.
+
+The public page is **/pay**. Each fee also has its own page, `/pay/<fee-slug>`, which you can link from menus, buttons or WhatsApp.
+
+**Payment links for a client**
+* Open an enquiry and click **Request payment** (or use **Payments → Payment Links**). Choose a fee or type an amount and a description. The client is emailed a private link with your amount filled in.
+* While a link is unpaid, the enquiry moves to *Awaiting Payment*. When the client pays, the link is marked paid, a note is added to the enquiry and it moves to *In Progress*.
+* Links expire after the number of days in settings. You can resend (this renews an expired link) or cancel an open link.
+
+**Checking payments**
+* **Payments** lists every attempt with status *Paid, Pending, Failed, Abandoned* or *Refunded*, with search, date and status filters, totals and CSV export. Open one to see the payer, the Paystack channel and transaction id, and the webhook history.
+* A payment is only marked paid after the CMS checks it directly with Paystack and the amount and currency match. A mismatch is marked *Failed* and staff are alerted.
+* If a client closed the page before returning, the payment is checked again automatically every few minutes, or click **Check with Paystack**.
+* Refunds are made in the Paystack dashboard. Paystack tells the CMS, or you can click **Mark as refunded** and add a note.
+* The client gets an emailed receipt and a printable receipt page. Staff get an email and an in-app notification.
+
+**Who can do what**: Administrators manage fees and payment settings. Customer Support can see payments and send payment links, but cannot change fees. Content Editors and Blog Authors cannot see payments.
+
 ## Blog email subscriptions
 
 Visitors can subscribe to get new blog articles by email. The subscribe box appears on the blog page, under every article and in the footer. You can also place a *Blog subscription box* section on any page with the page builder.

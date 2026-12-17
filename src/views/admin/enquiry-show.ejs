@@ -41,6 +41,17 @@
       <% if (e.last_contacted_at) { %><p class="text-xs text-slate-500">Last contacted <%= h.formatDateTime(e.last_contacted_at) %></p><% } %>
     </form><% } %>
     <% if (history.length) { %><div class="card"><div class="card-head"><h2>Other enquiries from this customer</h2></div><ul class="divide-y divide-slate-100 text-sm"><% for (const o of history) { %><li class="flex justify-between px-5 py-2.5"><a class="font-mono text-xs text-blue-700" href="/admin/enquiries/<%= o.id %>"><%= o.reference %></a><span class="text-xs text-slate-500"><%= h.formatDate(o.created_at) %></span></li><% } %></ul></div><% } %>
+    <% if (canPay) { const pb = { success: 'badge-green', pending: 'badge-yellow', failed: 'badge-red', abandoned: 'badge-gray', refunded: 'badge-blue', open: 'badge-yellow', paid: 'badge-green', cancelled: 'badge-gray' }; %>
+    <div class="card" x-data="{ open: false }"><div class="card-head"><h2><i class="fa-solid fa-credit-card text-slate-400" aria-hidden="true"></i> Payments</h2><% if (user.can('payments.request') && e.customer && e.customer.email) { %><button type="button" class="btn-secondary btn-xs" @click="open = !open"><i class="fa-solid fa-link" aria-hidden="true"></i> Request payment</button><% } %></div>
+      <div x-show="open" x-cloak class="border-b border-slate-100 p-4"><%- include('../partials/admin/payment-link-form', { enquiry: e, items: payItems, expiryDays }) %></div>
+      <% if (!payments.length && !paymentLinks.length) { %><p class="p-4 text-sm text-slate-500">No payments for this enquiry yet.</p><% } %>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <% for (const p of payments) { %><li class="flex items-center justify-between gap-2 px-4 py-3"><div><a class="font-medium hover:text-blue-600" href="/admin/payments/<%= p.id %>"><%= h.formatMoney(p.amount, p.currency) %></a> <span class="<%= pb[p.status] %>"><%= p.status === 'success' ? 'paid' : p.status %></span><div class="text-xs text-slate-500"><%= p.description %> · <%= h.formatDate(p.paid_at || p.created_at) %></div></div></li><% } %>
+        <% for (const r of paymentLinks.filter((x) => x.status !== 'paid')) { %><li class="flex items-center justify-between gap-2 px-4 py-3"><div><span class="font-medium"><%= h.formatMoney(r.amount, r.currency) %></span> <span class="<%= pb[r.status] %>">link <%= r.status %></span><div class="text-xs text-slate-500"><%= r.description %><% if (r.status === 'open') { %> · expires <%= h.formatDate(r.expires_at) %><% } %></div></div>
+          <% if (r.status === 'open' && user.can('payments.request')) { %><form method="post" action="/admin/payments/links/<%= r.id %>/resend"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost btn-xs">Resend</button></form><% } %></li><% } %>
+      </ul>
+    </div>
+    <% } %>
     <% if (user.can('enquiries.delete')) { %><form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry and its notes?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost w-full text-red-600"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete enquiry</button></form><% } %>
   </div>
 </div>

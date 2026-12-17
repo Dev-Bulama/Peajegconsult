@@ -41,6 +41,11 @@ const config = {
     from: process.env.MAIL_FROM || 'PEAJEG Consults <info@peajegconsults.com>',
     transport: process.env.MAIL_TRANSPORT || 'smtp', // smtp | json (testing) | log
   },
+  paystack: {
+    secretKey: process.env.PAYSTACK_SECRET_KEY || '',
+    publicKey: process.env.PAYSTACK_PUBLIC_KEY || '',
+    baseUrl: (process.env.PAYSTACK_BASE_URL || 'https://api.paystack.co').replace(/\/$/, ''),
+  },
   cronToken: process.env.CRON_TOKEN || '',
   enableInternalScheduler: bool(process.env.ENABLE_INTERNAL_SCHEDULER, env !== 'test'),
 };

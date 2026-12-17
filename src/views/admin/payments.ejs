@@ -1,0 +1,32 @@
+<%- include('../partials/admin/top') %>
+<% const badge = { success: 'badge-green', pending: 'badge-yellow', failed: 'badge-red', abandoned: 'badge-gray', refunded: 'badge-blue' }; const qs = new URLSearchParams({ status: query.status || '', q: q || '', from: query.from || '', to: query.to || '' }).toString(); %>
+<%- include('../partials/admin/pagehead', { heading: 'Payments', sub: 'Online payments made through Paystack for fees and payment links.', actions: (user.can('payments.request') ? '<a class="btn-primary" href="/admin/payments/links"><i class="fa-solid fa-link" aria-hidden="true"></i> Send a payment link</a>' : '') + (user.can('payments.manage') ? '<a class="btn-secondary" href="/admin/r/fees"><i class="fa-solid fa-tags" aria-hidden="true"></i> Fees</a><a class="btn-secondary" href="/admin/settings/payments"><i class="fa-solid fa-gear" aria-hidden="true"></i> Payment settings</a>' : '') + `<a class="btn-secondary" href="?${qs}&format=csv"><i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV</a>` }) %>
+<% if (!env.configured) { %><div class="mb-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Paystack is not connected yet. Add <code>PAYSTACK_SECRET_KEY</code> in hPanel → Node.js → Environment variables and restart the app. <a class="underline" href="/admin/settings/payments">Setup steps</a></div>
+<% } else if (!env.enabled) { %><div class="mb-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Online payments are switched off, so clients cannot pay yet. Turn them on in <a class="underline" href="/admin/settings/payments">Payment settings</a>.</div>
+<% } else if (env.mode !== 'live') { %><div class="mb-4 rounded-lg bg-blue-50 p-4 text-sm text-blue-900 ring-1 ring-blue-200"><i class="fa-solid fa-flask" aria-hidden="true"></i> Paystack is in <b>test mode</b>: no real money is charged. Switch to your live secret key when you are ready.</div><% } %>
+<div class="mb-6 grid gap-4 sm:grid-cols-4">
+  <div class="card card-body"><p class="text-sm text-slate-500">Received (30 days)</p><p class="text-3xl font-bold"><%= h.formatMoney(stats.total) %></p><p class="text-xs text-slate-400"><%= stats.count %> successful payment<%= stats.count === 1 ? '' : 's' %></p></div>
+  <a href="?status=pending" class="card card-body"><p class="text-sm text-slate-500">Pending</p><p class="text-3xl font-bold"><%= stats.pending %></p><p class="text-xs text-slate-400">checked with Paystack automatically</p></a>
+  <a href="/admin/payments/links?status=open" class="card card-body"><p class="text-sm text-slate-500">Open payment links</p><p class="text-3xl font-bold"><%= stats.openLinks %></p><p class="text-xs text-slate-400">sent, not yet paid</p></a>
+  <div class="card card-body"><p class="text-sm text-slate-500">Paid in this view</p><p class="text-3xl font-bold"><%= h.formatMoney(totalPaid) %></p><p class="text-xs text-slate-400">matches the filters below</p></div>
+</div>
+<div class="card">
+  <form class="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
+    <input name="q" value="<%= q %>" class="input max-w-xs" placeholder="Reference, name, email…">
+    <select name="status" class="input w-auto"><option value="">All statuses</option><% for (const st of ['success','pending','failed','abandoned','refunded']) { %><option value="<%= st %>" <%= query.status === st ? 'selected' : '' %>><%= st === 'success' ? 'paid' : st %></option><% } %></select>
+    <input type="date" name="from" value="<%= query.from || '' %>" class="input w-auto" aria-label="From"><input type="date" name="to" value="<%= query.to || '' %>" class="input w-auto" aria-label="To">
+    <button class="btn-secondary">Filter</button>
+  </form>
+  <table class="table"><thead><tr><th>Payer</th><th>Payment for</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody class="divide-y divide-slate-100">
+  <% for (const p of rows) { %><tr>
+    <td><div class="font-medium"><%= p.payer_name || '—' %></div><div class="text-xs text-slate-500"><%= p.payer_email %></div></td>
+    <td><div><%= p.description %></div><div class="text-xs text-slate-500"><code><%= p.reference %></code><% if (p.enquiry) { %> · <a class="text-blue-600" href="/admin/enquiries/<%= p.enquiry.id %>"><%= p.enquiry.reference %></a><% } %></div></td>
+    <td class="whitespace-nowrap font-semibold"><%= h.formatMoney(p.amount, p.currency) %></td>
+    <td><span class="<%= badge[p.status] %>"><%= p.status === 'success' ? 'paid' : p.status %></span></td>
+    <td class="whitespace-nowrap text-xs text-slate-500"><%= h.formatDateTime(p.paid_at || p.created_at) %></td>
+    <td class="text-right"><a class="btn-secondary btn-xs" href="/admin/payments/<%= p.id %>">View</a></td></tr><% } %>
+  </tbody></table>
+  <% if (!rows.length) { %><p class="p-10 text-center text-slate-500"><%= q || query.status || query.from || query.to ? 'No payments match these filters.' : 'No payments yet. Once clients pay a fee or a payment link, it appears here.' %></p><% } %>
+  <%- include('../partials/admin/pager', { pg }) %>
+</div>
+<%- include('../partials/admin/bottom') %>

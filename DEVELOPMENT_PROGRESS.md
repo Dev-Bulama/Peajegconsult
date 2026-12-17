@@ -33,6 +33,8 @@
 - [ ] Choose a live-chat provider (or keep SkillyChat) and paste its widget code under Scripts & Chat Widgets
 - [ ] Review the wording of the three blog subscription emails under Email templates
 - [ ] Create the SMTP mailbox in Hostinger and set the SMTP_* variables
+- [ ] Paystack: add the keys to the environment, set the webhook URL, create the fees (amounts are the owner's decision; none were invented), then switch payments on
+- [ ] Review the service page wording "your first consultation is free" (copied from the live site) if consultation fees will be charged
 
 ### Recommended next steps
 - Point a staging subdomain at the app, run the acceptance checklist, then switch the main domain
@@ -44,3 +46,12 @@
 - [x] No emoji anywhere in the admin, public site or page builder; editors pick icons by Font Awesome name with a live preview.
 - [x] Seeder 006 converts content saved with emoji (sections, versions, services, settings, menus, forms, emails) on `npm run setup`.
 - [x] `tests/icons.test.js` fails if an emoji appears on a public page or admin screen.
+
+## Online payments (Paystack)
+- [x] Fees (fixed or client-entered with a minimum, optionally linked to a service), public `/pay` pages and a *Pay online* box on service pages
+- [x] Payment links from an enquiry or the Payment Links screen, emailed to the client; expiry, resend, cancel
+- [x] Server-side verification (amount + currency must match), signed webhook (HMAC SHA-512) with re-verification and duplicate protection, scheduler re-checks unfinished payments
+- [x] Paid → enquiry note, Awaiting Payment → In Progress, receipt email and printable receipt, staff email + in-app notification
+- [x] Admin payments list (filters, totals, CSV), detail with webhook log, refunds, dashboard stat from real data
+- [x] Permissions payments.view / payments.request / payments.manage; Customer Support can send links but not manage fees
+- [x] 10 automated tests with a fake Paystack (70 total)

@@ -1,0 +1,50 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<% const title = item ? item.name : request.description; const err = (k) => errors[k] ? `<small class="field-error">${h.escapeHtml(errors[k])}</small>` : ''; %>
+<%- include('_hero', { title, intro: item ? (item.description || '') : 'Payment request from ' + s['site.name'], eyebrow: 'Secure online payment' }) %>
+<section class="cms-section theme-light" style="padding:4.5rem 0">
+  <div class="container detail-grid">
+    <div class="detail-main">
+      <% if (closed) { %>
+        <div class="pay-status-card"><i class="fa-solid <%= request.status === 'paid' ? 'fa-circle-check ok' : 'fa-circle-xmark' %>" aria-hidden="true"></i>
+          <h2><%= request.status === 'paid' ? 'This payment has been made' : 'This payment link is no longer active' %></h2>
+          <p class="muted"><%= request.status === 'paid' ? 'Thank you. A receipt was emailed when the payment was confirmed.' : 'It may have expired or been cancelled. Please contact us for a new link.' %></p>
+          <a class="btn btn-primary" href="/contact">Contact us</a></div>
+      <% } else { %>
+      <h2>Your details</h2>
+      <p class="muted">Your receipt is sent to this email address. You will then be taken to Paystack to pay.</p>
+      <% if (error) { %><div class="form-msg err" role="alert"><%= error %></div><% } %>
+      <form class="cms-form" method="post" action="<%= action %>" novalidate>
+        <div class="form-grid">
+          <div class="form-group full <%= errors.name ? 'has-error' : '' %>"><label for="p-name">Full name <span class="req">*</span></label><input id="p-name" name="name" value="<%= values.name || '' %>" autocomplete="name" required><%- err('name') %></div>
+          <div class="form-group half <%= errors.email ? 'has-error' : '' %>"><label for="p-email">Email address <span class="req">*</span></label><input id="p-email" type="email" name="email" value="<%= values.email || '' %>" autocomplete="email" required><%- err('email') %></div>
+          <div class="form-group half <%= errors.phone ? 'has-error' : '' %>"><label for="p-phone">Phone number</label><input id="p-phone" type="tel" name="phone" value="<%= values.phone || '' %>" autocomplete="tel"><%- err('phone') %></div>
+          <% if (item && item.amount_type === 'custom') { %>
+          <div class="form-group half <%= errors.amount ? 'has-error' : '' %>"><label for="p-amount">Amount to pay (<%= item.currency %>) <span class="req">*</span></label><input id="p-amount" name="amount" inputmode="decimal" value="<%= values.amount || '' %>" placeholder="As quoted by our consultant" required><% if (Number(item.min_amount) > 0) { %><small class="help">Minimum <%= h.formatMoney(item.min_amount, item.currency) %></small><% } %><%- err('amount') %></div>
+          <% } %>
+          <% if (item) { %>
+          <div class="form-group half"><label for="p-ref">Enquiry reference (optional)</label><input id="p-ref" name="enquiry_ref" value="<%= values.enquiry_ref || '' %>" placeholder="e.g. PEA-261215-1CC49A"><small class="help">From your enquiry confirmation email, so we can match your payment.</small></div>
+          <div class="form-group full"><label for="p-note">Note for our team (optional)</label><textarea id="p-note" name="note" rows="3"><%= values.note || '' %></textarea></div>
+          <% } %>
+          <% if (item && s['payments.terms']) { %>
+          <div class="form-group full <%= errors.agree ? 'has-error' : '' %>"><label class="choice consent"><input type="checkbox" name="agree" value="1" <%= values.agree ? 'checked' : '' %>> <span>I have read the payment terms below.</span></label><%- err('agree') %></div>
+          <% } %>
+        </div>
+        <input type="text" name="_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-lock" aria-hidden="true"></i> Continue to secure payment</button>
+      </form>
+      <% if (s['payments.terms']) { %><div class="pay-terms"><h3>Payment terms</h3><p><%= s['payments.terms'] %></p></div><% } %>
+      <% } %>
+    </div>
+    <aside>
+      <div class="aside-card pay-summary">
+        <h3>Order summary</h3>
+        <div class="pay-line"><span><%= title %></span><strong><% if (request) { %><%= h.formatMoney(request.amount, request.currency) %><% } else if (item.amount_type === 'fixed') { %><%= h.formatMoney(item.amount, item.currency) %><% } else { %>As quoted<% } %></strong></div>
+        <% if (item && item.service) { %><p class="muted small">Service: <a href="/services/<%= item.service.slug %>"><%= item.service.title %></a></p><% } %>
+        <% if (request && request.expires_at && !closed) { %><p class="muted small">This link expires on <%= h.formatDate(request.expires_at) %>.</p><% } %>
+        <div class="pay-line total"><span>Total</span><strong><% if (request) { %><%= h.formatMoney(request.amount, request.currency) %><% } else if (item.amount_type === 'fixed') { %><%= h.formatMoney(item.amount, item.currency) %><% } else { %>—<% } %></strong></div>
+      </div>
+      <%- include('_pay-trust') %>
+    </aside>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

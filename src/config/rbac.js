@@ -24,6 +24,9 @@ const PERMISSIONS = [
   ['enquiries.manage', 'Update, assign & annotate enquiries', 'CRM'],
   ['enquiries.delete', 'Delete enquiries', 'CRM'],
   ['enquiries.export', 'Export enquiries to CSV', 'CRM'],
+  ['payments.view', 'View online payments & receipts', 'Payments'],
+  ['payments.request', 'Send payment links to clients', 'Payments'],
+  ['payments.manage', 'Manage fees, payment settings & refunds', 'Payments'],
   ['newsletter.manage', 'Manage blog email subscribers & subscription settings', 'Blog'],
   ['email.manage', 'Edit email templates & SMTP options', 'Notifications'],
   ['notifications.view', 'View notification history', 'Notifications'],
@@ -36,7 +39,7 @@ const PERMISSIONS = [
 const ROLES = [
   { slug: 'super-admin', name: 'Super Administrator', description: 'Full, unrestricted access to everything.', perms: '*' },
   {
-    slug: 'administrator', name: 'Administrator', description: 'Manages the website, blog subscribers, CRM and scripts (no role editing).',
+    slug: 'administrator', name: 'Administrator', description: 'Manages the website, CRM, payments, blog subscribers and scripts (no role editing).',
     perms: PERMISSIONS.map((p) => p[0]).filter((k) => !['roles.manage', 'sections.html'].includes(k)),
   },
   {
@@ -49,8 +52,8 @@ const ROLES = [
     perms: ['dashboard.view', 'blog.author', 'media.manage'],
   },
   {
-    slug: 'customer-support', name: 'Customer Support', description: 'Handles enquiries and the CRM.',
-    perms: ['dashboard.view', 'enquiries.view', 'enquiries.manage', 'newsletter.manage'],
+    slug: 'customer-support', name: 'Customer Support', description: 'Handles enquiries, the CRM and payment links.',
+    perms: ['dashboard.view', 'enquiries.view', 'enquiries.manage', 'newsletter.manage', 'payments.view', 'payments.request'],
   },
 ];
 

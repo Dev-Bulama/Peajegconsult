@@ -3,6 +3,20 @@
 <div class="grid gap-6 lg:grid-cols-[220px_1fr]">
   <nav class="card h-max p-2"><% for (const [k, t] of tabs) { %><a href="<%= base %>/<%= k %>" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm <%= k === key ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-600 hover:bg-slate-50' %>"><span><%- h.icon(t.icon) %></span><%= t.label %></a><% } %></nav>
   <div class="space-y-6">
+    <% if (env && key === 'payments') { %>
+    <div class="card card-body text-sm space-y-3"><h2>Paystack connection</h2>
+      <p>Secret key: <% if (env.paystackReady) { %><span class="badge-green">configured</span> <span class="<%= env.paystackMode === 'live' ? 'badge-blue' : 'badge-yellow' %>"><%= env.paystackMode === 'live' ? 'LIVE mode' : 'TEST mode' %></span><% } else { %><span class="badge-red">not set</span><% } %></p>
+      <% if (!env.paystackReady) { %><p class="rounded bg-amber-50 p-2 text-amber-900"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Add <code>PAYSTACK_SECRET_KEY</code> (and <code>PAYSTACK_PUBLIC_KEY</code>) in hPanel → Node.js → Environment variables, then restart the app. Keys are never stored in the database.</p><% } %>
+      <% if (env.paystackReady && env.paystackMode !== 'live') { %><p class="rounded bg-amber-50 p-2 text-amber-900">Test mode: no real money is charged. Use Paystack's test cards, then switch to the <code>sk_live_</code> key to go live.</p><% } %>
+      <div><p class="font-medium">Webhook URL (Paystack → Settings → API Keys &amp; Webhooks)</p><code class="block break-all rounded bg-slate-100 p-2 text-xs"><%= env.webhookUrl %></code></div>
+      <div><p class="font-medium">Callback URL (set automatically)</p><code class="block break-all rounded bg-slate-100 p-2 text-xs"><%= env.callbackUrl %></code></div>
+      <ol class="list-decimal space-y-1 pl-5 text-slate-600">
+        <li>Create your fees under <a class="text-blue-600" href="/admin/r/fees">Payments → Fees</a>.</li>
+        <li>Clients pay at <a class="text-blue-600" href="/pay" target="_blank">/pay</a>, from a service page, or from a payment link you send from an enquiry.</li>
+        <li>Payments are confirmed with Paystack before anything is marked paid, and a receipt is emailed.</li>
+      </ol>
+    </div>
+    <% } %>
     <% if (env && key === 'newsletter') { %>
     <div class="card card-body text-sm space-y-2"><h2>How blog subscriptions work</h2>
       <ol class="list-decimal space-y-1 pl-5 text-slate-600">

@@ -48,7 +48,7 @@ describe('Icons', () => {
   test('admin screens show no emoji', async () => {
     const { agent } = await login(await createUser(['super-admin']));
     for (const url of ['/admin', '/admin/pages', '/admin/blog/posts', '/admin/subscribers', '/admin/media', '/admin/menus', '/admin/r/services', '/admin/r/destinations',
-      '/admin/r/testimonials', '/admin/enquiries', '/admin/forms', '/admin/settings', '/admin/scripts', '/admin/users', '/admin/analytics', '/admin/notifications']) {
+      '/admin/r/testimonials', '/admin/enquiries', '/admin/forms', '/admin/settings', '/admin/scripts', '/admin/users', '/admin/analytics', '/admin/notifications', '/admin/payments', '/admin/payments/links', '/admin/r/fees', '/admin/settings/payments']) {
       const r = await agent.get(url);
       expect({ url, status: r.status }).toEqual({ url, status: 200 });
       expect({ url, emoji: firstEmoji(r.text) }).toEqual({ url, emoji: null });

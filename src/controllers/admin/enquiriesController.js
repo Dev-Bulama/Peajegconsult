@@ -58,7 +58,12 @@ async function show(req, res) {
   const history = e.customer ? await Enquiry.findAll({ where: { customer_id: e.customer_id, id: { [Op.ne]: e.id } }, order: [['created_at', 'DESC']], limit: 10 }) : [];
   const staff = await User.findAll({ where: { status: 'active' }, attributes: ['id', 'name'], order: [['name', 'ASC']] });
   const services = await Service.findAll({ attributes: ['id', 'title'], order: [['sort_order', 'ASC']] });
-  res.render('admin/enquiry-show', { title: `Enquiry ${e.reference}`, e, history, staff, services, STATUS_LABELS });
+  const canPay = req.user.can('payments.view') || req.user.can('payments.request');
+  const payments = canPay ? await models.Payment.findAll({ where: { enquiry_id: e.id }, order: [['created_at', 'DESC']], limit: 20 }) : [];
+  const paymentLinks = canPay ? await models.PaymentRequest.findAll({ where: { enquiry_id: e.id }, order: [['created_at', 'DESC']], limit: 20 }) : [];
+  const payItems = req.user.can('payments.request') ? await models.PaymentItem.findAll({ where: { is_active: true }, order: [['sort_order', 'ASC']] }) : [];
+  const expiryDays = await require('../../services/settingsService').get('payments.link_expiry_days', 14);
+  res.render('admin/enquiry-show', { title: `Enquiry ${e.reference}`, e, history, staff, services, STATUS_LABELS, canPay, payments, paymentLinks, payItems, expiryDays });
 }
 
 async function update(req, res) {

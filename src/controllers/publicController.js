@@ -116,7 +116,9 @@ async function serviceDetail(req, res) {
   if (service.faqs && service.faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: service.faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: truncate(f.answer, 1000) } })) });
   const seo = seoFor(ctx, service, { title: service.title, description: truncate(service.summary, 160), path: `/services/${service.slug}`, image: service.ogImage ? mediaService.url(service.ogImage, 'large') : (service.image ? mediaService.url(service.image, 'large') : null), jsonLd });
   analytics.track(req, 'pageview', { entity_type: 'service', entity_id: service.id });
-  res.render('public/service', { ...ctx, service, form: fullForm, others, testimonials, crumbs, seo });
+  const payItems = ctx.s['payments.show_on_services'] && ctx.s['payments.enabled'] && require('../services/payments/paystack').isConfigured()
+    ? await models.PaymentItem.findAll({ where: { service_id: service.id, is_active: true }, order: [['sort_order', 'ASC']] }) : [];
+  res.render('public/service', { ...ctx, service, form: fullForm, others, testimonials, crumbs, seo, payItems });
 }
 
 async function destinationDetail(req, res) {

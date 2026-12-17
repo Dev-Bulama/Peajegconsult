@@ -9,7 +9,7 @@ const { plain } = require('../utils/sanitize');
 
 const { Page, PageSection, PageVersion, MenuItem, Menu, sequelize, Op } = models;
 const RESERVED = ['admin', 'api', 'blog', 'uploads', 'assets', 'vendor', 'css', 'js', 'images',
-  'sitemap.xml', 'robots.txt', 'forms', 'newsletter', 'preview', 'healthz', 'cron', 'page-unlock'];
+  'sitemap.xml', 'robots.txt', 'forms', 'newsletter', 'preview', 'healthz', 'cron', 'page-unlock', 'pay', 'payments', 'webhooks'];
 
 async function safeSlug(input, title, excludeId) {
   const base = slugify(input || title);

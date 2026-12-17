@@ -63,6 +63,8 @@ async function settingsPage(req, res) {
 function envStatus() {
   return {
     mailTransport: config.mail.transport, mailHost: config.mail.host || null, mailFrom: config.mail.from, mailReady: mail.isConfigured(),
+    paystackReady: require('../../services/payments/paystack').isConfigured(), paystackMode: require('../../services/payments/paystack').mode(),
+    webhookUrl: `${config.appUrl}/webhooks/paystack`, callbackUrl: `${config.appUrl}/payments/callback`,
   };
 }
 

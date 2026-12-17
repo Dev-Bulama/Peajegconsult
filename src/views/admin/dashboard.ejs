@@ -4,6 +4,7 @@
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
   <% if (d.enquiriesNew !== undefined) { %><%- stat('New enquiries', d.enquiriesNew, '/admin/enquiries?status=new', '<i class="fa-solid fa-inbox" aria-hidden="true"></i>', `${d.enquiriesMonth} this month · ${d.enquiriesOpen} open`) %><% } %>
   <% if (d.subscribers !== undefined) { %><%- stat('Blog subscribers', d.subscribers, '/admin/subscribers', '<i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>', `${d.subscribersMonth} new this month · ${d.subscribersPending} awaiting confirmation`) %><% } %>
+  <% if (d.payments) { %><%- stat('Payments (30 days)', h.formatMoney(d.payments.total, 'NGN'), '/admin/payments?status=success', '<i class="fa-solid fa-credit-card" aria-hidden="true"></i>', `${d.payments.count} paid · ${d.payments.pending} pending · ${d.payments.openLinks} open links`) %><% } %>
   <% if (d.report) { %><%- stat('Visitors (30 days)', d.report.visitors, '/admin/analytics', '<i class="fa-solid fa-chart-line" aria-hidden="true"></i>', `${d.report.pageviews} page views · internal tracking`) %><% } %>
   <% if (d.pages !== undefined && d.enquiriesNew === undefined) { %><%- stat('Pages', d.pages, '/admin/pages', '<i class="fa-solid fa-file-lines" aria-hidden="true"></i>', `${d.drafts} with unpublished changes`) %><% } %>
   <% if (d.posts !== undefined && d.enquiriesNew === undefined) { %><%- stat('Published posts', d.posts, '/admin/blog/posts', '<i class="fa-solid fa-newspaper" aria-hidden="true"></i>', `${d.postDrafts} drafts`) %><% } %>

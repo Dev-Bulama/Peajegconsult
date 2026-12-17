@@ -16,24 +16,27 @@ npm test            # = jest --runInBand
 | File | Covers |
 |---|---|
 | `auth.test.js` | sign-in required, generic error on bad password, CSRF rejection, lockout after 5 failures, single-use reset tokens, no account enumeration, weak passwords refused, TOTP 2FA login step |
-| `authorization.test.js` | Blog Author / Customer Support / Content Editor / Administrator boundaries, Administrator adds a chat widget that appears on the site (audit-logged), removed payment/chat screens return 404, only Super Admin grants Super Admin, editors cannot add Custom HTML sections, disabled users cannot sign in |
+| `authorization.test.js` | Blog Author / Customer Support / Content Editor / Administrator boundaries, Administrator adds a chat widget that appears on the site (audit-logged), removed subscription-plan/chat screens return 404, only Super Admin grants Super Admin, editors cannot add Custom HTML sections, disabled users cannot sign in |
 | `pages.test.js` | migrated pages render, create → sections → draft not public → publish, live version kept until republish + restore, scheduled publish, reorder/duplicate/delete sections, unknown section types rejected, menus |
 | `media.test.js` | image upload + thumbnails, content/extension mismatch rejected, dangerous types rejected, authors cannot delete media |
 | `blog.test.js` | imported drafts not public, publish with category & tags (blog, sitemap, category page), authors cannot publish, scheduled posts hidden |
 | `forms.test.js` | contact form → submission, customer, enquiry, emails; field errors; option whitelist; conditional fields; cross-site blocked; honeypot; CRM status/assign/notes/CSV; form builder |
 | `newsletter.test.js` | double opt-in (confirm email → confirmed), browser multipart form, invalid/bot/cross-site refused, no duplicates, publishing emails confirmed subscribers once (not pending ones, not again on edit), List-Unsubscribe headers, per-post opt-out, drafts never emailed, scheduled posts emailed by the scheduler, GET-safe unsubscribe + one-click + queued emails cancelled, double opt-in off, admin list/add/CSV/unsubscribe, author has no access |
 | `icons.test.js` | icon helper (Font Awesome names, old emoji mapped, unsafe input rejected), flags from country codes, stored-content conversion, no emoji on any public page, admin screen or the page builder, icon/flag assets served locally |
+| `payments.test.js` | payments off → 503; fixed fee amount set by the server (sent to Paystack in kobo); custom minimum and email checks; callback verifies with Paystack and marks paid once with one receipt email; amount mismatch → failed; webhook bad signature 401, payload alone never marks paid, re-verified event marks paid, duplicates ignored; payment link from an enquiry (emailed, enquiry → Awaiting Payment → In Progress on payment, cannot be paid twice); expired/cancelled links refused, unknown tokens 404; Customer Support sees payments and sends links but cannot manage fees or settings; admin list, detail, fees, settings and CSV |
 | `seo.test.js` | title/description/canonical/OG/JSON-LD, sitemap lists only published items, robots.txt, friendly 404 without stack traces, security headers, healthz |
 
-Current result: **60 tests, all passing.**
+Current result: **70 tests, all passing.** The payment tests replace the Paystack HTTP call with a fake, so no keys or network are needed.
 
 ## Visual / process screenshots
+
+Payment screens: start the app with `PAYSTACK_SECRET_KEY=sk_test_local_mock PAYSTACK_BASE_URL=http://127.0.0.1:3999` (a local stand-in started by the script; no real Paystack account is used) and run `ONLY=payments node scripts/screenshots.js` to capture only them.
 
 `node scripts/screenshots.js` (requires the app running on `BASE_URL`, default
 `http://localhost:3000`, and an admin login in `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 drives Chromium through every public page and every admin module, performs the
 real processes (contact form, CRM update, page builder, blog subscription with
-the confirmation and new-article emails, unsubscribe, adding a chat widget, 2FA) and saves full-page images to `docs/screenshots/`. Playwright is not a project dependency; install it with `npm i -D playwright && npx playwright install chromium` on the machine that takes the screenshots.
+the confirmation and new-article emails, unsubscribe, adding a chat widget, 2FA, and online payments: fees, checkout, receipt, receipt email, payment link from an enquiry, admin payments) and saves full-page images to `docs/screenshots/`. Playwright is not a project dependency; install it with `npm i -D playwright && npx playwright install chromium` on the machine that takes the screenshots.
 
 ## Manual acceptance checklist
 

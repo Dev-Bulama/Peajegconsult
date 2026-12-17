@@ -23,6 +23,8 @@
           <% } else if (typeof v === 'boolean') { %><%- v ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i>' : '—' %>
           <% } else if (rel[col]) { %><%= rel[col][v] || '—' %>
           <% } else if (col === 'price') { %><%= h.formatMoney(v, row.currency) %>
+          <% } else if (col === 'amount') { %><%= row.amount_type === 'custom' ? 'Customer enters' + (Number(row.min_amount) > 0 ? ' (min ' + h.formatMoney(row.min_amount, row.currency) + ')' : '') : h.formatMoney(v, row.currency) %>
+          <% } else if (col === 'is_active') { %><span class="<%= v ? 'badge-green' : 'badge-gray' %>"><%= v ? 'Active' : 'Hidden' %></span>
           <% } else if (col === 'rating') { %><span class="text-amber-500"><%- '<i class="fa-solid fa-star" aria-hidden="true"></i>'.repeat(v) %></span>
           <% } else if (col === r.titleField) { %><a href="/admin/r/<%= r.key %>/<%= row.id %>/edit" class="hover:text-blue-600"><%= v %></a>
           <% } else { %><%= v === null || v === undefined || v === '' ? '—' : String(v).slice(0, 80) %><% } %>

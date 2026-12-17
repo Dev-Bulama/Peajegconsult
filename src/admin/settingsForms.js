@@ -44,6 +44,15 @@ const SETTINGS_TABS = {
     { name: 'newsletter.button_label', label: 'Button label', type: 'text' },
     { name: 'newsletter.batch_size', label: 'Emails sent per batch', type: 'number', help: 'New-post emails go out in batches (one batch every few minutes) so you stay within your mailbox sending limit. Hostinger mailboxes allow a limited number of emails per day; check your plan.' },
   ] },
+  payments: { label: 'Online payments', icon: 'credit-card', permission: 'payments.manage', fields: [
+    { name: 'payments.enabled', label: 'Accept online payments with Paystack', type: 'toggle', help: 'Needs PAYSTACK_SECRET_KEY in the server environment (Hostinger → Node.js → Environment variables). The keys are never stored in the database.' },
+    { name: 'payments.show_on_services', label: 'Show "Pay online" on service pages that have a fee', type: 'toggle' },
+    { name: 'payments.page_title', label: 'Payment page title', type: 'text' },
+    { name: 'payments.page_intro', label: 'Payment page introduction', type: 'textarea', rows: 3 },
+    { name: 'payments.terms', label: 'Payment terms / refund policy', type: 'textarea', rows: 4, help: 'Shown on every checkout. Leave empty to hide. Use your own approved wording.' },
+    { name: 'payments.notify_email', label: 'Email payment alerts to', type: 'text', help: 'Comma-separated. Leave empty to use the admin notification address.' },
+    { name: 'payments.link_expiry_days', label: 'Payment links expire after (days)', type: 'number' },
+  ] },
   email: { label: 'Email', icon: 'envelope', permission: 'email.manage', fields: [
     { name: 'mail.from_name', label: 'Sender name', type: 'text' },
     { name: 'mail.admin_recipients', label: 'Staff notification recipients', type: 'text', help: 'Comma-separated emails that receive new-enquiry alerts. Leave empty to notify all Administrators.' },

@@ -1,0 +1,35 @@
+<%- include('../partials/public/head') %><%- include('../partials/public/header') %>
+<section class="cms-section theme-light" style="padding:5rem 0">
+  <div class="container w-narrow">
+    <div class="pay-status-card">
+    <% if (p.status === 'success' || p.status === 'refunded') { %>
+      <i class="fa-solid fa-circle-check ok" aria-hidden="true"></i>
+      <h1>Payment successful</h1>
+      <p class="lead">Thank you, <%= p.payer_name %>. A receipt has been emailed to <strong><%= p.payer_email %></strong>.</p>
+    <% } else if (p.status === 'pending') { %>
+      <i class="fa-solid fa-hourglass-half wait" aria-hidden="true"></i>
+      <h1>Confirming your payment…</h1>
+      <p class="lead">This usually takes a few seconds. This page refreshes automatically.</p>
+      <meta http-equiv="refresh" content="6">
+    <% } else { %>
+      <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+      <h1>Payment not completed</h1>
+      <p class="lead">Your payment was <%= p.status === 'abandoned' ? 'not finished' : 'not successful' %>. No money was taken for this attempt.</p>
+    <% } %>
+      <dl class="pay-receipt">
+        <div><dt>Payment for</dt><dd><%= p.description %></dd></div>
+        <div><dt>Amount</dt><dd><%= h.formatMoney(p.amount, p.currency) %></dd></div>
+        <div><dt>Reference</dt><dd><code><%= p.reference %></code></dd></div>
+        <% if (p.paid_at) { %><div><dt>Date</dt><dd><%= h.formatDateTime(p.paid_at) %></dd></div><% } %>
+        <% if (p.channel) { %><div><dt>Paid with</dt><dd><%= p.channel.replace(/_/g, ' ') %></dd></div><% } %>
+        <% if (p.enquiry) { %><div><dt>Enquiry</dt><dd><%= p.enquiry.reference %></dd></div><% } %>
+        <% if (p.status === 'refunded') { %><div><dt>Status</dt><dd>Refunded</dd></div><% } %>
+      </dl>
+      <div class="btn-row center">
+        <% if (['failed', 'abandoned'].includes(p.status)) { %><a class="btn btn-primary" href="<%= retryUrl %>"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</a><% } else if (p.status !== 'pending') { %><button type="button" class="btn btn-outline-dark" onclick="window.print()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print receipt</button><% } %>
+        <a class="btn btn-outline-dark" href="/contact">Contact us</a>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public/footer') %>

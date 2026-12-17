@@ -1,0 +1,16 @@
+<% const cust = enquiry && enquiry.customer; %>
+<form method="post" action="/admin/payments/links" class="space-y-3 text-sm" x-data="{ amounts: <%= h.json(Object.fromEntries((items || []).filter(i => i.amount_type === 'fixed').map(i => [String(i.id), { amount: Number(i.amount), name: i.name }]))) %>, amount: '', description: '', pick(id) { const it = this.amounts[id]; if (it) { this.amount = it.amount; this.description = it.name; } } }">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (enquiry) { %><input type="hidden" name="enquiry_id" value="<%= enquiry.id %>"><p class="rounded bg-slate-50 p-2 text-slate-600">For enquiry <b><%= enquiry.reference %></b>. When paid, the enquiry gets a note and moves from Awaiting Payment to In Progress.</p><% } %>
+  <% if ((items || []).length) { %><div><label class="label" for="pl-item">Fee (optional)</label><select id="pl-item" name="payment_item_id" class="input" @change="pick($event.target.value)"><option value="">Custom amount</option><% for (const it of items) { %><option value="<%= it.id %>"><%= it.name %><%= it.amount_type === 'fixed' ? ' — ' + h.formatMoney(it.amount, it.currency) : '' %></option><% } %></select></div><% } %>
+  <div><label class="label" for="pl-desc">What is the payment for? *</label><input id="pl-desc" name="description" class="input" x-model="description" placeholder="e.g. Visa assistance — UK student visa" required></div>
+  <div><label class="label" for="pl-amount">Amount (₦) *</label><input id="pl-amount" name="amount" class="input" x-model="amount" inputmode="decimal" placeholder="e.g. 150000" required></div>
+  <% if (!enquiry) { %>
+  <div><label class="label" for="pl-name">Client name</label><input id="pl-name" name="name" class="input"></div>
+  <div><label class="label" for="pl-email">Client email *</label><input id="pl-email" type="email" name="email" class="input" required></div>
+  <div><label class="label" for="pl-phone">Client phone</label><input id="pl-phone" name="phone" class="input"></div>
+  <% } else { %><p class="text-slate-500">Sent to <b><%= cust ? cust.email : 'the client' %></b>.</p><% } %>
+  <div><label class="label" for="pl-exp">Link expires after (days)</label><input id="pl-exp" name="expires_days" type="number" min="1" max="90" value="<%= expiryDays || 14 %>" class="input"></div>
+  <label class="flex items-center gap-2"><input type="hidden" name="send_email" value="0"><input type="checkbox" name="send_email" value="1" checked class="rounded border-slate-300"> Email the link to the client now</label>
+  <button class="btn-primary w-full justify-center"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Create payment link</button>
+</form>

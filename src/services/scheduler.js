@@ -6,6 +6,7 @@
  */
 const newsletter = require('./newsletterService');
 const mail = require('./mailService');
+const payments = require('./paymentService');
 const models = require('../models');
 
 let timer = null; let running = false;
@@ -17,10 +18,11 @@ async function runAll() {
     const queuedPosts = await newsletter.queueDuePosts(); // scheduled posts that just went live
     const newsletterSent = await newsletter.sendQueued();
     const retried = await mail.retryFailed();
+    const paymentsChecked = await payments.reconcilePending(); // pending Paystack payments with no callback/webhook
     // Housekeeping: drop expired password reset tokens and analytics older than 2 years.
     await models.PasswordReset.destroy({ where: { expires_at: { [models.Op.lt]: new Date(Date.now() - 7 * 86400000) } } });
     await models.AnalyticsEvent.destroy({ where: { created_at: { [models.Op.lt]: new Date(Date.now() - 730 * 86400000) } } });
-    return { queuedPosts, newsletterSent, retried };
+    return { queuedPosts, newsletterSent, retried, paymentsChecked };
   } finally { running = false; }
 }
 

@@ -19,9 +19,9 @@ describe('Role-based access control', () => {
     expect((await agent.get('/admin/r/services')).status).toBe(403);
   });
 
-  test('payment and built-in chat screens no longer exist', async () => {
+  test('old subscription-plan and built-in chat screens no longer exist', async () => {
     const { agent } = await login(await createUser(['super-admin']));
-    for (const url of ['/admin/payments', '/admin/subscriptions', '/admin/chat', '/admin/r/plans']) {
+    for (const url of ['/admin/subscriptions', '/admin/chat', '/admin/r/plans']) {
       expect((await agent.get(url)).status).toBe(404);
     }
     expect(await models.Role.findOne({ where: { slug: 'finance-manager' } })).toBeNull();

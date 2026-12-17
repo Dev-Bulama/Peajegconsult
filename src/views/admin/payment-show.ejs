@@ -1,0 +1,48 @@
+<%- include('../partials/admin/top') %>
+<% const badge = { success: 'badge-green', pending: 'badge-yellow', failed: 'badge-red', abandoned: 'badge-gray', refunded: 'badge-blue' }; %>
+<%- include('../partials/admin/pagehead', { heading: h.formatMoney(p.amount, p.currency) + ' · ' + p.description, sub: 'Paystack reference ' + p.reference, back: '/admin/payments', backLabel: 'All payments' }) %>
+<div class="grid gap-6 xl:grid-cols-[1fr_340px]">
+  <div class="space-y-6">
+    <div class="card"><div class="card-head"><h2>Payment</h2><span class="<%= badge[p.status] %>"><%= p.status === 'success' ? 'paid' : p.status %></span></div>
+      <dl class="grid gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-2">
+        <div><dt class="text-slate-500">Amount</dt><dd class="font-semibold"><%= h.formatMoney(p.amount, p.currency) %></dd></div>
+        <div><dt class="text-slate-500">Payment for</dt><dd><%= p.description %><% if (p.item) { %> <a class="text-blue-600" href="/admin/r/fees/<%= p.item.id %>/edit">(fee)</a><% } %></dd></div>
+        <div><dt class="text-slate-500">Created</dt><dd><%= h.formatDateTime(p.created_at) %></dd></div>
+        <div><dt class="text-slate-500">Paid</dt><dd><%= p.paid_at ? h.formatDateTime(p.paid_at) : '—' %></dd></div>
+        <div><dt class="text-slate-500">Channel</dt><dd><%= p.channel ? p.channel.replace(/_/g, ' ') : '—' %></dd></div>
+        <div><dt class="text-slate-500">Paystack response</dt><dd><%= p.gateway_response || '—' %></dd></div>
+        <div><dt class="text-slate-500">Last checked with Paystack</dt><dd><%= p.verified_at ? h.formatDateTime(p.verified_at) : 'not yet' %></dd></div>
+        <div><dt class="text-slate-500">Paystack transaction ID</dt><dd><%= p.provider_transaction_id || '—' %></dd></div>
+        <% if (p.service) { %><div><dt class="text-slate-500">Service</dt><dd><%= p.service.title %></dd></div><% } %>
+        <% if (p.request) { %><div><dt class="text-slate-500">Payment link</dt><dd>Sent to <%= p.request.email %> · <%= p.request.status %></dd></div><% } %>
+        <% if (p.status === 'refunded') { %><div class="sm:col-span-2"><dt class="text-slate-500">Refund</dt><dd><%= h.formatDateTime(p.refunded_at) %> — <%= p.refund_note %></dd></div><% } %>
+        <% if (p.note) { %><div class="sm:col-span-2"><dt class="text-slate-500">Note from the client</dt><dd class="whitespace-pre-line"><%= p.note %></dd></div><% } %>
+        <% if (p.metadata && p.metadata.enquiry_ref_unmatched) { %><div class="sm:col-span-2"><dt class="text-slate-500">Enquiry reference entered</dt><dd><%= p.metadata.enquiry_ref_unmatched %> <span class="badge-yellow">did not match an enquiry with this email</span></dd></div><% } %>
+      </dl>
+    </div>
+    <div class="card"><div class="card-head"><h2>Webhook deliveries</h2></div>
+      <% if (!hooks.length) { %><p class="p-5 text-sm text-slate-500">No webhooks received for this reference. That is fine: payments are also confirmed when the client returns from Paystack and by the scheduler.</p><% } else { %>
+      <table class="table"><thead><tr><th>Event</th><th>Signature</th><th>Result</th><th>Received</th></tr></thead><tbody class="divide-y divide-slate-100">
+      <% for (const w of hooks) { %><tr><td><code><%= w.event %></code></td><td><span class="<%= w.signature_valid ? 'badge-green' : 'badge-red' %>"><%= w.signature_valid ? 'valid' : 'invalid' %></span></td><td class="text-sm"><%= w.result %></td><td class="text-xs text-slate-500"><%= h.formatDateTime(w.created_at) %></td></tr><% } %>
+      </tbody></table><% } %>
+    </div>
+  </div>
+  <div class="space-y-6">
+    <div class="card card-body text-sm"><h2 class="mb-2">Payer</h2>
+      <p class="font-medium"><%= p.payer_name || '—' %></p><p><a class="text-blue-600" href="mailto:<%= p.payer_email %>"><%= p.payer_email %></a></p><% if (p.payer_phone) { %><p><%= p.payer_phone %></p><% } %>
+      <% if (p.enquiry) { %><p class="mt-3">Enquiry: <a class="text-blue-600" href="/admin/enquiries/<%= p.enquiry.id %>"><%= p.enquiry.reference %></a> <span class="badge-gray"><%= h.STATUS_LABELS[p.enquiry.status] || p.enquiry.status %></span></p><% } %>
+    </div>
+    <div class="card card-body space-y-3 text-sm"><h2>Actions</h2>
+      <% if (p.status !== 'success' && p.status !== 'refunded') { %><form method="post" action="/admin/payments/<%= p.id %>/verify"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-secondary w-full"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Check status with Paystack</button></form><% } %>
+      <% if (['success','refunded'].includes(p.status)) { %><a class="btn-secondary w-full justify-center" href="/payments/receipt/<%= p.reference %>" target="_blank"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Open client receipt</a><% } %>
+      <% if (p.status === 'success' && user.can('payments.manage')) { %>
+      <form method="post" action="/admin/payments/<%= p.id %>/refunded" class="space-y-2 border-t border-slate-100 pt-3" data-confirm="Mark this payment as refunded? Issue the refund itself in your Paystack dashboard first.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label class="label" for="refund_note">Record a refund</label><input id="refund_note" name="refund_note" class="input" placeholder="Reason, e.g. visa appointment cancelled">
+        <p class="help">Refunds are issued in the Paystack dashboard. Paystack's refund webhook also updates this automatically.</p>
+        <button class="btn-ghost w-full text-red-600"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> Mark as refunded</button>
+      </form><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/admin/bottom') %>

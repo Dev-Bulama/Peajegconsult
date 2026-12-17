@@ -36,6 +36,7 @@ async function dashboard(req, res) {
       d.subscribersPending = await NewsletterSubscriber.count({ where: { status: 'pending' } });
     })());
   }
+  if (can('payments.view')) jobs.push((async () => { d.payments = await require('../../services/paymentService').stats(); })());
   await Promise.all(jobs);
   res.render('admin/dashboard', { title: 'Dashboard', d, useCharts: !!d.report, STATUS_LABELS });
 }

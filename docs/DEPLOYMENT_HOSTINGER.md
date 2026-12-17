@@ -47,7 +47,7 @@ Before replacing the live site, download a copy of the current files (hPanel →
    - Framework: **Express**
    - Node version: **22.x** (required: some dependencies need Node 22; 18.x and 20.x will not start)
    - Entry file: **server.js**
-   - Leave the build command empty (or `npm install`).
+   - Build command: leave empty, or keep `npm run build:css` (it uses the precompiled CSS when Tailwind is not installed).
 4. Open **Environment variables** and add the values below, copied from `.env.example`. Do **not** upload a `.env` file containing real secrets.
 
 | Variable | Value |

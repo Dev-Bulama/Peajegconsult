@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "build:css": "tailwindcss -c tailwind.config.js -i src/styles/site.css -o public/css/site.css --minify && tailwindcss -c tailwind.admin.config.js -i src/styles/admin.css -o public/css/admin.css --minify",
+    "build:css": "node scripts/build-css.js",
     "build": "npm run build:css",
     "migrate": "node scripts/migrate.js up",
     "migrate:down": "node scripts/migrate.js down",

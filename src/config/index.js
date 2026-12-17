@@ -48,6 +48,10 @@ const config = {
   },
   cronToken: process.env.CRON_TOKEN || '',
   enableInternalScheduler: bool(process.env.ENABLE_INTERNAL_SCHEDULER, env !== 'test'),
+  // On start: create/upgrade tables and import the original content (each step runs once).
+  autoSetup: bool(process.env.AUTO_SETUP, env !== 'test'),
+  // First Super Administrator, created only while no Super Administrator exists.
+  initialAdmin: { email: (process.env.INITIAL_ADMIN_EMAIL || '').trim().toLowerCase(), password: process.env.INITIAL_ADMIN_PASSWORD || '', name: process.env.INITIAL_ADMIN_NAME || 'Site Administrator' },
 };
 
 if (!config.sessionSecret) {

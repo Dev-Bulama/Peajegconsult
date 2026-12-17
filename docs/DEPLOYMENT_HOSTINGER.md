@@ -75,6 +75,10 @@ The app will not finish starting until the database tables exist, which is the n
 
 ## 5. Create the tables and import the content (one time)
 
+**Automatic (no SSH needed).** With `AUTO_SETUP=true` (the default) the app creates the tables and imports the original site's content the first time it starts, and applies new migrations on later deploys. Add `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_NAME` and `INITIAL_ADMIN_PASSWORD` (10+ characters, letters and numbers) to create the first Super Administrator; this only happens while no Super Administrator exists, and never changes an existing account. Sign in at `/admin/login`, change the password under **My profile**, turn on two-factor authentication, then delete `INITIAL_ADMIN_PASSWORD` from hPanel and redeploy. If the database settings are wrong, the site shows "The website is not available yet" and the reason is in the app log.
+
+The manual options below do the same thing.
+
 Use **one** of the options below.
 
 **Option A: SSH (recommended).** Turn SSH on under hPanel → Advanced → SSH Access, then connect:

@@ -51,7 +51,7 @@ const config = {
   // On start: create/upgrade tables and import the original content (each step runs once).
   autoSetup: bool(process.env.AUTO_SETUP, env !== 'test'),
   // First Super Administrator, created only while no Super Administrator exists.
-  initialAdmin: { email: (process.env.INITIAL_ADMIN_EMAIL || '').trim().toLowerCase(), password: process.env.INITIAL_ADMIN_PASSWORD || '', name: process.env.INITIAL_ADMIN_NAME || 'Site Administrator' },
+  initialAdmin: { email: (process.env.INITIAL_ADMIN_EMAIL || '').trim().toLowerCase(), password: process.env.INITIAL_ADMIN_PASSWORD || '', name: process.env.INITIAL_ADMIN_NAME || 'Site Administrator', reset: /^(1|true|yes)$/i.test(process.env.ADMIN_PASSWORD_RESET || '') },
 };
 
 if (!config.sessionSecret) {

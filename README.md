@@ -12,7 +12,7 @@ All content from the previous website was migrated: the pages, the six services,
 
 | Area | What you get |
 |---|---|
-| **Visual page builder** | 29 section types (split "pathway" hero with a tabbed study/travel finder, verified trust bar, expanding service pillars, process timeline, free-download box, hero slider, page banner, text + image, text block, 2 and 3 columns, feature grid, services grid, stats/counters, testimonials, gallery, video, call to action, FAQ, blog posts, destinations, institutions, contact info, form, blog subscription box, team, logo strip, custom HTML, spacer). Drag to reorder, duplicate, hide or delete sections. Per-section style settings (background, colour, image overlay, spacing, width, alignment, heading size, fade-in) and visibility per device. Autosaving drafts, live preview on desktop, tablet and mobile, publish/unpublish, scheduled publishing, version history with restore, page duplication, private and password-protected pages. |
+| **Visual page builder** | 29 section types (split "pathway" hero with a tabbed study/travel finder and an animated background photo slideshow, verified trust bar, expanding service pillars, process timeline, free-download box, hero slider, page banner, text + image, text block, 2 and 3 columns, feature grid, services grid, stats/counters, testimonials, gallery, video, call to action, FAQ, blog posts, destinations, institutions, contact info, form, blog subscription box, team, logo strip, custom HTML, spacer). Drag to reorder, duplicate, hide or delete sections. Per-section style settings (background, colour, image overlay, spacing, width, alignment, heading size, fade-in) and visibility per device. Autosaving drafts, live preview on desktop, tablet and mobile, publish/unpublish, scheduled publishing, version history with restore, page duplication, private and password-protected pages. |
 | **Appearance** | Logo, footer logo, favicon, brand colours, fonts, button style, sticky header, top bar, header button, footer text, trust badges, footer columns and newsletter box. Menus editor with drag-and-drop and one level of dropdowns. |
 | **Blog** | Rich text with headings, tables, quotes, images, video embeds and callouts. Categories, tags, authors, featured image, gallery, SEO fields, scheduled publishing, featured posts, related posts, search, pagination, and category, tag and author archives. Blog Authors can only submit drafts. |
 | **Content modules** | Services (each with its own page and enquiry form), destinations, partner institutions, testimonials, FAQ library, team members and email templates, all editable in the admin. |
@@ -128,7 +128,7 @@ Not invented, so you need to fill these in:
 - **Blog articles**: the old blog showed six titles and summaries but no articles. They are imported as **drafts**. Write each article, then publish it.
 - **Terms & Conditions**: the old site had none. A draft page exists at `/terms` with an editor note. Replace the note with your approved terms, then publish.
 - **Partner institutions, team members, FAQs**: empty libraries, ready for real data.
-- **Images**: the old site used only the logo. Upload photos in the Media Library and add them to the hero slides and sections.
+- **Images**: the old site used only the logo. Seven free stock photos are seeded for the homepage slideshow (see [image credits](docs/IMAGE_CREDITS.md)); replace them with your own photos any time in the Media Library and page builder.
 
 ## Security notes
 

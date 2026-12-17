@@ -59,7 +59,12 @@ const SECTION_TYPES = {
     description: 'Full-width hero with two pathways (e.g. Study & Visa / Flights, Hotels & Tours) and a tabbed quick finder that opens the matching multi-step form, already filled in.',
     fields: [
       f.text('eyebrow', 'Small label above heading'), f.text('heading', 'Heading'), f.text('heading_highlight', 'Highlighted word(s) in heading (gold)'), f.textarea('subheading', 'Intro text'),
-      f.image('image_left', 'Left background image (e.g. a campus)'), f.image('image_right', 'Right background image (e.g. a destination)'),
+      f.list('slides', 'Background slideshow photos', [f.image('image', 'Image (landscape, at least 1920 px wide)'), f.text('alt', 'What the image shows (for screen readers)'),
+        f.select('focus', 'Keep this part in view on small screens', [['center', 'Centre'], ['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']])], { itemLabel: 'alt', max: 12 }),
+      f.select('transition', 'Slideshow animation', [['mixed', 'Mixed (a different effect for each image)'], ['fade', 'Cross-fade'], ['zoom', 'Slow zoom (Ken Burns)'], ['slide', 'Slide sideways'], ['rise', 'Fade and rise']], { default: 'mixed' }),
+      f.number('interval', 'Seconds per image', { min: 3, max: 20, default: 6 }),
+      f.select('overlay', 'Darkening over the images (keeps the text readable)', [['medium', 'Medium'], ['light', 'Light'], ['strong', 'Strong']], { default: 'medium' }),
+      f.image('image_left', 'Left background image (used when there is no slideshow)'), f.image('image_right', 'Right background image (used when there is no slideshow)'),
       f.icon('left_icon', 'Left pathway icon'), f.text('left_title', 'Left pathway title'), f.text('left_text', 'Left pathway text'), f.url('left_url', 'Left pathway link'),
       f.icon('right_icon', 'Right pathway icon'), f.text('right_title', 'Right pathway title'), f.text('right_text', 'Right pathway text'), f.url('right_url', 'Right pathway link'),
       f.toggle('show_finder', 'Show the quick finder', { default: true }),
@@ -68,6 +73,7 @@ const SECTION_TYPES = {
       f.list('badges', 'Trust badges under the finder', [f.icon('icon', 'Icon'), f.text('text', 'Text'), f.url('url', 'Link (optional)')], { itemLabel: 'text' }),
     ],
     defaults: {
+      slides: [], transition: 'mixed', interval: 6, overlay: 'medium',
       heading: 'Your trusted gateway to global education & seamless travel', heading_highlight: 'global education', subheading: '',
       left_icon: 'graduation-cap', left_title: 'Study & Visa Advisory', left_text: 'Admissions, student and work visas, refusal appeals', left_url: '/assessment',
       right_icon: 'plane-departure', right_title: 'Flights, Hotels & Tours', right_text: 'Flights, hotels, curated packages and airport transfers', right_url: '/plan-your-trip',

@@ -169,6 +169,38 @@
     });
   });
 
+  // Hero background slideshow (pathway hero): fade/slide/zoom effects per slide, dots and a pause button.
+  $$('[data-hero-slides]').forEach((show) => {
+    const hero = show.closest('.pathway-hero');
+    const slides = $$('.hs-slide', show);
+    const dots = $$('[data-go]', hero);
+    const pauseBtn = $('[data-pause]', hero);
+    if (slides.length < 2) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = Math.max(3, Number(show.dataset.interval) || 6) * 1000;
+    let cur = 0; let timer = null; let paused = reduce;
+    const go = (n) => {
+      const prev = slides[cur];
+      cur = (n + slides.length) % slides.length;
+      if (prev === slides[cur]) return;
+      prev.classList.replace('is-active', 'is-leaving'); prev.setAttribute('aria-hidden', 'true');
+      setTimeout(() => prev.classList.toggle('is-leaving', false), 1600);
+      slides[cur].classList.add('is-active'); slides[cur].removeAttribute('aria-hidden');
+      dots.forEach((d, k) => { d.classList.toggle('is-active', k === cur); if (k === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => { stop(); if (!paused && !document.hidden) timer = setInterval(() => go(cur + 1), ms); };
+    const setPaused = (p) => {
+      paused = p; hero.classList.toggle('hs-paused', p);
+      if (pauseBtn) { pauseBtn.setAttribute('aria-label', p ? 'Play the slideshow' : 'Pause the slideshow'); pauseBtn.innerHTML = `<i class="fa-solid fa-${p ? 'play' : 'pause'}" aria-hidden="true"></i>`; }
+      start();
+    };
+    dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.go)); start(); }));
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
+    document.addEventListener('visibilitychange', start);
+    setPaused(paused);
+  });
+
   // Booking day picker: show the chosen day's times only
   $$('[data-day-picker]').forEach((box) => {
     const panels = $$('[data-day]', box);

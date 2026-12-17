@@ -74,3 +74,10 @@
 - [x] Website booking on by default, Zcal kept as an alternative on /book; footer and service pages link to /book
 - [x] 14 automated tests (84 total); screenshots 89–116
 - The blueprint suggested WordPress/Elementor/Amelia; the same features were built into this CMS instead.
+
+## Homepage hero slideshow
+- [x] Full-width photo slideshow behind the homepage hero: mixed or single animation (slow zoom, slide, cross-fade, fade and rise), speed and darkening settings, focus point for phones
+- [x] Dots and pause button, pauses in background tabs, still for reduced-motion users
+- [x] Editable in the page builder (add, reorder, remove up to 12 photos from the Media Library)
+- [x] Seven free stock photos seeded into the Media Library (mix of African and other students and travellers); credits in docs/IMAGE_CREDITS.md
+- [x] 3 automated tests (87 total)

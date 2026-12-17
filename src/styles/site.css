@@ -630,3 +630,33 @@ a.trust-badge:hover small { color:var(--primary); }
 .guide-timeline strong { display:block; color:var(--navy); font-size:1.02rem; margin:.35rem 0 .25rem; }
 [id] { scroll-margin-top:100px; }
 .form-msg .btn { margin-top:.75rem; }
+
+/* Hero background slideshow (pathway hero) */
+.hero-slideshow { position:absolute; inset:0; overflow:hidden; background:var(--navy); }
+.hs-slide { position:absolute; inset:0; opacity:0; transition:opacity 1.4s var(--ease), transform 1.6s var(--ease); will-change:opacity, transform; }
+.hs-slide img { width:100%; height:100%; object-fit:cover; object-position:var(--focus, center); }
+.hs-slide.is-active { opacity:1; z-index:1; }
+.hs-slide.is-leaving { z-index:0; opacity:0; }
+.hs-slide.fx-zoom img { transform:scale(1.12); transition:transform var(--hs-dur, 8s) linear; }
+.hs-slide.fx-zoom.is-active img { transform:scale(1); }
+.hs-slide.fx-slide { transform:translateX(7%); }
+.hs-slide.fx-slide.is-active { transform:none; }
+.hs-slide.fx-slide.is-leaving { transform:translateX(-7%); }
+.hs-slide.fx-rise { transform:translateY(5%) scale(1.04); }
+.hs-slide.fx-rise.is-active { transform:none; }
+.hs-slide.fx-rise img { transition:transform var(--hs-dur, 8s) ease-out; }
+.hs-slide.fx-rise.is-active img { transform:scale(1.05); }
+.hs-slide.fx-fade img { transform:scale(1.03); transition:transform var(--hs-dur, 8s) ease-out; }
+.hs-slide.fx-fade.is-active img { transform:scale(1); }
+.pathway-hero.has-slides .pathway-overlay { background:linear-gradient(180deg,rgba(10,30,58,.42) 0%,rgba(10,30,58,.6) 55%,rgba(10,30,58,.82) 100%); z-index:1; }
+.pathway-hero.has-slides .pathway-overlay.ov-light { background:linear-gradient(180deg,rgba(10,30,58,.25) 0%,rgba(10,30,58,.45) 60%,rgba(10,30,58,.72) 100%); }
+.pathway-hero.has-slides .pathway-overlay.ov-strong { background:linear-gradient(180deg,rgba(13,43,78,.72) 0%,rgba(13,43,78,.82) 60%,rgba(13,43,78,.92) 100%); }
+.pathway-hero.has-slides { min-height:min(92vh, 860px); display:flex; align-items:center; }
+.pathway-hero.has-slides > .pathway-content { width:100%; z-index:2; }
+.hs-controls { position:absolute; z-index:3; right:1.25rem; bottom:1.1rem; display:flex; align-items:center; gap:.45rem; }
+.hs-dot { width:9px; height:9px; border-radius:99px; border:0; background:rgba(255,255,255,.5); cursor:pointer; padding:0; transition:width .3s, background .3s; }
+.hs-dot.is-active { width:26px; background:var(--gold); }
+.hs-pause { width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(13,43,78,.45); color:#fff; font-size:.75rem; cursor:pointer; margin-left:.35rem; }
+.hs-pause:hover { background:var(--gold); color:var(--navy); }
+@media (prefers-reduced-motion: reduce) { .hs-slide, .hs-slide img { transition:opacity .6s linear !important; transform:none !important; } }
+@media (max-width:640px) { .hs-controls { right:.75rem; bottom:.6rem; } }

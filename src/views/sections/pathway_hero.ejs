@@ -1,12 +1,31 @@
 <% const lines = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
    const L = media[d.image_left], R = media[d.image_right];
    const t = h.escapeHtml(d.heading || ''); const hl = d.heading_highlight ? h.escapeHtml(d.heading_highlight) : ''; %>
-<div class="pathway-hero">
+<% const slides = (d.slides || []).filter((sl) => media[sl.image]);
+   const fx = ['zoom', 'slide', 'fade', 'rise'];
+   const secs = Math.min(Math.max(Number(d.interval) || 6, 3), 20); %>
+<div class="pathway-hero<%= slides.length ? ' has-slides' : '' %>">
+  <% if (slides.length) { %>
+  <div class="hero-slideshow" data-hero-slides data-interval="<%= secs %>" style="--hs-dur:<%= secs + 2 %>s" role="group" aria-roledescription="slideshow" aria-label="Photos">
+    <% slides.forEach((sl, i) => { const eff = d.transition && d.transition !== 'mixed' ? d.transition : fx[i % fx.length]; %>
+    <div class="hs-slide fx-<%= eff %><%= i === 0 ? ' is-active' : '' %>" data-slide="<%= i %>" style="--focus:<%= ['top', 'bottom', 'left', 'right'].includes(sl.focus) ? sl.focus : 'center' %>"<% if (i) { %> aria-hidden="true"<% } %>>
+      <%- h.img(media[sl.image], { size: 'large', alt: sl.alt || '', eager: i === 0, attrs: i ? '' : 'loading="eager"' }) %>
+    </div>
+    <% }) %>
+  </div>
+  <% } else { %>
   <div class="pathway-bg" aria-hidden="true">
     <div class="pathway-half left grad-1"><% if (L) { %><%- h.img(L, { size: 'large', alt: '', eager: true }) %><% } %></div>
     <div class="pathway-half right grad-3"><% if (R) { %><%- h.img(R, { size: 'large', alt: '', eager: true }) %><% } %></div>
   </div>
-  <div class="pathway-overlay" aria-hidden="true"></div>
+  <% } %>
+  <div class="pathway-overlay ov-<%= ['light', 'strong'].includes(d.overlay) ? d.overlay : 'medium' %>" aria-hidden="true"></div>
+  <% if (slides.length > 1) { %>
+  <div class="hs-controls">
+    <% slides.forEach((sl, i) => { %><button type="button" class="hs-dot<%= i === 0 ? ' is-active' : '' %>" data-go="<%= i %>" aria-label="Show photo <%= i + 1 %> of <%= slides.length %>"<%= i === 0 ? ' aria-current="true"' : '' %>></button><% }) %>
+    <button type="button" class="hs-pause" data-pause aria-label="Pause the slideshow"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+  </div>
+  <% } %>
   <div class="container pathway-content">
     <% if (d.eyebrow) { %><div class="slide-label"><%= d.eyebrow %></div><% } %>
     <% if (t) { %><h1 class="pathway-title"><%- hl && t.includes(hl) ? t.replace(hl, '<em>' + hl + '</em>') : t %></h1><% } %>

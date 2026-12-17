@@ -13,9 +13,21 @@ const flash = require('./middleware/flash');
 const { notFound, errorHandler } = require('./middleware/errors');
 const h = require('./utils/viewHelpers');
 
+/** Fingerprint of the site's own CSS/JS, used as ?v= so browsers and CDNs fetch fresh files after every deploy. */
+function computeAssetVersion() {
+  const crypto = require('crypto');
+  const fs = require('fs');
+  const hash = crypto.createHash('sha1');
+  for (const f of ['css/site.css', 'css/admin.css', 'js/site.js', 'js/admin/admin.js', 'js/admin/builder.js']) {
+    try { hash.update(fs.readFileSync(path.join(config.root, 'public', f))); } catch { /* missing file: skip */ }
+  }
+  return hash.digest('hex').slice(0, 10);
+}
+
 function buildApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.locals.assetVersion = computeAssetVersion();
   app.set('trust proxy', /^\d+$/.test(config.trustProxy) ? Number(config.trustProxy) : config.trustProxy);
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));

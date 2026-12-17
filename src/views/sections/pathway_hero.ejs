@@ -6,6 +6,7 @@
    const secs = Math.min(Math.max(Number(d.interval) || 6, 3), 20); %>
 <div class="pathway-hero<%= slides.length ? ' has-slides' : '' %>">
   <% if (slides.length) { %>
+  <style>/* layout guard: keeps photos layered even if an old cached stylesheet is served */.hero-slideshow{position:absolute;inset:0;overflow:hidden}.hs-slide{position:absolute;inset:0;opacity:0}.hs-slide.is-active{opacity:1}.hs-slide img{width:100%;height:100%;object-fit:cover}.pathway-hero.has-slides{position:relative;overflow:hidden}</style>
   <div class="hero-slideshow" data-hero-slides data-interval="<%= secs %>" style="--hs-dur:<%= secs + 2 %>s" role="group" aria-roledescription="slideshow" aria-label="Photos">
     <% slides.forEach((sl, i) => { const eff = d.transition && d.transition !== 'mixed' ? d.transition : fx[i % fx.length]; %>
     <div class="hs-slide fx-<%= eff %><%= i === 0 ? ' is-active' : '' %>" data-slide="<%= i %>" style="--focus:<%= ['top', 'bottom', 'left', 'right'].includes(sl.focus) ? sl.focus : 'center' %>"<% if (i) { %> aria-hidden="true"<% } %>>

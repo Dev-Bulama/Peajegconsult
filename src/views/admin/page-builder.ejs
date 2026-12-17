@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title><%= title %> · PEAJEG CMS</title><link rel="icon" href="/images/peajeg-logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="/vendor/flags/css/flag-icons.min.css"><link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="/vendor/flags/css/flag-icons.min.css"><link rel="stylesheet" href="/css/admin.css?v=<%= locals.assetVersion || 1 %>">
 <meta name="csrf-token" content="<%= csrfToken %>">
-<script src="/js/admin/admin.js"></script><script src="/vendor/tinymce/tinymce.min.js"></script><script src="/vendor/sortable/Sortable.min.js"></script>
+<script src="/js/admin/admin.js?v=<%= locals.assetVersion || 1 %>"></script><script src="/vendor/tinymce/tinymce.min.js"></script><script src="/vendor/sortable/Sortable.min.js"></script>
 <script>window.BUILDER_BOOT = <%- h.json(boot) %>;</script>
-<script src="/js/admin/builder.js"></script>
+<script src="/js/admin/builder.js?v=<%= locals.assetVersion || 1 %>"></script>
 <script defer src="/vendor/alpine/cdn.min.js"></script>
 </head>
 <body class="admin h-full overflow-hidden" x-data="pageBuilder()" @keydown.ctrl.s.prevent="save()" @keydown.meta.s.prevent="save()">

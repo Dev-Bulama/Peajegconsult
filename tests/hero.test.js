@@ -31,6 +31,13 @@ describe('Homepage hero slideshow', () => {
     expect(r.text).toContain('alt="A smiling graduate in cap and gown"');
   });
 
+  test('stylesheet and script links carry a content fingerprint, not a fixed version', async () => {
+    const r = await request(getApp()).get('/');
+    expect(r.text).toMatch(/\/css\/site\.css\?v=[0-9a-f]{10}"/);
+    expect(r.text).toMatch(/\/js\/site\.js\?v=[0-9a-f]{10}"/);
+    expect(r.text).toContain('.hs-slide{position:absolute');
+  });
+
   test('running the seeder again changes nothing', async () => {
     const before = await models.Media.count();
     await heroSeeder.up();
